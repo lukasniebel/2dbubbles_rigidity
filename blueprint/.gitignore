@@ -1,0 +1,13 @@
+/web/
+/print/
+/src/*.aux
+/src/*.fdb_latexmk
+/src/*.fls
+/src/*.log
+/src/*.out
+/src/*.pdf
+/src/*.paux
+/src/*.synctex.gz
+/src/*.toc
+/src/*.xdv
+/docs/

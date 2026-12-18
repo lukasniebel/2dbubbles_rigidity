@@ -1,0 +1,305 @@
+Section~5 (\texttt{sec:var}) first allows every compact area-$\pi$ set
+with rectifiable Jordan boundary. The larger class yields the lower
+bound for the convex problem. To disprove minimality above three it
+suffices to consider a single family of convex sets.
+
+\section{Minimality of the disc through three}
+
+\begin{definition}[Hardy and Bergman norms]
+  \label{def:norms}
+  \lean{RigidityBubbles.unitDisk, RigidityBubbles.hardyNormReal, RigidityBubbles.MemHardyReal,
+    RigidityBubbles.hardyH1, RigidityBubbles.hardyH2Sq, RigidityBubbles.bergmanA2Sq,
+    RigidityBubbles.MemHardyH1, RigidityBubbles.MemBergmanA2,
+    RigidityBubbles.quadraticQuotient}
+  \leanok
+  For an analytic $f$ on $\D$ and $1\leq p<\infty$, use the normalisations
+  \[
+    \|f\|_{H^p}^p=\sup_{0<r<1}\frac{1}{2\pi}
+        \int_0^{2\pi}|f(re^{it})|^p\dd t,\qquad
+    \|f\|_{A^2}^2=\frac1\pi\int_{\D}|f|^2\dd A.
+  \]
+  Membership requires finiteness. For $q(0)=q'(0)=0$ the quotient
+  $q/z^2$ takes value $q''(0)/2$ at zero.
+\end{definition}
+
+\noindent\textbf{Deviation (A3).}
+The norms initially take extended nonnegative values. Lean uses the
+real-valued inequalities only after controlling finiteness. Analyticity
+and equality are local to $\D$ for functions represented on $\CC$.
+
+\begin{proposition}[Perimeter and capacity]
+  \label{prop:critical-three}
+  \lean{RigidityBubbles.perimeter_capacity_estimate}
+  \leanok
+  \uses{def:jordan,def:functional}
+  For $E$ in the area-constrained Jordan class the perimeter is finite
+  and $0<c=\Capacity(E)<\infty$. One has
+  \[
+    P(E)-2\pi\ \geq\ 2\pi\bigl(\sqrt{5c^2-1}-c-1\bigr),
+  \]
+  with equality exactly for translates of the closed unit disc.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{aux:fill,aux:map,lem:exterior-area,lem:unit-area-capacity,lem:perimeter-hardy,lem:hardy-bergman-estimate}
+  Translate an interior point to zero. This changes only the constant
+  Laurent coefficient and preserves perimeter by translation of test
+  fields. The next three lemmas give $c\geq1$,
+  $M=P(E)/(2\pi c)\geq1$ and $1-c^{-2}\leq(M-1)(M+3)$.
+  Thus $c^2(M+1)^2\geq5c^2-1$, which gives the claim.
+  Equality forces $q=0$, hence the exterior map is affine. Its omitted
+  disc has radius one by the area constraint. Conversely the exterior
+  map of a translated unit disc is a translation.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.1, C5.1a).}
+For Proposition~5.1 (\texttt{prop:critical-three}), Lean records the
+finiteness assertions explicitly and transports the distributional
+perimeter under translation. The vanishing-tail argument also occurs
+in the proof of Theorem~1.1.
+
+\begin{lemma}[Unit-area capacity bound]
+  \label{lem:unit-area-capacity}
+  \lean{RigidityBubbles.one_le_capacity}
+  \leanok
+  \uses{def:jordan,def:capacity}
+  For every $E$ in the area-constrained Jordan class, $\Capacity(E)\geq1$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{aux:fill,aux:map,lem:exterior-area}
+  For Lemma~5.2 (\texttt{lem:unit-area-capacity}), the nonnegative
+  coefficient sum in Lemma~3.1 gives $\pi=|E|\leq\pi c^2$.
+  The leading coefficient is positive.
+\end{proof}
+
+\begin{definition}[Exterior coefficient function]
+  \label{def:coefficient}
+  \lean{RigidityBubbles.exteriorCoefficientFunction}
+  \leanok
+  \uses{def:exterior}
+  The Laurent coefficients of an exterior map determine the analytic series $q(z)=\sum_{n\geq1}n\beta_n z^{n+1}$
+  for $z\in\D$.
+\end{definition}
+
+\begin{lemma}[Perimeter and the Hardy norm]
+  \label{lem:perimeter-hardy}
+  \lean{RigidityBubbles.perimeter_hardy}
+  \leanok
+  \uses{def:jordan,def:coefficient,def:norms,def:functional}
+  Let $E$ be filled with rectifiable Jordan boundary, area $\pi$ and
+  $0\in\operatorname{int}E$. For a normalised exterior map the series
+  defining $q$ converges on $\D$, $q$ is analytic,
+  $q(0)=q'(0)=0$, and $1-q$ is zero-free in $H^1$.
+  Moreover $q/z^2\in A^2$, $P(E)<\infty$ and
+  \[
+    \|q/z^2\|_{A^2}^2=\sum_{n\geq1}n|\beta_n|^2
+      =1-\frac{|E|}{\pi c^2},\qquad
+    \frac{P(E)}{2\pi c}=\|1-q\|_{H^1}.
+  \]
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{lem:exterior-area}
+  Differentiation gives $\Phi'(\zeta)=c(1-q(1/\zeta))$.
+  Univalence excludes zeros. Integrating the squared Taylor series gives
+  the Bergman identity, then Lemma~3.1 gives the area formula.
+  Short crosscuts yield a continuous boundary extension. A chord joining
+  two equal boundary values would force constancy on an arc and hence
+  contradict injectivity in the disc. Poisson smoothing after removal of
+  the Laurent pole bounds radial variation. The analytic square root of
+  $1-q$ has an $L^2$ radial limit, so the tangents converge in $L^1$.
+  The limiting speed integral is $2\pi c\|1-q\|_{H^1}$. Pass the
+  divergence formula on smooth levels to the limit, then approximate
+  the unit normal by test fields to identify the supremum with this
+  integral.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.3, C5.3a, C5.3b).}
+For Lemma~5.3 (\texttt{lem:perimeter-hardy}) Lean proves the Jordan
+extension and derives the speed formula via strong integral convergence.
+It proves the needed flux formula on logarithmic rectangles. The paper
+quotes rectifiable-boundary Hardy theorems. The explicit filledness
+hypothesis follows from Auxiliary result~\ref{aux:fill} for the paper's
+area-constrained sets.
+
+\begin{corollary}[Perimeter as Hausdorff length]
+  \label{aux:length}
+  \lean{RigidityBubbles.FilledRectifiableJordanSet.deGiorgiPerimeter_eq_hausdorffMeasure}
+  \leanok
+  \uses{def:jordan,def:functional}
+  For every filled compact set with rectifiable Jordan boundary,
+  $P(E)=\mathcal H^1(\partial E)$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:translation,aux:map}
+  Move an interior point to zero and use the exterior map. Split its
+  circle trace into two simple arcs and apply the equality between
+  Hausdorff length and variation on each arc. The integral of the
+  boundary speed gives both the variation and the divergence supremum.
+  Translate back.
+\end{proof}
+
+\noindent\textbf{Deviation (A4, C5.3b).}
+This identification is proved separately from Lemma~5.3 and holds
+without area normalisation.
+
+\begin{lemma}[Sharp Hardy--Bergman estimate]
+  \label{lem:hardy-bergman-estimate}
+  \lean{RigidityBubbles.hardy_bergman_estimate}
+  \leanok
+  \uses{def:norms}
+  Suppose $q$ is analytic on $\D$, $q(0)=q'(0)=0$, and $1-q$ is
+  zero-free and belongs to $H^1$. Then $M=\|1-q\|_{H^1}\geq1$,
+  $q/z^2\in A^2$, and
+  \[
+    \|q/z^2\|_{A^2}^2\leq(M-1)(M+3).
+  \]
+  Equality holds exactly when $q$ vanishes on $\D$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:norms}
+  Take $g^2=1-q$ with $g(0)=1$ and write $g=1+z^2v$.
+  Parseval gives $\|g\|_{H^2}^2=M$, $\|v\|_{H^2}^2=M-1$ and
+  $\|g+1\|_{H^2}^2=M+3$. For $q/z^2=-(g+1)v$, apply Cauchy--Schwarz
+  to the $n+1$ products of coefficients of total degree $n$.
+  The Bergman weight $1/(n+1)$ cancels their number. Equality requires
+  all products of a fixed degree to agree. In degree two this gives
+  $v(0)^2=0$. In each degree compare the two endpoint products to get
+  $2v_n=0$. Thus $v=0$ and $q=0$. The converse is immediate.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.4).}
+Lemma~5.4 (\texttt{lem:hardy-bergman-estimate}) uses a direct convolution
+estimate and the equality conditions on each finite sum. This proves the
+case of Burbea's result needed here without its general classification
+of extremisers.
+
+\begin{lemma}[Logarithmic inequality]
+  \label{lem:critical-three-log}
+  \lean{RigidityBubbles.perimeter_capacity_log}
+  \leanok
+  \uses{def:jordan,def:functional}
+  For $E$ in the area-constrained Jordan class,
+  \[
+    P(E)-2\pi\geq3\pi\log\Capacity(E)
+  \]
+  with equality exactly for translates of the closed unit disc.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{prop:critical-three,lem:unit-area-capacity,lem:exterior-area}
+  For Lemma~5.5 (\texttt{lem:critical-three-log}), put $c=\Capacity(E)\geq1$.
+  The function $\sqrt{5c^2-1}-c-1-\tfrac32\log c$ vanishes at one
+  and has positive derivative for $c>1$. Apply Proposition~5.1.
+  Its equality case is necessary. Each translated unit disc has
+  capacity one by Lemma~3.1 applied to the translation map.
+\end{proof}
+
+\begin{proposition}[Disc minimality on the Jordan class]
+  \label{prop:disk-minimiser-up-to-three}
+  \lean{RigidityBubbles.disk_minimiser}
+  \leanok
+  \uses{def:jordan,def:functional}
+  For $0\leq\We\leq3$ every $E$ in the area-constrained Jordan class
+  satisfies $\cF_{\We}(E)\geq\cF_{\We}(\overline{\D})$ with equality
+  exactly for translates of $\overline{\D}$.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{lem:unit-area-capacity,lem:critical-three-log,prop:critical-three,lem:exterior-area}
+  Finiteness permits the real identity
+  $\cF_{\We}(E)=P(E)-\We\pi\log\Capacity(E)$, including $\We=0$.
+  Subtract the disc value $2\pi$ and apply Lemma~5.5. The remainder is
+  at least $(3-\We)\pi\log\Capacity(E)\geq0$. Equality requires equality
+  already in Lemma~5.5 and holds for every translated unit disc.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.6).}
+For Proposition~5.6 (\texttt{prop:disk-minimiser-up-to-three}), Lean
+evaluates the disc energy from its exterior map and the logarithmic
+equality case. This handles vanishing Weber number as well.
+
+\section{Elliptic deformations above three}
+
+\begin{corollary}[Convex competitors]
+  \label{aux:convex}
+  \lean{RigidityBubbles.ConvexAdmissible.toJordanAreaAdmissible}
+  \leanok
+  \uses{def:jordan,def:functional}
+  Every admissible convex set belongs to the area-constrained Jordan class.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:jordan}
+  Positive area gives an interior point. After translation, use the
+  gauge homeomorphism from the closed disc to the body. Its restriction
+  to the circle is Lipschitz, giving a simple boundary of finite length.
+\end{proof}
+
+\begin{definition}[Ellipse]
+  \label{def:ellipse}
+  \lean{RigidityBubbles.ellipse}
+  \leanok
+  For $t\in\R$ put $E_t=\{x+iy:e^{-2t}x^2+e^{2t}y^2\leq1\}$.
+\end{definition}
+
+\begin{corollary}[Ellipse geometry and capacity]
+  \label{aux:ellipse}
+  \lean{RigidityBubbles.ellipse_admissible, RigidityBubbles.ellipseExteriorMap,
+    RigidityBubbles.logCapacity_ellipse}
+  \leanok
+  \uses{def:ellipse,def:exterior,def:functional}
+  The set $E_t$ is admissible and convex. It has exterior map
+  $\Phi_t(\zeta)=(\cosh t)\zeta+(\sinh t)/\zeta$ and capacity $\cosh t$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:convex,aux:fill,lem:exterior-area}
+  The linear map with factors $e^t,e^{-t}$ has determinant one and maps
+  the disc onto $E_t$. Extend the exterior formula across the circle
+  using conjugation inside. Since $|\tanh t|<1$, a contraction solves
+  the inverse equation uniquely. Lemma~3.1 gives the capacity.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.7).}
+The explicit exterior map and area theorem give the capacity that the
+paper takes from a table.
+
+\begin{proposition}[Loss of minimality]
+  \label{prop:localvar}
+  \lean{RigidityBubbles.ellipse_lowers_energy}
+  \leanok
+  \uses{def:ellipse,def:functional}
+  If $\We>3$ there is $\delta>0$ such that for every $0<|t|<\delta$,
+  $\cF_{\We}(E_t)<\cF_{\We}(\overline{\D})$.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{aux:ellipse,lem:perimeter-hardy,lem:critical-three-log}
+  Put $c=\cosh t$ and $k=\tanh t$. Lemma~5.3 gives
+  $P(E_t)/(2\pi c)=\|1-kz^2\|_{H^1}$. For $|w|\leq|k|$, majorise
+  $|1-w|$ by the real part of
+  $1-w+(k^2-w^2)/(4(1-|k|))$. The mean-value property gives the
+  upper bound $1+k^2/(4(1-|k|))$ for the norm.
+  Since $\log c\geq(c-1)/c$ and $k^2=1-c^{-2}$, for $t\ne0$ it
+  suffices that
+  \[
+    2c+\frac{c+1}{2(1-|k|)}<\We .
+  \]
+  The left side is continuous at zero with value three.
+\end{proof}
+
+\noindent\textbf{Deviation (C5.7).}
+For Proposition~5.7 (\texttt{prop:localvar}) this upper bound replaces
+the perimeter and energy Taylor expansions. The conclusion holds on
+both sides of zero.
+
+\section{The exact threshold}
+
+Propositions~5.6 and~5.7 prove Theorem~\ref{thm:exact-threshold}.
+Remark~5.8 asks about minimisers above three and other critical sets.
+The ellipse comparison proves a strict energy decrease and leaves the
+shape of a minimiser open.

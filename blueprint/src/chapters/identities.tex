@@ -1,0 +1,182 @@
+The two integral identities of Section~2 (\texttt{sec:global}) determine the
+pressure of a solution. Together with the flux identities below they give the
+preliminary threshold by the manuscript's argument.
+
+\begin{proposition}[Preliminary rigidity]
+  \label{prop:globalWe2}
+  \lean{RigidityBubbles.preliminary_global_rigidity,
+    RigidityBubbles.preliminary_global_rigidity_direct}
+  \leanok
+  \uses{def:solution}
+  A solution with noncircular boundary satisfies $\We>2$.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{aux:flux-identities,aux:pressure,aux:isoperimetry}
+  By the jump law, the total curvature and the pressure formula,
+  $\int_S(\partial_n\psi)^2=P-P^2/(\pi\We)+4\pi/\We$ for $\We>0$
+  \textup{(\texttt{eq:fluxL2})}. Cauchy--Schwarz and the flux identity give
+  $\int_S(\partial_n\psi)^2\geq4\pi^2/P$, and
+  \[
+    0\leq\frac{(P-2\pi)(P+2\pi)(\pi\We-P)}{\We\pi P}.
+  \]
+  A noncircle has $P>2\pi$, so $\We\geq P/\pi>2$. At $\We=0$ the same
+  identities give $P=2\pi$.
+\end{proof}
+
+\begin{corollary}[Flux identities]
+  \label{aux:flux-identities}
+  \lean{RigidityBubbles.BubbleSolution.normal_flux,
+    RigidityBubbles.BubbleSolution.normal_flux_sq_integrable,
+    RigidityBubbles.BubbleSolution.total_curvature,
+    RigidityBubbles.BubbleSolution.integrated_jump,
+    RigidityBubbles.BubbleSolution.pressure_formula,
+    RigidityBubbles.BubbleSolution.second_flux,
+    RigidityBubbles.BubbleSolution.flux_cauchy_schwarz,
+    RigidityBubbles.preliminary_gap_factorisation}
+  \leanok
+  \uses{def:solution,lem:pohozaev,lem:minkowski,aux:trace}
+  For every solution, $\int_S\partial_n\psi\,d\mathcal H^1=2\pi$
+  \textup{(\texttt{eq:fluxL1})}, $\int_S\kappa\,d\mathcal H^1=2\pi$, and the
+  integrated jump law $-\tfrac{\We}{2}\int_S(\partial_n\psi)^2+2\pi=\lambda P$
+  \textup{(\texttt{eq:jumpGB})} holds.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:trace}
+  Change variables to the exterior conformal angle. There the normal
+  derivative is the reciprocal boundary speed, and curvature times speed is
+  one plus the derivative of the periodic phase of $\Phi'$.
+\end{proof}
+
+\noindent\textbf{Deviation (C2.1).}
+Proposition~2.1 (\texttt{prop:globalWe2}) follows the paper. The flux identity
+and total curvature are obtained by a change of variables to the conformal
+angle instead of the divergence theorem and the rotation index theorem.
+\texttt{preliminary\_global\_rigidity\_of\_global} records the corollary of
+Theorem~1.1 separately. Remark~2.4 concerns the sharp constants in this
+argument.
+
+\section{Support integrals}
+
+\begin{definition}[Boundary integration]
+  \label{def:flux}
+  \lean{RigidityBubbles.planarDot, RigidityBubbles.boundaryIntegral,
+    RigidityBubbles.boundaryFluxIntegral}
+  \leanok
+  \uses{def:solution}
+  Write $h(s)=\gamma(s)\cdot n(s)$ for the support function along the
+  curve. Integrate over one arc-length period $[0,P]$. The support-weighted
+  flux is the integral of $hu^2$.
+\end{definition}
+
+\begin{corollary}[Arc length on the boundary]
+  \label{aux:arclength}
+  \lean{RigidityBubbles.JordanInterior.arclength_map_eq_hausdorffMeasure,
+    RigidityBubbles.JordanInterior.hausdorffMeasure_frontier_eq_length}
+  \leanok
+  \uses{def:boundary}
+  The pushforward under $\gamma$ of Lebesgue measure on $[0,P)$ equals
+  one-dimensional Hausdorff measure restricted to $S$. In particular
+  $\mathcal H^1(S)=P$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  Unit speed gives the length of each simple compact subarc. Pass to
+  half-open intervals by approximation. Injectivity on $[0,P)$ lets
+  us compare the two measures there, where intervals determine them.
+\end{proof}
+
+\noindent\textbf{Deviation (C2.3).}
+The paper uses Hausdorff measure in the boundary integrals. Lean uses
+arc length on one period and proves this identification separately.
+
+\begin{lemma}[Pohozaev identity]
+  \label{lem:pohozaev}
+  \lean{RigidityBubbles.pohozaev_identity}
+  \leanok
+  \uses{def:flux}
+  For every solution,
+  $\displaystyle\int_0^P h(s)u(s)^2\dd s=2\pi$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:solution}
+  Put $f=\partial_x\psi-i\partial_y\psi$. Harmonicity makes $zf^2$
+  holomorphic. Its leading term at infinity is $1/z$. Choose $a\in B$,
+  subtract $1/(z-a)$ and integrate the resulting primitive's derivative
+  around curves offset a small distance into the exterior. The pole term
+  counts one turn about $a$. Uniform tangent discs and Poisson estimates
+  give the normal trace on the limiting contour. In the limit the
+  imaginary part of the stress integral is the displayed integral.
+\end{proof}
+
+\noindent\textbf{Deviation (C2.2, E8).}
+For Lemma~2.2 (\texttt{lem:pohozaev}) the paper integrates a real
+divergence over a truncated exterior. Lean uses complex stress and
+winding. It controls the far-field remainder by inversion and removal of
+a singularity. The one-sided ray quotient identifies the boundary
+gradient coefficient almost everywhere.
+
+\begin{lemma}[Minkowski identities]
+  \label{lem:minkowski}
+  \lean{RigidityBubbles.minkowski_identities}
+  \leanok
+  \uses{def:flux}
+  Every solution satisfies
+  \[
+    \int_0^P h\dd s=2\pi,\qquad
+    \int_0^P\kappa h\dd s=P .
+  \]
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  The first integral is twice the positively oriented area.
+  The absolutely continuous function $\gamma\cdot\tau$ has derivative
+  $1-\kappa h$ almost everywhere. Integrate over a period.
+\end{proof}
+
+\noindent\textbf{Deviation (C2.3a, E5).}
+For Lemma~2.3 (\texttt{lem:minkowski}) a signed Stieltjes form of Green's
+theorem gives the first identity. A short normal crosscut fixes the sign
+of the enclosed area. The paper applies the divergence theorem directly.
+
+\begin{corollary}[Pressure]
+  \label{aux:pressure}
+  \lean{RigidityBubbles.rigidity_pressure_of_flux}
+  \leanok
+  \uses{def:flux}
+  Given integrability of $hu^2$ and its integral $2\pi$, the pressure is
+  $\lambda=P/(2\pi)-\We/2$ as in \texttt{eq:lambda-global-three}.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{lem:minkowski}
+  Multiply the jump equation by $h$ and integrate.
+  The two Minkowski identities give $P=2\pi\lambda+\We\pi$.
+\end{proof}
+
+\begin{corollary}[Strict isoperimetry for noncircles]
+  \label{aux:isoperimetry}
+  \lean{RigidityBubbles.JordanInterior.area_le_length_sq,
+    RigidityBubbles.JordanInterior.circle_of_area_equality,
+    RigidityBubbles.BubbleSolution.normalized_perimeter_gt_one}
+  \leanok
+  \uses{def:solution}
+  The inequality $4\pi|B|\leq P^2$ holds with equality only for a
+  circle. In particular, a noncircular solution has $P/(2\pi)>1$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  Rescale the parameter to period one. Its loop energy is $P^2$ and its
+  signed area is $|B|$. Apply the Wirtinger inequality and complete the
+  square. Equality gives a rotational differential equation whose
+  nonconstant solutions trace circles.
+\end{proof}
+
+\noindent\textbf{Deviation (E6).}
+Lean proves the inequality and its equality implication for the model
+curves, supplying the special case of sharp isoperimetry used by the paper.

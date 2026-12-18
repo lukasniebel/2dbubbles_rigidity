@@ -1,0 +1,51 @@
+\section*{The paper}
+This blueprint follows the manuscript
+\emph{Global rigidity of two-dimensional bubbles} by Lukas Niebel,
+published in \href{https://doi.org/10.1007/s00205-026-02262-9}{Arch.\ Ration.\ Mech.\ Anal.\ 250, 104 (2026)};
+numbers and labels follow \href{https://arxiv.org/abs/2510.17557v3}{arXiv:2510.17557v3}. Each chapter corresponds to
+one section of the manuscript. The fifteen theorems, propositions and lemmas
+retain their printed numbers and the original \LaTeX{} labels. Definitions
+and auxiliary results have their own counters. Remarks 2.4, 4.3 and 5.8
+are discussed in the text.
+
+\section*{Reading guide}
+Two questions have the same critical value. Can a stationary bubble with
+Weber number at most three fail to be circular? Can the disc fail to minimise
+the energy in the convex class at such a Weber number? Chapters 2 and 3
+answer the first question. Chapter 5 answers the second and shows why
+minimality fails immediately above three. Chapter 4 gives examples of
+noncircular stationary solutions for every Weber number at least ten.
+It leaves open the full range of the branches between three and ten.
+
+The web version lists each node's Lean declarations. A check on a
+statement records the formal statement or definition. A check in a proof
+records the corresponding Lean proof. The graph distinguishes the objects
+needed to state a result from the results used to prove it. Its arrows
+follow the Lean arguments, including the deduction of Proposition~2.1 from
+Theorem~1.1. A paragraph headed \emph{Deviation} records a change of
+formulation, scope or proof. The repository's \texttt{CORRESPONDENCE.md}
+and \texttt{DEVIATIONS.md} give the declaration and deviation indices.
+
+The manuscript is by Lukas Niebel. AI agents wrote the formalisation and
+this guide, including adaptations of the sources credited in the repository.
+The internal statement and definition reviews were carried out by AI agents.
+No review by the author or other external reviewer is claimed.
+
+The plane is $\CC$ with Euclidean norm and Lebesgue area. Write $\D$ for
+the open unit disc. All angles are in radians. Averages over a full turn
+use the factor $1/(2\pi)$. The Weber number $\We$ is nonnegative throughout.
+
+\chapter{Introduction}
+\input{chapters/introduction}
+
+\chapter{Pohozaev and geometric identities}
+\input{chapters/identities}
+
+\chapter{Global rigidity of the unit circle}
+\input{chapters/rigidity}
+
+\chapter{The Crowdy--Wegmann branches}
+\input{chapters/branches}
+
+\chapter{On a related variational problem}
+\input{chapters/variational}

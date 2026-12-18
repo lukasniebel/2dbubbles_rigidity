@@ -1,0 +1,11 @@
+% The web renderer supplies these commands. Check each dependency in print.
+\newcommand{\lean}[1]{\ignorespaces}
+\newcommand{\leanok}{\ignorespaces}
+\ExplSyntaxOn
+\NewDocumentCommand{\uses}{m}{
+  \clist_map_inline:nn {#1} { \sbox0{\ref{##1}} }
+  \ignorespaces
+}
+\ExplSyntaxOff
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}

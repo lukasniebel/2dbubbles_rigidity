@@ -1,0 +1,5 @@
+.lean_decl { overflow-wrap: anywhere; }
+.displaymath { overflow-x: auto; }
+@media print {
+  .theorem, .definition, .lemma, .proposition { break-inside: avoid; }
+}

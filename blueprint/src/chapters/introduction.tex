@@ -1,0 +1,286 @@
+\section{Stationary bubbles}
+
+The physical equations in \texttt{eq:hollowvortex} lead, after rescaling
+length by the area radius $R$ and potential by the circulation parameter
+$\alpha$, to $\We=\rho\alpha^2/(\sigma R)$. The formalisation begins at the
+normalised problem \texttt{eq:ofbvp}, including the limiting case $\We=0$.
+
+\begin{definition}[The free boundary]
+  \label{def:boundary}
+  \lean{RigidityBubbles.JordanInterior, RigidityBubbles.JordanInterior.exterior,
+    RigidityBubbles.JordanInterior.normal, RigidityBubbles.planarArea, RigidityBubbles.IsCircle}
+  \leanok
+  Let $B$ be a bounded connected open set whose boundary $S$ is the
+  image of a periodic unit-speed $C^{1,1}$ curve $\gamma$ of period $P$,
+  injective on $[0,P)$. The tangent $\tau=\gamma'$ is Lipschitz.
+  Orient $\gamma$ so that each short positive ray in the direction
+  $n=-i\tau$ lies in the exterior $\CC\setminus\overline B$.
+  A circle is a metric sphere of positive radius about any centre.
+\end{definition}
+
+\begin{definition}[Stationary solution]
+  \label{def:solution}
+  \lean{RigidityBubbles.BubbleSolution}
+  \leanok
+  \uses{def:boundary}
+  Assume $|B|=\pi$. A solution has a $C^2$ harmonic stream function
+  $\psi$ in the exterior with continuous trace zero and
+  $\psi(z)=\log|z|+O(1)$ at infinity. Its curvature $\kappa$, outward
+  derivative $u$ and constant pressure $\lambda$ satisfy, almost everywhere
+  in arc length,
+  \[
+    \tau'=-\kappa n,\qquad
+    u(s)=\lim_{r\downarrow0}\frac{\psi(\gamma(s)+r n(s))}{r},
+    \qquad \kappa-\frac{\We}{2}u^2=\lambda .
+  \]
+\end{definition}
+
+\noindent\textbf{Deviation (A1, D6).}
+The paper leaves the initial trace mode implicit. Lean uses the one-sided
+quotient above and imposes the three boundary identities almost everywhere.
+Values assigned to $\psi$ away from the exterior play no role. The proof
+does not require a smooth free boundary as input.
+
+\begin{corollary}[Circular solutions]
+  \label{aux:circle}
+  \lean{RigidityBubbles.circular_solution_exists,
+    RigidityBubbles.translated_circular_solution_exists,
+    RigidityBubbles.BubbleSolution.radius_eq_one}
+  \leanok
+  \uses{def:solution}
+  For every $\We\geq0$ and $a\in\CC$ there is a solution with
+  $B=a+\D$ and $\lambda=1-\We/2$. Conversely, the radius of a
+  circular solution is one.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  Take $\gamma(s)=a+e^{is}$ and $\psi(z)=\log |z-a|$ outside the disc.
+  Curvature and normal derivative both equal one. Conversely the maximum
+  principle and connectedness identify the bounded region enclosed by a
+  sphere of radius $r$ with its open ball. Hence $\pi r^2=\pi$.
+\end{proof}
+
+\noindent\textbf{Deviation (C1.1).}
+The Lean witness includes the potential, curvature and normal derivative
+at every centre. The radius implication is a separate consequence of
+the area normalisation.
+
+\begin{theorem}[Global rigidity]
+  \label{thm:globalWe3}
+  \lean{RigidityBubbles.GlobalRigidity, RigidityBubbles.global_rigidity_holds}
+  \leanok
+  \uses{def:solution}
+  Every solution with noncircular boundary has $\We>3$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{aux:fill,aux:map,aux:isoperimetry,aux:energy,aux:gap}
+  Let $p=P/(2\pi)$. For a noncircle, $p>1$ and the squared-speed gap
+  $D_\Phi$ of Chapter~3 is positive. The energy identity and coefficient
+  estimate give
+  \[
+    D_\Phi\leq 4p\sum_{n\geq0} n |a_n|^2
+    =2p(\We/2-p)D_\Phi .
+  \]
+  Cancel the gap. Now $\We\geq 2p+1/p>3$ since
+  $2p+1/p-3=(p-1)(2p-1)/p$.
+\end{proof}
+
+\noindent\textbf{Deviation (B2, C3.2, C3.3).}
+For Theorem~1.1 (\texttt{thm:globalWe3}), Lean proves a $C^1$ boundary trace
+and obtains the energy identity from an absolutely continuous phase.
+This bypasses the smooth free-boundary and conformal extension theorems
+invoked at the start of the paper's Section~3.
+
+\section{From the Euler equations to (1.2)}
+
+\begin{definition}[Stationary bubbles and the hollow-vortex problem]
+  \label{def:euler}
+  \lean{RigidityBubbles.planarGradient, RigidityBubbles.planarCurl,
+    RigidityBubbles.skewGradient, RigidityBubbles.StationaryBubbleFlow,
+    RigidityBubbles.HollowVortexSolution}
+  \leanok
+  \uses{def:boundary}
+  A stationary bubble consists of a velocity $U$, a pressure $P$ and an
+  interface with $\rho(U\cdot\nabla)U+\nabla P=0$, $\nabla\cdot U=0$ and
+  $\operatorname{curl}U=0$ in the fluid, $U\cdot n=0$ and $-P=\sigma\kappa$
+  on the interface, and $U=\alpha x^\perp/|x|^2+o(1/|x|)$ at infinity.
+  The hollow-vortex problem \textup{(\texttt{eq:hollowvortex})} is
+  (1.2) with the parameters $\rho,\sigma,\alpha,R$.
+\end{definition}
+
+\begin{theorem}[Derivation of (1.1) and (1.2)]
+  \label{aux:euler}
+  \lean{RigidityBubbles.StationaryBubbleFlow.conj_velocity_hasDerivAt,
+    RigidityBubbles.StationaryBubbleFlow.pullback_velocity,
+    RigidityBubbles.StationaryBubbleFlow.exists_stream_function,
+    RigidityBubbles.StationaryBubbleFlow.bernoulli,
+    RigidityBubbles.StationaryBubbleFlow.jump_law,
+    RigidityBubbles.StationaryBubbleFlow.toHollowVortex,
+    RigidityBubbles.JordanInterior.scale,
+    RigidityBubbles.HollowVortexSolution.nondimensionalise,
+    RigidityBubbles.StationaryBubbleFlow.toBubbleSolution}
+  \leanok
+  \uses{def:euler,def:solution,aux:map,aux:trace}
+  A stationary bubble has a single-valued stream function $\psi$ with
+  $\nabla^\perp\psi=U$, which solves \textup{(\texttt{eq:hollowvortex})}.
+  For $\alpha\neq0$ the function $\psi(Rx)/\alpha$ on the dilated domain
+  solves (1.2) with $\We=\rho\alpha^2/(\sigma R)$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  The conjugate velocity is holomorphic. Pulled back by the exterior
+  map, $\zeta\,\overline{U(\Phi(\zeta))}\,\Phi'(\zeta)$ is bounded,
+  tends to $-i\alpha$ and has zero real part on $|\zeta|=1$ by $U\cdot n=0$;
+  the maximum principle makes it constant. So the flux vanishes and
+  $\psi=\alpha\log|\Phi^{-1}|$. Bernoulli's law and the Young--Laplace law
+  give the jump equation; dilation by $R$ gives (1.2).
+\end{proof}
+
+\noindent\textbf{Deviation (D1).}
+The far field is imposed on the velocity, as the paper imposes it on
+$\psi$. The existence of the stream function on the non-simply-connected
+fluid domain is proved, with zero flux derived from $U\cdot n=0$.
+
+\section{Variational bubbles}
+
+\begin{definition}[Energy and capacity]
+  \label{def:capacity}
+  \lean{RigidityBubbles.supportedProbabilities, RigidityBubbles.energyScale,
+    RigidityBubbles.shiftedLogKernel, RigidityBubbles.measureLogEnergy,
+    RigidityBubbles.logEnergy, RigidityBubbles.logCapacity}
+  \leanok
+  For a compact set $E$, take the infimum over probability measures
+  $\mu$ with $\mu(E)=1$. Write
+  \[
+    \cI(E)=\inf_\mu\iint -\log|x-y|\dd\mu(y)\dd\mu(x),
+    \qquad \Capacity(E)=\exp(-\cI(E)).
+  \]
+\end{definition}
+
+\noindent\textbf{Deviation (A2).}
+With $R=\max(1,\operatorname{diam}E)$, Lean integrates the nonnegative
+kernel $\log(R/|x-y|)$, assigned $+\infty$ on the diagonal, then subtracts
+$\log R$. This preserves infinite energy at atoms. The infimum and
+capacity take extended values.
+
+\begin{corollary}[The singular integral]
+  \label{aux:signed}
+  \lean{RigidityBubbles.measureLogEnergy_eq_signed, RigidityBubbles.logEnergy_lower_bound,
+    RigidityBubbles.area_probability_finite_energy, RigidityBubbles.logEnergy_lt_top_of_volume_pos}
+  \leanok
+  \uses{def:capacity}
+  For a probability measure giving full mass to a compact $E$, the
+  shifted energy equals the integral of the positive part of the kernel
+  minus the integral of its negative part. If $|E|>0$ then
+  $-\log R\leq\cI(E)<+\infty$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:capacity}
+  Use Tonelli's theorem for the shifted kernel. The negative part of
+  $-\log|x-y|$ is bounded by $\log R$ on $E\times E$. For the upper
+  bound use normalised area on $E$ and compare the singularity with
+  the locally integrable function $R/|x-y|$.
+\end{proof}
+
+\noindent\textbf{Deviation (A2, E9).}
+The comparison with the signed integral includes measures of infinite
+energy. The positive-area test measure applies even when the boundary is
+not a Jordan curve.
+
+\begin{definition}[The convex problem]
+  \label{def:functional}
+  \lean{RigidityBubbles.PerimeterTestField, RigidityBubbles.deGiorgiPerimeter,
+    RigidityBubbles.bubbleFunctional, RigidityBubbles.ConvexAdmissible,
+    RigidityBubbles.unitClosedDisk, RigidityBubbles.UniqueDiskMinimiser}
+  \leanok
+  \uses{def:capacity}
+  For compact convex $E$ of area $\pi$ the functional of
+  \texttt{eq:infconvF} is
+  \[
+    \cF_{\We}(E)=P(E)+\We\pi\cI(E).
+  \]
+  Unique minimality up to translation means that the closed unit disc has
+  energy no larger than every competitor, and equality forces $E$ to be a
+  translate of that disc.
+\end{definition}
+
+\noindent\textbf{Deviation (A4).}
+Lean sets $P(E)=\sup_V\int_E\operatorname{div}V$ over compactly supported
+$C^1$ fields with $|V|\leq1$. Lemma~5.3 relates this perimeter to the
+integral of boundary speed. At $\We=0$ the functional is defined directly
+as $P(E)$ to avoid multiplying zero by an infinite energy.
+
+\begin{corollary}[Translation invariance]
+  \label{aux:translation}
+  \lean{RigidityBubbles.perimeter_add, RigidityBubbles.logEnergy_add,
+    RigidityBubbles.logCapacity_add, RigidityBubbles.bubbleFunctional_add,
+    RigidityBubbles.translated_unit_disk_admissible}
+  \leanok
+  \uses{def:functional}
+  Translating a set preserves its perimeter, energy, capacity and
+  functional value. Every translated closed unit disc is admissible.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:capacity}
+  Translate the probability measures and test fields in both directions.
+  Pairwise distances are unchanged, and translation preserves area.
+\end{proof}
+
+\noindent\textbf{Deviation (E9).}
+Lean proves translation invariance for the extended functional, including
+the case of infinite energy.
+
+\begin{theorem}[Exact variational threshold]
+  \label{thm:exact-threshold}
+  \lean{RigidityBubbles.ExactVariationalThreshold,
+    RigidityBubbles.exact_variational_threshold_holds}
+  \leanok
+  \uses{def:functional}
+  For $\We\geq0$ the closed unit disc uniquely minimises $\cF_{\We}$
+  up to translation among compact convex sets of area $\pi$ if and only
+  if $\We\leq3$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{aux:convex,prop:disk-minimiser-up-to-three,aux:ellipse,prop:localvar}
+  Every convex competitor has rectifiable Jordan boundary.
+  Proposition~\ref{prop:disk-minimiser-up-to-three} gives minimality and
+  the equality case through three. Above three choose $t=\delta/2$ with
+  $\delta$ from Proposition~\ref{prop:localvar}. The admissible ellipse
+  $E_t$ has strictly smaller energy.
+\end{proof}
+
+\noindent\textbf{Deviation (B4, C1.2).}
+For Theorem~1.2 (\texttt{thm:exact-threshold}), Lean supplies the geometric
+step using the gauge of a translated convex body. As in the paper, the
+argument makes no inference from stationary rigidity to constrained
+minimality.
+
+\section{The two statements together}
+
+\begin{corollary}[The independent challenge]
+  \label{aux:challenge}
+  \lean{RigidityBubbles.ChallengeStatement.globalRigidity_iff,
+    RigidityBubbles.ChallengeStatement.exactVariationalThreshold_iff,
+    RigidityBubbles.ChallengeStatement.rigidity_bubbles_main}
+  \leanok
+  \uses{def:solution,def:functional}
+  The independent challenge formulation satisfies both global rigidity
+  and the exact variational threshold.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{thm:globalWe3,thm:exact-threshold}
+  Transfer each field of the domain and solution between the two
+  namespaces. The variational predicates agree by reduction.
+  Conjoin the two theorems after these identifications.
+\end{proof}
+
+\noindent\textbf{Deviation (B1).}
+The challenge combines Theorems~1.1 and~1.2. The declaration cited here
+is the proved library version. The standalone problem file deliberately
+leaves its final proof open.

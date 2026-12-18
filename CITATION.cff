@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "Please cite this Lean formalisation and the mathematical manuscript by Lukas Niebel."
+type: software
+title: "RigidityBubbles, a Lean 4 formalisation of Global rigidity of two-dimensional bubbles"
+authors:
+  - family-names: Niebel
+    given-names: Lukas
+repository-code: "https://github.com/lukasniebel/2dbubbles_rigidity"
+license: Apache-2.0
+abstract: >-
+  Lean proofs of global rigidity, the exact variational threshold, and
+  noncircular solutions with large Weber number in two dimensions.
+  The repository documents the use of AI agents and upstream source ports.
+keywords:
+  - Lean 4
+  - Mathlib
+  - free boundaries
+  - conformal mapping
+  - logarithmic capacity
+preferred-citation:
+  type: article
+  title: "Global Rigidity of Two-Dimensional Bubbles"
+  authors:
+    - family-names: Niebel
+      given-names: Lukas
+  journal: "Archive for Rational Mechanics and Analysis"
+  volume: 250
+  issue: 6
+  start: 104
+  year: 2026
+  doi: "10.1007/s00205-026-02262-9"
+references:
+  - type: article
+    title: "Global rigidity of two-dimensional bubbles"
+    authors:
+      - family-names: Niebel
+        given-names: Lukas
+        affiliation: "Universität Münster"
+    identifiers:
+      - type: other
+        value: "arXiv:2510.17557v3"
+    url: "https://arxiv.org/abs/2510.17557v3"
+    year: 2025

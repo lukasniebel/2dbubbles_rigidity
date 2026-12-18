@@ -1,0 +1,3 @@
+@default_files = ('print.tex');
+$pdf_mode = 5;
+$xelatex = 'xelatex -halt-on-error -interaction=nonstopmode %O %S';

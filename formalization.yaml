@@ -1,0 +1,214 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Global rigidity of two-dimensional bubbles"
+  description: >-
+    A Lean 4 formalisation of Lukas Niebel, "Global rigidity of
+    two-dimensional bubbles" (arXiv:2510.17557v3). Stationary bubbles are
+    hollow vortices with surface tension, described by an overdetermined
+    exterior free-boundary problem. For a bubble of area π every solution
+    bounded by a C^{1,1} Jordan curve that is not a circle has Weber number
+    greater than three, and this bound is sharp: the two-fold
+    Crowdy–Wegmann branch attains every Weber number slightly above three
+    with noncircular solutions. Among compact convex sets of area π the unit
+    disc uniquely minimises perimeter plus We·π times the logarithmic energy,
+    up to translation, exactly when 0 ≤ We ≤ 3. The development also derives
+    the free-boundary problem from the stationary Euler equations and
+    constructs noncircular solutions for every Weber number at least ten.
+  authors:
+    - "Lukas Niebel"
+  responsible_maintainers:
+    - "Lukas Niebel"
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["math.AP"]
+  msc2020: ["76B45", "49Q20", "35Q35", "35N25", "35J65", "76E17", "76B47"]
+sources:
+  - title: "Global rigidity of two-dimensional bubbles"
+    authors: ["Lukas Niebel"]
+    type: "paper"
+    id: "arXiv:2510.17557v3"
+    location: "https://arxiv.org/abs/2510.17557v3"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      The formalisation follows the arXiv v3 source, whose SHA-256 digest is
+      29d553205f0648c188a7bc37263e20f9676b5c7ed065f8ff3964e13ae5fe9d33.
+      Printed numbers and LaTeX labels refer to this version. Published as
+      Arch. Ration. Mech. Anal. 250 (2026), no. 6, Paper No. 104,
+      doi:10.1007/s00205-026-02262-9.
+      CORRESPONDENCE.md identifies the statements and DEVIATIONS.md explains
+      changes of representation, scope and proof.
+related_formalizations:
+  - id: "https://github.com/deancureton/MovingSofa"
+    relationship: "adapts"
+    note: "Green and signed-area source at 4d5569131940815f47a9ccf3e90a4c5043c56127."
+  - id: "https://github.com/rkirov/jordan_pick"
+    relationship: "adapts"
+    note: "Planar topology proofs at 7905cd4c75038b823a8204e5474996905dd50800."
+  - id: "https://github.com/kim-em/isoperimetric"
+    relationship: "adapts"
+    note: "Winding-number source at 919aa52aca02625e4525d67d688940261ab5d459."
+  - id: "https://github.com/leanprover-community/mathlib4/pull/33505"
+    relationship: "adapts"
+    note: "Riemann mapping theorem, adapted in Conformal/RiemannMapping.lean."
+status:
+  scope: >-
+    All fifteen numbered theorems, propositions and lemmas of Sections 1–5,
+    including Proposition 2.1 by the manuscript's argument. In addition: the
+    sharpness of Theorem 1.1 (noncircular solutions for every Weber number in
+    an interval (3, 3 + δ)), the expansion of the branch Weber number and the
+    initial branch directions, uniqueness of the normalised exterior map, and
+    the derivation of the free-boundary problem from the stationary Euler
+    equations. Not formalised: Remarks 2.4, 4.3 and 5.8, the time-dependent
+    Euler system, the Hadamard variational formula, local rigidity, and the
+    general background results listed in part D of DEVIATIONS.md. The
+    deliberate placeholder in Challenge.lean is excluded from the counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6", "GPT-6 Astra Pro", "gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Lean and Mathlib v4.36.0 with Lake, a local pinned build, custom
+        Codex agents for proving, auditing and documentation, and GitHub
+        Actions on a self-hosted runner.
+      cost:
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        hardware: "Apple MacBook Pro (self-hosted runner) and cloud agents"
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Cloud session with a local Lean toolchain and Mathlib cache, and the
+        same GitHub Actions runner for the reference build.
+      prompting_notes: >-
+        Audit of statements and proof strategies against the manuscript,
+        followed by the formalisation of Proposition 2.1 by the manuscript's
+        argument, the sharpness at three, the branch expansion, uniqueness of
+        the exterior map, the Euler derivation, and the release preparation.
+      cost:
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        hardware: "cloud container, 4 cores"
+    - method: "agent"
+      models: ["Gemini Neon"]
+      framework: "Google Antigravity"
+      prompting_notes: >-
+        Agent work on the formalisation under the author's supervision.
+  notes: >-
+    The mathematics is the author's manuscript. The formalisation was done by
+    AI agents (Codex, Claude and Antigravity) under the supervision of Lukas
+    Niebel, who directed the work. The repository
+    includes attributed source adaptations listed under
+    related_formalizations.
+fidelity:
+  divergences: >-
+    Boundary traces are specified almost everywhere in arc length, with a
+    one-sided normal difference quotient. The variational model uses the
+    extended logarithmic energy and the De Giorgi perimeter. Lemma 3.1
+    retains the filled-domain context of the exterior map. The auxiliary
+    converse of Section 4 uses an analytic map injective on the closed
+    exterior. Several auxiliary arguments follow different routes from the
+    manuscript, each with its reason. The Euler model imposes the far field
+    on the velocity. See DEVIATIONS.md.
+review:
+  status: "author-verified"
+  reviewers:
+    - "Lukas Niebel"
+  notes: >-
+    Lukas Niebel, the author of the manuscript, reviewed the formal statement.
+    Independent AI reviews compared the statements and core definitions with
+    the manuscript and checked the proofs against the deviation and
+    correspondence records.
+alignment:
+  namespace: "RigidityBubblesChallenge"
+  statements:
+    - source: "Theorems 1.1 and 1.2 together"
+      lean: "RigidityBubblesChallenge.rigidity_bubbles_main"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 1.1 (thm:globalWe3)"
+      lean: "RigidityBubbles.global_rigidity_holds"
+      module: "RigidityBubbles.MainTheorem"
+      status: "proved"
+    - source: "Theorem 1.2 (thm:exact-threshold)"
+      lean: "RigidityBubbles.exact_variational_threshold_holds"
+      module: "RigidityBubbles.Variational.Threshold"
+      status: "proved"
+    - source: "Proposition 2.1 (prop:globalWe2)"
+      lean: "RigidityBubbles.preliminary_global_rigidity"
+      module: "RigidityBubbles.Geometry.Preliminary"
+      status: "proved"
+    - source: "Sharpness of Theorem 1.1 (abstract and Section 1)"
+      lean: "RigidityBubbles.noncircular_solutions_near_three"
+      module: "RigidityBubbles.Branches.NearThree"
+      status: "proved"
+    - source: "Expansion of the branch Weber number after (4.3)"
+      lean: "RigidityBubbles.branchWeber_expansion"
+      module: "RigidityBubbles.Branches.Bifurcation"
+      status: "proved"
+    - source: "Uniqueness of the normalised exterior map (3.1)"
+      lean: "RigidityBubbles.exteriorMap_unique"
+      module: "RigidityBubbles.Conformal.ExteriorUniqueness"
+      status: "proved"
+    - source: "Derivation of (1.1) and (1.2) from the stationary Euler equations"
+      lean: "RigidityBubbles.StationaryBubbleFlow.toBubbleSolution"
+      module: "RigidityBubbles.Euler.Nondimensional"
+      status: "proved"
+    - source: "Lemma 2.2 (lem:pohozaev)"
+      lean: "RigidityBubbles.pohozaev_identity"
+      module: "RigidityBubbles.Geometry.Pohozaev"
+      status: "proved"
+    - source: "Lemma 2.3 (lem:minkowski)"
+      lean: "RigidityBubbles.minkowski_identities"
+      module: "RigidityBubbles.Geometry.Minkowski"
+      status: "proved"
+    - source: "Lemma 3.1 (lem:exterior-area)"
+      lean: "RigidityBubbles.exterior_area"
+      module: "RigidityBubbles.Conformal.Exterior"
+      status: "proved"
+    - source: "Lemma 4.1 (lem:CW-univalence)"
+      lean: "RigidityBubbles.crowdy_wegmann_univalent"
+      module: "RigidityBubbles.Branches.Univalence"
+      status: "proved"
+    - source: "Proposition 4.2 (prop:CW-large-Weber)"
+      lean: "RigidityBubbles.large_weber_solution"
+      module: "RigidityBubbles.Branches.Existence"
+      status: "proved"
+    - source: "Proposition 5.1 (prop:critical-three)"
+      lean: "RigidityBubbles.perimeter_capacity_estimate"
+      module: "RigidityBubbles.Variational.PerimeterCapacity"
+      status: "proved"
+    - source: "Lemma 5.2 (lem:unit-area-capacity)"
+      lean: "RigidityBubbles.one_le_capacity"
+      module: "RigidityBubbles.Conformal.CapacityBound"
+      status: "proved"
+    - source: "Lemma 5.3 (lem:perimeter-hardy)"
+      lean: "RigidityBubbles.perimeter_hardy"
+      module: "RigidityBubbles.Conformal.Hardy"
+      status: "proved"
+    - source: "Lemma 5.4 (lem:hardy-bergman-estimate)"
+      lean: "RigidityBubbles.hardy_bergman_estimate"
+      module: "RigidityBubbles.Analytic.HardyBergman"
+      status: "proved"
+    - source: "Lemma 5.5 (lem:critical-three-log)"
+      lean: "RigidityBubbles.perimeter_capacity_log"
+      module: "RigidityBubbles.Variational.LogBound"
+      status: "proved"
+    - source: "Proposition 5.6 (prop:disk-minimiser-up-to-three)"
+      lean: "RigidityBubbles.disk_minimiser"
+      module: "RigidityBubbles.Variational.Minimality"
+      status: "proved"
+    - source: "Proposition 5.7 (prop:localvar)"
+      lean: "RigidityBubbles.ellipse_lowers_energy"
+      module: "RigidityBubbles.Variational.Ellipses"
+      status: "proved"
+acknowledgements: >-
+  We acknowledge funding by the SNSF Starting Grant TMSGI2_226018.

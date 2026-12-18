@@ -1,0 +1,234 @@
+Section~4 (\texttt{sec:cw}) asks which Weber numbers occur on explicit
+families of stationary bubbles. The two issues are when the map first
+ceases to be injective and which parameter values occur before then.
+
+\section{First contact}
+
+\begin{definition}[The rational map and the pinching parameter]
+  \label{def:branch}
+  \lean{RigidityBubbles.crowdyWegmannMap, RigidityBubbles.branchChebyshevU,
+    RigidityBubbles.branchD, RigidityBubbles.branchMaximum, RigidityBubbles.branchThreshold}
+  \leanok
+  Let $m\geq2$ be an integer and $b\geq0$. With $U_j$ the Chebyshev
+  polynomials of the second kind, define
+  \begin{align*}
+    \Phi_{m,b}(\zeta)&=\zeta+
+      \frac{4mb\zeta}{(m-1)(\zeta^m+(m-1)b)},\\
+    D_m&=-(m-1)U_m+\frac{(m+1)^2}{m-1}U_{m-2},\\
+    M_m&=\max_{|x|\leq1}|D_m(x)|,\qquad
+    b_m^*=\frac{2}{M_m+\sqrt{M_m^2-4(m+1)^2}} .
+  \end{align*}
+  These are \texttt{eq:CW-map}, \texttt{eq:CW-pinching-data} and
+  \texttt{eq:CW-pinch-parameter}.
+\end{definition}
+
+\begin{corollary}[Injectivity on the closed exterior]
+  \label{aux:closed}
+  \lean{RigidityBubbles.branchThreshold_bounds,
+    RigidityBubbles.crowdyWegmann_circle_inj_of_lt_threshold,
+    RigidityBubbles.crowdyWegmann_closedExterior_inj_of_circle_inj}
+  \leanok
+  \uses{def:branch}
+  One has $0<b_m^*<1/(m+1)$. For $0\leq b<b_m^*$ the map is injective
+  on the whole set $|\zeta|\geq1$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:branch}
+  The endpoint value and derivative of $D_m$ give $M_m>2(m+1)$.
+  For $0<b<1/(m+1)$, factor the difference at two circle points with
+  angles $\varphi\pm\theta$. A collision is possible precisely when
+  \[
+    |D_m(\cos\theta)|=b^{-1}+(m+1)^2b,\qquad 0<\theta<\pi .
+  \]
+  The right side is strictly decreasing up to $1/(m+1)$ and reaches
+  $M_m$ at $b_m^*$. Thus the circle trace stays injective throughout
+  $[0,b]$. On this interval the set of parameters with a collision on
+  the closed exterior is closed by compactness in reciprocal coordinates.
+  Any such collision must involve a point in the open exterior, where
+  the local inverse theorem makes it persist. The set is therefore also
+  open. At parameter zero the map is the identity, so the set is empty.
+\end{proof}
+
+\noindent\textbf{Deviation (C4.1).}
+The paper uses the argument principle. Continuation in the parameter
+gives injectivity across the open exterior and the circle together,
+which the construction below also uses.
+
+\begin{lemma}[Univalence and first boundary collision]
+  \label{lem:CW-univalence}
+  \lean{RigidityBubbles.crowdy_wegmann_univalent}
+  \leanok
+  \uses{def:branch}
+  For $m\geq2$ and $0\leq b<b_m^*$ the map is univalent on $|\zeta|>1$
+  and injective on $|\zeta|=1$. At $b=b_m^*$ two distinct circle points
+  have the same image.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{aux:closed}
+  The denominator does not vanish in the stated range. Restrict the
+  injectivity just proved to each of the two sets. At the threshold an
+  interior maximiser of $|D_m|$ realises the collision criterion.
+\end{proof}
+
+\noindent\textbf{Deviation (C4.1).}
+Lemma~4.1 (\texttt{lem:CW-univalence}) retains the two separate
+injectivity claims in the paper. Lean derives them from the stronger
+closed-exterior result.
+
+\section{Area normalisation and the Weber range}
+
+\begin{definition}[Normalised branch]
+  \label{def:normalised}
+  \lean{RigidityBubbles.branchArea, RigidityBubbles.normalisedBranchMap,
+    RigidityBubbles.branchWeber}
+  \leanok
+  \uses{def:branch}
+  Write
+  \[
+    a_m(b)=1-\frac{16m^2b^2}{m-1}
+       \frac{1+(m-1)b^2}{(1-(m-1)^2b^2)^2}.
+  \]
+  Where $a_m(b)>0$, set $\widehat\Phi=a_m(b)^{-1/2}\Phi_{m,b}$ and
+  \[
+    \We_m(b)=\frac{m+1}{\sqrt{a_m(b)}}
+       \frac{1-(m+1)^2b^2}{1+(m-1)(m+1)b^2}.
+  \]
+  See \texttt{eq:CW-area-factor} and \texttt{eq:CW-normalised-Weber-number}.
+\end{definition}
+
+\begin{corollary}[The branch as a stationary solution]
+  \label{aux:branch-solution}
+  \lean{RigidityBubbles.cw_branch_solution}
+  \leanok
+  \uses{def:normalised,def:solution}
+  If $m\geq2$, $0\leq b<b_m^*$, $a_m(b)>0$ and $\We_m(b)\geq0$,
+  there is a stationary solution with Weber number $\We_m(b)$ and
+  boundary $\widehat\Phi(\partial\D)$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:closed,aux:fill,lem:exterior-area}
+  The derivative of the unscaled map is
+  \[
+    \Phi'_{m,b}(\zeta)=
+      \left(\frac{\zeta^m-(m+1)b}{\zeta^m+(m-1)b}\right)^2 .
+  \]
+  It is nonzero on the closed exterior. Parametrise the trace by inverting
+  integrated speed and use Jordan separation to identify the omitted
+  region. The negative Laurent coefficients, supported at indices
+  $m(k+1)-1$, have weighted square sum $1-a_m(b)$. Lemma~3.1 now gives
+  area $\pi$. Put $\psi(\widehat\Phi(\zeta))=\log|\zeta|$. A local
+  inverse along each outward ray gives $u=1/|\widehat\Phi'|$.
+  Differentiating the unit tangent gives the signed curvature.
+  Substitution in the jump yields a constant pressure.
+\end{proof}
+
+\noindent\textbf{Deviation (C4.2b).}
+Lean derives the area and jump formulae used in the paper from the map
+and constructs the periodic arc-length solution explicitly. The normal
+derivative, curvature and jump identities hold pointwise for this witness.
+
+\begin{corollary}[Covering the parameter range]
+  \label{aux:range}
+  \lean{RigidityBubbles.branchMaximum_le_three, RigidityBubbles.branch_test_lt_threshold,
+    RigidityBubbles.branchArea_pos_test, RigidityBubbles.branchWeber_test_lt,
+    RigidityBubbles.branchWeber_cover}
+  \leanok
+  \uses{def:normalised}
+  For $m\geq10$ set $b_0=1/(3(m+1))$. Then $b_0<b_m^*$,
+  $a_m>0$ on $[0,b_0]$ and $\We_m(b_0)<m$.
+  Every $\We\geq10$ equals $\We_m(b)$ for some $m\geq10$ and
+  $0<b\leq b_0$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:branch}
+  At a maximiser set $y=\sin^2\theta$, $h=m^2-1$. Differentiating
+  the trigonometric form of $D_m$ reduces $M_m\leq3(m+1)$ to
+  $5h^2y^2-(16h+36)y+20>0$ for $m\geq4$. This gives the strict
+  threshold bound. Substitution at $b_0$ reduces the Weber comparison
+  to positivity of the polynomial following
+  \texttt{eq:CW-large-Weber-test-point}. Its coefficients after a
+  shift by ten are positive. Use continuity from $\We_m(0)=m+1$ and
+  the intervals $[m,m+1)$.
+\end{proof}
+
+\noindent\textbf{Deviation (C4.2a).}
+The shifted polynomial estimate holds in Lean for every real argument
+at least ten. The branch index itself remains integral.
+
+\begin{proposition}[Large Weber numbers]
+  \label{prop:CW-large-Weber}
+  \lean{RigidityBubbles.large_weber_solution}
+  \leanok
+  \uses{def:solution,def:normalised}
+  Every $\We\geq10$ admits a noncircular Crowdy--Wegmann bubble of
+  area $\pi$. It has boundary $\widehat\Phi(\partial\D)$ for some
+  $m\geq2$ and $0<b<b_m^*$ with $\We_m(b)=\We$.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{aux:range,aux:branch-solution}
+  Choose $m,b$ on the test interval and construct the solution.
+  Rotational symmetry would force the centre of any circular image to
+  be zero. The images of points with $\zeta^m=1$ and $\zeta^m=-1$
+  have different radii, which excludes that possibility.
+\end{proof}
+
+\noindent\textbf{Deviation (C4.2, C4.2c).}
+The witness for Proposition~4.2 (\texttt{prop:CW-large-Weber}) records
+the positive parameter, strict threshold, exact Weber equation and
+boundary image. The printed statement leaves these data in its proof.
+
+\section{Bifurcation and sharpness of Theorem 1.1}
+
+\begin{corollary}[Expansion at the bifurcation point]
+  \label{aux:branch-expansion}
+  \lean{RigidityBubbles.branchSlope, RigidityBubbles.branchWeber_expansion,
+    RigidityBubbles.branchWeber_two_expansion, RigidityBubbles.branchSlope_pos,
+    RigidityBubbles.branchSlope_neg, RigidityBubbles.branchWeber_initially_increases,
+    RigidityBubbles.branchWeber_initially_decreases}
+  \leanok
+  \uses{def:branch}
+  As $b\to0$,
+  \[
+    \We_m(b)=(m+1)+\frac{2m(m+1)(4m-m^2+1)}{m-1}\,b^2+O(b^4),
+  \]
+  in particular $\We_2(b)=3+60b^2+O(b^4)$. The branches with $m=2,3,4$
+  initially move towards larger Weber numbers and those with $m\geq5$
+  towards smaller ones.
+\end{corollary}
+\begin{proof}
+  \leanok
+  With $u=b^2$ the square of $\We_m(b)/(m+1)$ differs from
+  $(1+s_mu/(m+1))^2$ by $u^2$ times a rational function regular at zero.
+\end{proof}
+
+\begin{theorem}[Sharpness of Theorem 1.1]
+  \label{aux:near-three}
+  \lean{RigidityBubbles.branchThreshold_two, RigidityBubbles.three_lt_branchWeber_two,
+    RigidityBubbles.noncircular_solutions_near_three,
+    RigidityBubbles.noncircular_solution_weber_near_three,
+    RigidityBubbles.noncircular_weber_isGLB}
+  \leanok
+  \uses{def:solution,aux:branch-solution,thm:globalWe3}
+  There is $\delta>0$ such that every $\We\in(3,3+\delta)$ is the Weber
+  number of a noncircular solution on the two-fold branch. Hence three is
+  the infimum of the Weber numbers of noncircular solutions.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{aux:branch-solution}
+  For $m=2$ the first collision is at $b_2^*=1/9$. On $0<b\leq1/20$ the
+  area factor is positive, the boundary is noncircular and
+  $\We_2(b)>3$, because
+  $((1-9u)(1-u))^2-(1+3u)^2((1-u)^2-64u(1+u))=8u(81u^3+99u^2+71u+5)$.
+  Continuity and $\We_2(0)=3$ give every value in $(3,\We_2(1/20))$.
+\end{proof}
+
+\medskip
+Remark~4.3 (\texttt{rem:noncircular}) records numerical evidence in
+$3<\We<10$. It is not formalised: neither the coverage of that interval
+nor the existence of gaps is a conclusion of this construction.

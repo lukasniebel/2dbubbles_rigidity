@@ -1,0 +1,256 @@
+\section{Area and capacity}
+
+The exterior map of Section~3 (\texttt{sec:globalWe3}) is common to
+both main theorems. Only the stationary argument requires a nonvanishing
+continuous trace of its derivative.
+
+\begin{definition}[Jordan sets]
+  \label{def:jordan}
+  \lean{RigidityBubbles.RectifiableJordanBoundary,
+    RigidityBubbles.FilledRectifiableJordanSet, RigidityBubbles.JordanAreaAdmissible}
+  \leanok
+  A rectifiable Jordan boundary is the image of a continuous simple
+  periodic curve and has finite one-dimensional Hausdorff measure.
+  A compact set $E$ with this boundary is \emph{filled} if
+  $E=\overline{\operatorname{int} E}$ and its interior is connected
+  and nonempty. The area-constrained Jordan class requires compactness,
+  rectifiable Jordan boundary and $|E|=\pi$.
+\end{definition}
+
+\begin{corollary}[Filling the boundary]
+  \label{aux:fill}
+  \lean{RigidityBubbles.JordanAreaAdmissible.toFilledRectifiableJordanSet,
+    RigidityBubbles.JordanInterior.filled_rectifiable_closure}
+  \leanok
+  \uses{def:jordan,def:boundary}
+  Every member of the area-constrained Jordan class is filled.
+  For a model boundary, $\overline B$ is a filled compact set with
+  rectifiable Jordan boundary.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:jordan,def:boundary}
+  A rectifiable curve has zero area, so positive area forces nonempty
+  interior. Jordan separation places this interior on the bounded side
+  and gives its full frontier. For $\overline B$, the outward rays
+  prevent any point of $S$ from becoming interior to the closure.
+  The periodic unit-speed parametrisation gives finite length.
+\end{proof}
+
+\begin{definition}[Normalised exterior map]
+  \label{def:exterior}
+  \lean{RigidityBubbles.exteriorDisk, RigidityBubbles.ExteriorMap}
+  \leanok
+  An exterior map for $E$ is a holomorphic bijection from $|\zeta|>1$
+  onto $\CC\setminus E$ with expansion \textup{(\texttt{eq:exterior-conformal-map})}
+  \[
+    \Phi(\zeta)=c\left(\zeta+\beta_0+
+      \sum_{n\geq1}\beta_n\zeta^{-n}\right),\qquad c>0 .
+  \]
+\end{definition}
+
+\begin{corollary}[Exterior mapping]
+  \label{aux:map}
+  \lean{RigidityBubbles.exteriorMap_exists}
+  \leanok
+  \uses{def:jordan,def:exterior}
+  Every filled compact set with rectifiable Jordan boundary admits a
+  normalised exterior map.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:jordan}
+  Invert about an interior point and add the image of infinity. Map the
+  resulting simply connected bounded domain to $\D$, sending that image
+  to zero. Rotate to make the leading coefficient positive. Removing
+  the pole at zero gives the Taylor series of the regular part.
+\end{proof}
+
+\begin{corollary}[Uniqueness of the exterior map]
+  \label{aux:exterior-unique}
+  \lean{RigidityBubbles.exteriorMap_unique}
+  \leanok
+  \uses{def:exterior}
+  Two normalised exterior maps of the same set coincide on $|\zeta|>1$ and
+  have the same coefficients $c$ and $\beta_n$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  For two maps $F$, $G$ the function $k(w)=1/G^{-1}(F(1/w))$ maps the unit
+  disc into itself, fixes zero and has $k'(0)=c_G/c_F$. The Schwarz lemma
+  and symmetry give $c_F=c_G$; then $k(w)/w$ attains its maximum modulus at
+  zero and $k$ is the identity.
+\end{proof}
+
+\noindent\textbf{Deviation (E1, E2, E4).}
+Lean constructs the exterior normalisation from the bounded Riemann
+mapping theorem. A finite rectangular grid supplies the contraction of
+loops in the inverted domain. The paper invokes exterior mapping directly.
+
+\begin{lemma}[Capacity and omitted area]
+  \label{lem:exterior-area}
+  \lean{RigidityBubbles.exterior_area}
+  \leanok
+  \uses{def:jordan,def:exterior,def:capacity}
+  For a filled compact $E$ with rectifiable Jordan boundary and any
+  normalised exterior map, the series below converges and
+  \[
+    \Capacity(E)=c,\qquad
+    |E|=\pi c^2\left(1-\sum_{n\geq1}n|\beta_n|^2\right).
+  \]
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:capacity,def:exterior}
+  For $r>1$, put $E_r=\CC\setminus\Phi(\{|\zeta|>r\})$. The image
+  of normalised angular measure has constant logarithmic potential
+  $-\log(cr)$ on $E_r$. Jensen's formula gives the constant, and
+  Gaussian approximation proves optimality. Compactness of probability
+  measures passes the energy to the decreasing intersection $E$.
+  On each exterior annulus integrate the Jacobian $|\Phi'|^2$ by
+  Parseval. Comparison with an ellipse at large radius determines the
+  integration constant, giving
+  \[
+    |E_r|=\pi c^2\left(r^2-\sum_{n\geq1}n|\beta_n|^2r^{-2n}\right).
+  \]
+  Let $r$ decrease to one.
+\end{proof}
+
+\noindent\textbf{Deviation (C3.1, C3.1a, E3, E7).}
+Lemma~3.1 (\texttt{lem:exterior-area}) uses the filled-domain context of
+the paragraph preceding it. Taken alone, the printed boundary hypothesis
+also permits the bare curve, whose area is zero. Auxiliary
+result~\ref{aux:fill} supplies filledness in both applications of the main
+theorems. The finite-level calculation proves the two facts the paper
+quotes from potential theory and Gr\"onwall's area theorem.
+
+\section{Boundary values and the pressure}
+
+\begin{corollary}[Conformal boundary coordinates]
+  \label{aux:trace}
+  \lean{RigidityBubbles.rigidity_exterior_trace_exists,
+    RigidityBubbles.rigidity_arc_coordinate_exists, RigidityBubbles.rigidity_arc_speed_mean,
+    RigidityBubbles.rigidity_pullback_potential, RigidityBubbles.rigidity_pullback_normal_derivative}
+  \leanok
+  \uses{def:solution,def:exterior}
+  For a solution take an exterior map of $\overline B$. Its position
+  extends continuously to a bijection of the boundaries, and
+  $G(z)=\Phi'(1/z)$ extends analytically over zero and continuously
+  without zeros to $\overline{\D}$. Write $v(t)=|G(e^{-it})|$.
+  Then $\psi(\Phi(\zeta))=\log|\zeta|$ for $|\zeta|>1$. There is an
+  arc-length lift $s$ with
+  \[
+    \gamma(s(t))=\Phi(e^{it}),\quad
+    s'=v>0,\quad s(t+2\pi)=s(t)+P,\quad
+    u(s(t))=1/v(t)\quad\text{a.e.}
+  \]
+  In particular the angular mean of $v$ is $p=P/(2\pi)$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  Apply a logarithmic barrier and the Poisson formula on tangent discs
+  to the logarithm of the modulus of the inverse map. Its positive
+  normal gradient gives the derivative trace and fixes the orientation.
+  Lift the circle correspondence and differentiate it. The area formula
+  for this increasing coordinate transports the exceptional null sets.
+  Compare both signs of the difference of the two exterior potentials
+  with arbitrarily small positive multiples of the growing inverse
+  potential to obtain uniqueness.
+\end{proof}
+
+\noindent\textbf{Deviation (C3.2, E8).}
+Equation \texttt{eq:conformal-boundary-identities-global-three} follows
+directly at $C^{1,1}$ regularity, with the normal identity almost
+everywhere. It uses no preliminary regularity upgrade for the free boundary.
+
+\begin{corollary}[Support flux in angle coordinates]
+  \label{aux:flux}
+  \lean{RigidityBubbles.rigidity_conformal_flux_mean,
+    RigidityBubbles.rigidity_flux_change_of_variables}
+  \leanok
+  \uses{def:flux,aux:trace}
+  The arc-length integrand $hu^2$ is integrable. Its integral equals
+  $2\pi$ times the angular mean of
+  $\operatorname{Re}(\Phi(\zeta)/(\zeta\Phi'(\zeta)))$ on $|\zeta|=1$,
+  and that mean equals one.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{lem:pohozaev}
+  In reciprocal coordinates the analytic quotient has value one at zero.
+  Apply the mean-value property. Lemma~\ref{lem:pohozaev} evaluates the
+  physical integral. Its nonzero value forces integrability, since Lean
+  assigns zero to an undefined interval integral.
+\end{proof}
+
+\noindent\textbf{Deviation (C3.4).}
+Lean evaluates the two integrals separately. The paper obtains the
+pressure by integrating the jump against the support function.
+
+\section{Energy and the squared-speed gap}
+
+\begin{corollary}[Boundary energy]
+  \label{aux:energy}
+  \lean{RigidityBubbles.rigidity_logarithm_exists, RigidityBubbles.rigidity_phase_curvature,
+    RigidityBubbles.rigidity_phase_jump, RigidityBubbles.rigidity_radial_phase_limit,
+    RigidityBubbles.rigidity_square_root_series, RigidityBubbles.rigidity_perimeter_parseval,
+    RigidityBubbles.rigidity_boundary_energy, RigidityBubbles.rigidity_weighted_parseval}
+  \leanok
+  \uses{aux:trace}
+  Take a continuous logarithm $L$ of $G$ on the closed disc, analytic
+  inside, and put $F=e^{L/2}=\sum_{n\geq0}a_n z^n$.
+  With $D_\Phi=(2\pi)^{-1}\int_0^{2\pi}v^2\dd t-1$,
+  \[
+    a_1=0,\qquad
+    \sum_{n\geq0}|a_n|^2=p,\qquad
+    2\sum_{n\geq0}n|a_n|^2=(\We/2-p)D_\Phi .
+  \]
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:flux,aux:pressure}
+  The derivative Laurent series has no linear term in the reciprocal
+  coordinate. Parseval for $F$ gives the perimeter identity. The phase
+  $\operatorname{Im}L(e^{-it})$ is absolutely continuous. Its derivative
+  is $\kappa(s(t))v(t)-1$ almost everywhere, hence agrees almost everywhere
+  with $k=\lambda v+\We/(2v)-1$. The pressure formula gives
+  $-\operatorname{mean}(vk)=(\We/2-p)D_\Phi$.
+  Polarise Parseval for $F$ and $zF'$ on smaller circles and pass to the
+  boundary using the uniform radial limit of the phase derivative.
+\end{proof}
+
+\noindent\textbf{Deviation (C3.3).}
+The continuous representative $k$ and rotational difference quotients
+replace the paper's smooth boundary Fourier calculation in
+\texttt{eq:weighted-F-global-three}. Either sign of the square root gives
+the same coefficient energies.
+
+\begin{corollary}[Positive gap and its upper bound]
+  \label{aux:gap}
+  \lean{RigidityBubbles.rigidity_filled_area, RigidityBubbles.rigidity_boundary_parseval,
+    RigidityBubbles.rigidity_gap_laurent_sum, RigidityBubbles.rigidity_gap_positive,
+    RigidityBubbles.rigidity_gap_term_eq_convolution, RigidityBubbles.rigidity_gap_term_le,
+    RigidityBubbles.rigidity_gap_majorant_sum}
+  \leanok
+  \uses{aux:energy}
+  For a noncircular solution,
+  \[
+    0<D_\Phi
+    =\sum_{n\geq1} n(n+1)c^2|\beta_n|^2
+    =\sum_{j\geq2}\frac{j}{j-1}
+      \left|\sum_{k=0}^j a_k a_{j-k}\right|^2
+    \leq4p\sum_{n\geq0} n|a_n|^2 .
+  \]
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:fill,lem:exterior-area}
+  Subtract the normalised area identity from Parseval for $G$.
+  A vanishing gap would force every negative Laurent coefficient to
+  vanish, making $\Phi$ affine and its omitted set a disc.
+  Identify the coefficients of $F^2=G$. In degree $j$ omit the vanishing
+  term $k=1$ and use Cauchy--Schwarz on the $j$ remaining terms.
+  Since $j^2/(j-1)\leq 2j$, the majorant sums by symmetry to the claimed
+  bound. This is the last estimate used in Theorem~\ref{thm:globalWe3}.
+\end{proof}
