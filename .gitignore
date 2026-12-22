@@ -1,5 +1,2 @@
+/.lake/
 __pycache__/
-/.lake
-/.lake/build/
-/.lake/packages/
-/scratch/

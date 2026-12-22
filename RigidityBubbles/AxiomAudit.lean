@@ -317,6 +317,14 @@ run_cmd do
 #print axioms RigidityBubbles.BubbleSolution.pohozaev_offset_partial_trace
 
 -- The paper's intermediate steps, Section 2
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_offset_stress_limit
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_partial_far_field
+#print axioms RigidityBubbles.JordanInterior.pohozaev_offset_flux_limit
+#print axioms RigidityBubbles.JordanInterior.pohozaev_primitive_sub_pole
+#print axioms RigidityBubbles.mul_partial_sq_eq_star_pohozaevField
+#print axioms RigidityBubbles.pohozaevField
+#print axioms RigidityBubbles.vectorDivergence
+#print axioms RigidityBubbles.pohozaev_field_divergence_eq_zero
 #print axioms RigidityBubbles.pohozaev_field_divergence
 #print axioms RigidityBubbles.BubbleSolution.pohozaev_field_divergence_eq_zero
 #print axioms RigidityBubbles.pohozaev_field_normal_flux
@@ -327,6 +335,12 @@ run_cmd do
 #print axioms RigidityBubbles.BubbleSolution.isCircle_of_weber_eq_zero
 
 -- The paper's intermediate steps, Section 3
+#print axioms RigidityBubbles.RigidityExteriorTrace.G_zero
+#print axioms RigidityBubbles.RigidityLogarithm.lambda_log_speed
+#print axioms RigidityBubbles.RigidityLogarithm.second_derivative_curve
+#print axioms RigidityBubbles.RigidityLogarithm.second_derivative_tendsto
+#print axioms RigidityBubbles.fourierLambda_re_series
+#print axioms RigidityBubbles.rigidity_curvature_parametrisation
 #print axioms RigidityBubbles.harmonic_removable_singularity
 #print axioms RigidityBubbles.fourierLambda
 #print axioms RigidityBubbles.fourierLambda_angleMode
@@ -340,6 +354,9 @@ run_cmd do
 #print axioms RigidityBubbles.rigidity_gap_eq_zero_iff_circle
 
 -- The paper's intermediate steps, Section 4
+#print axioms RigidityBubbles.branchD_quadratic_pos
+#print axioms RigidityBubbles.crowdyWegmann_circle_collision_at_threshold
+#print axioms RigidityBubbles.crowdyWegmann_cwRegular
 #print axioms RigidityBubbles.argument_principle
 #print axioms RigidityBubbles.no_zeros_of_integral_logDeriv_eq_zero
 #print axioms RigidityBubbles.existsUnique_zero_of_integral_logDeriv_eq
@@ -361,6 +378,10 @@ run_cmd do
 #print axioms RigidityBubbles.branchWeber_eq_sq
 #print axioms RigidityBubbles.branchWeberSq_analyticAt
 #print axioms RigidityBubbles.branchWeberSq_hasDerivAt
+
+-- The paper's intermediate steps, Section 5
+#print axioms RigidityBubbles.bubbleFunctional_unit_disk
+#print axioms RigidityBubbles.logCapacityCubic_pos
 
 -- Additional declarations cited by the blueprint
 #print axioms RigidityBubbles.crowdyWegmann_circle_inj_of_lt_threshold

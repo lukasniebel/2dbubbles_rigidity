@@ -1,8 +1,8 @@
 \section{Area and capacity}
 
 The exterior map of Section~3 (\texttt{sec:globalWe3}) is common to
-both main theorems. Only the stationary argument requires a nonvanishing
-continuous trace of its derivative.
+both main theorems. Theorem~1.1 also needs two derivatives of the map on the
+unit circle.
 
 \begin{definition}[Jordan sets]
   \label{def:jordan}
@@ -121,20 +121,22 @@ Lemma~3.1 (\texttt{lem:exterior-area}) uses the filled-domain context of
 the paragraph preceding it. Taken alone, the printed boundary hypothesis
 also permits the bare curve, whose area is zero. Auxiliary
 result~\ref{aux:fill} supplies filledness in both applications of the main
-theorems. The finite-level calculation proves the two facts the paper
-quotes from potential theory and Gr\"onwall's area theorem.
+theorems. The calculation on the levels $E_r$ proves the two facts which
+the paper cites from potential theory and from the proof of Gr\"onwall's
+theorem.
 
-\section{Boundary values and the pressure}
+\section{The conformal map on the boundary}
 
 \begin{corollary}[Conformal boundary coordinates]
   \label{aux:trace}
   \lean{RigidityBubbles.rigidity_exterior_trace_exists,
     RigidityBubbles.rigidity_arc_coordinate_exists, RigidityBubbles.rigidity_arc_speed_mean,
+    RigidityBubbles.harmonic_removable_singularity,
     RigidityBubbles.rigidity_pullback_potential, RigidityBubbles.rigidity_pullback_normal_derivative}
   \leanok
   \uses{def:solution,def:exterior}
-  For a solution take an exterior map of $\overline B$. Its position
-  extends continuously to a bijection of the boundaries, and
+  For a solution take an exterior map of $\overline B$. It extends
+  continuously to a bijection of the boundaries, and
   $G(z)=\Phi'(1/z)$ extends analytically over zero and continuously
   without zeros to $\overline{\D}$. Write $v(t)=|G(e^{-it})|$.
   Then $\psi(\Phi(\zeta))=\log|\zeta|$ for $|\zeta|>1$. There is an
@@ -144,97 +146,130 @@ quotes from potential theory and Gr\"onwall's area theorem.
     s'=v>0,\quad s(t+2\pi)=s(t)+P,\quad
     u(s(t))=1/v(t)\quad\text{a.e.}
   \]
-  In particular the angular mean of $v$ is $p=P/(2\pi)$.
+  In particular the angular mean of $v$ is $p=P/(2\pi)$. The identities for
+  $s'$ and $u$ are (3.3) in the paper.
 \end{corollary}
 \begin{proof}
   \leanok
   \uses{def:boundary}
-  Apply a logarithmic barrier and the Poisson formula on tangent discs
-  to the logarithm of the modulus of the inverse map. Its positive
-  normal gradient gives the derivative trace and fixes the orientation.
-  Lift the circle correspondence and differentiate it. The area formula
-  for this increasing coordinate transports the exceptional null sets.
-  Compare both signs of the difference of the two exterior potentials
-  with arbitrarily small positive multiples of the growing inverse
-  potential to obtain uniqueness.
+  The function $\psi\circ\Phi-\log|\zeta|$ is bounded and harmonic with zero
+  boundary values. After inversion its singularity is removable, so it
+  vanishes by the maximum principle. For the traces of $\Phi$ and $\Phi'$
+  apply the Poisson formula on tangent discs to the logarithm of the modulus
+  of the inverse map. Its normal derivative is positive. Lift the
+  correspondence of the boundaries to the arc-length parameter and
+  differentiate. The area formula for this increasing coordinate transports
+  the exceptional null sets.
 \end{proof}
 
-\noindent\textbf{Deviation (C3.2, E8).}
-Equation \texttt{eq:conformal-boundary-identities-global-three} follows
-directly at $C^{1,1}$ regularity, with the normal identity almost
-everywhere. It uses no preliminary regularity upgrade for the free boundary.
-
-\begin{corollary}[Support flux in angle coordinates]
-  \label{aux:flux}
-  \lean{RigidityBubbles.rigidity_conformal_flux_mean,
-    RigidityBubbles.rigidity_flux_change_of_variables}
+\begin{corollary}[Logarithm of the derivative]
+  \label{aux:logarithm}
+  \lean{RigidityBubbles.rigidity_logarithm_exists, RigidityBubbles.rigidity_phase_curvature,
+    RigidityBubbles.rigidity_phase_jump, RigidityBubbles.rigidity_summable_degree,
+    RigidityBubbles.RigidityLogarithm, RigidityBubbles.rigidity_logarithm_data,
+    RigidityBubbles.RigidityLogarithm.second_derivative_tendsto}
   \leanok
-  \uses{def:flux,aux:trace}
-  The arc-length integrand $hu^2$ is integrable. Its integral equals
-  $2\pi$ times the angular mean of
-  $\operatorname{Re}(\Phi(\zeta)/(\zeta\Phi'(\zeta)))$ on $|\zeta|=1$,
-  and that mean equals one.
+  \uses{aux:trace}
+  There is an analytic logarithm $L=\sum_{n\geq0}\ell_nz^n$ of $G$ on $\D$,
+  continuous on $\overline{\D}$, with $L(0)=\log c$. It satisfies
+  $\sum_{n\geq1}n|\ell_n|<\infty$. In particular $\Phi''$ extends
+  continuously to the unit circle.
 \end{corollary}
 \begin{proof}
   \leanok
-  \uses{lem:pohozaev}
-  In reciprocal coordinates the analytic quotient has value one at zero.
-  Apply the mean-value property. Lemma~\ref{lem:pohozaev} evaluates the
-  physical integral. Its nonzero value forces integrability, since Lean
-  assigns zero to an undefined interval integral.
+  \uses{aux:trace}
+  The phase $\operatorname{Im}L(e^{-it})$ has derivative $\kappa v-1$. By
+  the jump condition this is $\lambda v+\We/(2v)-1$, a Lipschitz function
+  of $\operatorname{Re}L=\log v$. Parseval's identity for difference
+  quotients gives first $\sum n^2|\ell_n|^2<\infty$ and then
+  $\sum n^4|\ell_n|^2<\infty$. Hence $\sum n|\ell_n|<\infty$.
 \end{proof}
 
-\noindent\textbf{Deviation (C3.4).}
-Lean evaluates the two integrals separately. The paper obtains the
-pressure by integrating the jump against the support function.
+\noindent\textbf{Deviation (C3.2, D3, E8).}
+The paper cites the theorem of Koch, Leoni and Morini for the smoothness of
+the free boundary and the Kellogg--Warschawski theorem for the conformal map.
+The two results above give the regularity which the proof of Theorem~1.1
+uses. The normal derivative and the curvature of a solution are given almost
+everywhere, so identities containing them hold for almost every $t$.
 
 \section{Energy and the squared-speed gap}
 
+\begin{definition}[Fourier multiplier]
+  \label{def:lambda}
+  \lean{RigidityBubbles.fourierLambda}
+  \leanok
+  $\Lambda$ multiplies the Fourier coefficient of index $k$ of a periodic
+  function by $|k|$.
+\end{definition}
+
+\begin{corollary}[Curvature of the conformal parametrisation]
+  \label{aux:curvature}
+  \lean{RigidityBubbles.fourierLambda_angleMode, RigidityBubbles.fourierLambda_re_series,
+    RigidityBubbles.RigidityLogarithm.second_derivative_curve,
+    RigidityBubbles.RigidityLogarithm.lambda_log_speed,
+    RigidityBubbles.rigidity_curvature_formula, RigidityBubbles.rigidity_jump_conformal}
+  \leanok
+  \uses{def:lambda,aux:logarithm}
+  One has $\Lambda e^{ikt}=|k|e^{ikt}$ \textup{(\texttt{eq:fourier-frac})}.
+  For almost every $t$,
+  \[
+    \kappa(s(t))=\frac{1-\Lambda\log v(t)}{v(t)},\qquad
+    \frac{1-\Lambda\log v}{v}-\frac{\We}{2v^2}=p-\frac{\We}{2} .
+  \]
+  The first identity is \texttt{eq:curvature-conformal-global-three}.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:trace,aux:logarithm,aux:pressure}
+  Differentiate $\gamma(t)=\Phi(e^{it})$ twice. This gives
+  $\gamma''/\gamma'=i(1+e^{it}\Phi''/\Phi')$, and
+  $e^{it}\Phi''/\Phi'=-zL'(z)$ at $z=e^{-it}$. The multiplier maps
+  $\operatorname{Re}L$ to $\operatorname{Re}(zL')$ on the circle. Insert the
+  curvature, $u=1/v$ and the formula for $\lambda$ into the jump condition.
+\end{proof}
+
 \begin{corollary}[Boundary energy]
   \label{aux:energy}
-  \lean{RigidityBubbles.rigidity_logarithm_exists, RigidityBubbles.rigidity_phase_curvature,
-    RigidityBubbles.rigidity_phase_jump, RigidityBubbles.rigidity_radial_phase_limit,
-    RigidityBubbles.rigidity_square_root_series, RigidityBubbles.rigidity_perimeter_parseval,
-    RigidityBubbles.rigidity_boundary_energy, RigidityBubbles.rigidity_weighted_parseval}
+  \lean{RigidityBubbles.rigiditySquaredSpeedGap, RigidityBubbles.rigidity_boundary_energy,
+    RigidityBubbles.rigidity_square_root_series, RigidityBubbles.rigidity_speed_eq_square,
+    RigidityBubbles.rigidity_perimeter_parseval, RigidityBubbles.rigidity_weighted_parseval}
   \leanok
-  \uses{aux:trace}
-  Take a continuous logarithm $L$ of $G$ on the closed disc, analytic
-  inside, and put $F=e^{L/2}=\sum_{n\geq0}a_n z^n$.
-  With $D_\Phi=(2\pi)^{-1}\int_0^{2\pi}v^2\dd t-1$,
+  \uses{aux:trace,aux:logarithm,def:lambda}
+  Put $D_\Phi=(2\pi)^{-1}\int_0^{2\pi}v^2\dd t-1$ and
+  $F=e^{L/2}=\sum_{n\geq0}a_n z^n$. Then $F(0)=\sqrt c$, $a_1=0$ and
   \[
-    a_1=0,\qquad
     \sum_{n\geq0}|a_n|^2=p,\qquad
-    2\sum_{n\geq0}n|a_n|^2=(\We/2-p)D_\Phi .
+    2\sum_{n\geq0}n|a_n|^2=\frac1{2\pi}\int_0^{2\pi}v\,\Lambda\log v\dd t
+      =(\We/2-p)D_\Phi .
   \]
 \end{corollary}
 \begin{proof}
   \leanok
-  \uses{aux:flux,aux:pressure}
-  The derivative Laurent series has no linear term in the reciprocal
-  coordinate. Parseval for $F$ gives the perimeter identity. The phase
-  $\operatorname{Im}L(e^{-it})$ is absolutely continuous. Its derivative
-  is $\kappa(s(t))v(t)-1$ almost everywhere, hence agrees almost everywhere
-  with $k=\lambda v+\We/(2v)-1$. The pressure formula gives
-  $-\operatorname{mean}(vk)=(\We/2-p)D_\Phi$.
-  Polarise Parseval for $F$ and $zF'$ on smaller circles and pass to the
-  boundary using the uniform radial limit of the phase derivative.
+  \uses{aux:curvature}
+  Multiply the jump condition in the conformal coordinate by $v^2$ and
+  average. The mean of $v$ is $p$. This is
+  \texttt{eq:boundary-energy-global-three}. The Laurent series of $\Phi'$
+  has no term $\zeta^{-1}$, hence $a_1=0$. On the circle $v=|F|^2$ and
+  $v\,\Lambda\log v=2\operatorname{Re}(zF'\overline F)$. Parseval's identity
+  gives \texttt{eq:perimeter-F-global-three} and
+  \texttt{eq:weighted-F-global-three}.
 \end{proof}
 
 \noindent\textbf{Deviation (C3.3).}
-The continuous representative $k$ and rotational difference quotients
-replace the paper's smooth boundary Fourier calculation in
-\texttt{eq:weighted-F-global-three}. Either sign of the square root gives
-the same coefficient energies.
+The steps are those of the paper. The multiplier is applied to absolutely
+convergent Fourier series, which Auxiliary result~\ref{aux:logarithm} provides.
 
 \begin{corollary}[Positive gap and its upper bound]
   \label{aux:gap}
   \lean{RigidityBubbles.rigidity_filled_area, RigidityBubbles.rigidity_boundary_parseval,
-    RigidityBubbles.rigidity_gap_laurent_sum, RigidityBubbles.rigidity_gap_positive,
+    RigidityBubbles.rigidity_gap_laurent_sum, RigidityBubbles.rigidity_gap_eq_zero_iff_const,
+    RigidityBubbles.rigidity_gap_eq_zero_iff_circle, RigidityBubbles.rigidity_gap_positive,
     RigidityBubbles.rigidity_gap_term_eq_convolution, RigidityBubbles.rigidity_gap_term_le,
     RigidityBubbles.rigidity_gap_majorant_sum}
   \leanok
   \uses{aux:energy}
-  For a noncircular solution,
+  The gap $D_\Phi$ vanishes if and only if $\Phi'$ is constant, and if and
+  only if $S$ is a unit circle. For a noncircular solution,
   \[
     0<D_\Phi
     =\sum_{n\geq1} n(n+1)c^2|\beta_n|^2
@@ -247,8 +282,8 @@ the same coefficient energies.
   \leanok
   \uses{aux:fill,lem:exterior-area}
   Subtract the normalised area identity from Parseval for $G$.
-  A vanishing gap would force every negative Laurent coefficient to
-  vanish, making $\Phi$ affine and its omitted set a disc.
+  If the gap vanishes then every negative Laurent coefficient vanishes, so
+  $\Phi$ is affine and its omitted set is a disc.
   Identify the coefficients of $F^2=G$. In degree $j$ omit the vanishing
   term $k=1$ and use Cauchy--Schwarz on the $j$ remaining terms.
   Since $j^2/(j-1)\leq 2j$, the majorant sums by symmetry to the claimed

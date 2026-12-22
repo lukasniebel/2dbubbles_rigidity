@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-! # Expansion of the branch Weber number at the bifurcation point
 
-The discussion after (4.5) `eq:CW-normalised-Weber-number` in Section 4:
+The discussion after (4.3) `eq:CW-normalised-Weber-number` in Section 4:
 expanding the normalised Weber number gives
 
 `Weₘ(b) = (m + 1) + sₘ b² + O(b⁴)`,  `sₘ = 2m(m + 1)(4m − m² + 1)/(m − 1)`,

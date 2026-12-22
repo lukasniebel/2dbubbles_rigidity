@@ -9,9 +9,9 @@ public import Mathlib.Analysis.PSeries
 # Regularity of the logarithmic derivative up to the unit circle
 
 The proof of Theorem 1.1 uses that the exterior conformal map is smooth up to the
-unit circle. The paper takes this from the regularity theorem of Koch and Leoni
-for the free boundary and from the Kellogg–Warschawski theorem. The proof of the
-theorem needs two derivatives, and this module gives a direct argument for them.
+unit circle. The paper takes this from the regularity theorem of Koch, Leoni and
+Morini for the free boundary and from the Kellogg–Warschawski theorem. The proof of
+the theorem needs two derivatives, and this module gives a direct argument for them.
 
 Let `L` be the logarithm of `G (z) = Φ' (1 / z)` with Taylor coefficients `ℓₙ`. The
 jump condition says that the derivative of the phase `θ = Im L` in the boundary

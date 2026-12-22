@@ -1,12 +1,23 @@
 # Deviations from the paper
 
-This document compares Lukas Niebel’s *Global rigidity of two-dimensional bubbles*, [Arch. Ration. Mech. Anal. 250, 104 (2026)](https://doi.org/10.1007/s00205-026-02262-9), in the version [arXiv:2510.17557v3](https://arxiv.org/abs/2510.17557v3), with its Lean formalisation. Both main theorems use the paper’s nonnegative Weber number and area π. The chief question of interpretation is the boundary trace in (1.2). Lemma 3.1 uses the filled domain from the preceding paragraph of the manuscript. [CORRESPONDENCE.md](CORRESPONDENCE.md) gives the status and location of each result.
+This document compares Lukas Niebel’s *Global rigidity of two-dimensional bubbles*, [Arch. Ration. Mech. Anal. 250, 104 (2026)](https://doi.org/10.1007/s00205-026-02262-9), in the version [arXiv:2510.17557v3](https://arxiv.org/abs/2510.17557v3), with its Lean formalisation. [CORRESPONDENCE.md](CORRESPONDENCE.md) gives the status and location of each result.
+
+## Overview
+
+All fifteen numbered results are proved, and the proofs follow the paper’s arguments. The differences are of four kinds.
+
+1. **Formulation.** Boundary data of a solution are given in arc length, almost everywhere (A1). Energy, capacity, norms and perimeter take extended values first (A2–A4). Lemma 3.1 states the filled domain of the preceding paragraph as a hypothesis (C3.1). The converse at the beginning of §4 is stated for maps which are analytic across the unit circle (C4.2b).
+2. **Cited theorems.** Mathlib does not contain most of the theorems which the paper cites. They are proved here in the form that is needed. For the regularity up to the boundary (C3.2) and the total curvature of the free boundary (C2.1) the proof uses the jump condition or the conformal map and is not the one in the literature. The others are the capacity and area formulas for exterior maps (C3.1a), the theorems on rectifiable boundaries (C5.3a), Burbea’s product inequality (C5.4), the area and boundary law of the Crowdy–Wegmann maps (C4.2b), the exterior mapping theorem (E1, E2), the isoperimetric inequality (E6) and planar topology (E3, E4).
+3. **Form of an argument.** The divergence theorem in the exterior is used in its complex form (C2.2).
+4. **Scope.** Remarks 2.4, 4.3 and 5.8 and the background in part D are not formalised.
+
+No statement of the paper turned out to be false. Two places needed a detail that the text leaves to the reader: the hypothesis of Lemma 3.1 read in isolation (C3.1), and the bounded component of the complement in the argument principle of Lemma 4.1 (C4.1).
 
 ## How to read an entry
 
-**Paper** identifies the source statement or argument. **Lean** identifies the declarations and the mathematical choice made there. **Effect** distinguishes a change of statement or scope from a change of proof. A different route preserves the stated conclusion. A stronger witness records additional data. A result marked **not formalised** has no independent proof here.
+**Paper** identifies the source statement or argument. **Lean** identifies the declarations and the mathematical choice made there. **Effect** says what changes: the form of the statement, the scope, or the proof. *Same route* means that the steps of the paper’s proof are carried out in the paper’s order. *Cited fact proved* means that the paper refers to the literature at this point and the proof here is self-contained. A result marked **not formalised** has no proof here.
 
-The correspondence tables use the same stable identifiers as these entries. Letter suffixes distinguish arguments from statements under the same printed number. Paths are relative to `RigidityBubbles/` unless a file at the repository root is specified. The main namespace is `RigidityBubbles`. The entries distinguish what the proofs establish from possible extensions to other settings.
+The correspondence tables use the same stable identifiers as these entries. Letter suffixes distinguish arguments from statements under the same printed number. Paths are relative to the folder [RigidityBubbles](RigidityBubbles) unless a file at the repository root is specified. The main namespace is `RigidityBubbles`. 
 
 ## A. Standing conventions and modelling choices
 
@@ -52,6 +63,14 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 ## B. The main theorems, clause by clause
 
+### B1. Standalone Challenge · Theorems 1.1 `thm:globalWe3` and 1.2 `thm:exact-threshold`
+
+**Paper** The two results are stated separately.
+
+**Lean** `RigidityBubblesChallenge.rigidity_bubbles_main` in the root file `Challenge.lean` states their conjunction using its own copies of the definitions and only Mathlib imports. The file deliberately leaves that theorem unproved. `ChallengeStatement/Statement.lean` reproduces the independent definitions. In `ChallengeStatement/Main.lean`, `ChallengeStatement.globalRigidity_iff` transports the two structures field by field and `ChallengeStatement.exactVariationalThreshold_iff` holds by reduction. The root `Solution.lean` uses `ChallengeStatement.rigidity_bubbles_main` to supply the joint proof.
+
+**Effect** Different form. The transfer is a theorem in the library. The solution imports that proof independently of the challenge placeholder.
+
 ### B2. Solution quantifier · Theorem 1.1 `thm:globalWe3`
 
 **Paper** The implication applies to every solution of (1.2), including Weber number zero.
@@ -84,14 +103,6 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Effect** Same threshold and uniqueness class. `translated_unit_disk_admissible` in `Geometry/TranslatedCircle.lean` and `bubbleFunctional_add` in `Potential/Translation.lean` verify the translation class. Above three the proof gives a strictly lower value without needing existence of a minimiser.
 
-### B1. Standalone Challenge · Theorems 1.1 `thm:globalWe3` and 1.2 `thm:exact-threshold`
-
-**Paper** The two results are stated separately.
-
-**Lean** `RigidityBubblesChallenge.rigidity_bubbles_main` in the root file `Challenge.lean` states their conjunction using its own copies of the definitions and only Mathlib imports. The file deliberately leaves that theorem unproved. `ChallengeStatement/Statement.lean` reproduces the independent definitions. In `ChallengeStatement/Main.lean`, `ChallengeStatement.globalRigidity_iff` transports the two structures field by field and `ChallengeStatement.exactVariationalThreshold_iff` holds by reduction. The root `Solution.lean` uses `ChallengeStatement.rigidity_bubbles_main` to supply the joint proof.
-
-**Effect** Different form. The transfer is a theorem in the library. The solution imports that proof independently of the challenge placeholder.
-
 ## C. Section by section
 
 ### §1. Introduction
@@ -114,7 +125,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Lean** `ConvexAdmissible.toJordanAreaAdmissible` in `Variational/ConvexJordan.lean` moves an interior point to the origin and uses a gauge homeomorphism from the disc onto the body. Its Lipschitz bound on the circle gives finite Hausdorff length.
 
-**Effect** Additional argument for the case of area π. The last step uses Propositions 5.6 and 5.7 as in the paper. The proof of Theorem 1.1 is compared under §3.
+**Effect** Cited fact proved, for area π. The last step uses Propositions 5.6 and 5.7 as in the paper. The proof of Theorem 1.1 is compared under §3.
 
 ##### C1.3. From the Euler equations to (1.1) and (1.2) · §1, before (1.1) `eq:hollowvortex`
 
@@ -122,7 +133,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Lean** `StationaryBubbleFlow` in `Euler/Model.lean` records the stationary problem in the conventions of A1: C¹ velocity and pressure in the fluid, velocity continuous up to the interface, ρ(U·∇)U + ∇P = 0, ∇·U = 0, curl U = 0, U·n = 0 on the interface, −P = σκ as a limit from the fluid almost everywhere, and U = αx⊥/|x|² + o(1/|x|) at infinity. `StationaryBubbleFlow.exists_stream_function` in `Euler/StreamFunction.lean` constructs ψ with ∇⊥ψ = U. `StationaryBubbleFlow.toHollowVortex` in `Euler/HollowVortex.lean` proves (1.1) (`HollowVortexSolution`) with Bernoulli's law. `HollowVortexSolution.nondimensionalise` and `StationaryBubbleFlow.toBubbleSolution` in `Euler/Nondimensional.lean` give a `BubbleSolution` of (1.2) with the stated Weber number.
 
-**Effect** Additional formal derivation. The paper introduces ψ directly; Lean proves its existence on the non-simply-connected fluid domain. The conjugate velocity is holomorphic; pulled back by the exterior conformal map, ζ·conj(U(Φ(ζ)))·Φ′(ζ) is bounded, tends to −iα, and has zero real part on |ζ| = 1 by U·n = 0, so by the maximum principle it equals −iα (`StationaryBubbleFlow.pullback_velocity`). Hence the flux of U around the bubble vanishes as a consequence of the kinematic condition, and ψ = α log|Φ⁻¹|. Reason: a period argument for closed forms on the Jordan exterior would need planar topology absent from Mathlib; the conformal map and its boundary trace are already available. The far field is imposed on the velocity, as the paper imposes it on ψ; the relation of α to the total circulation 2πα is not stated separately.
+**Effect** Additional formal derivation. The paper introduces ψ directly; Lean proves its existence on the non-simply-connected fluid domain. The conjugate velocity is holomorphic; pulled back by the exterior conformal map, ζ·conj(U(Φ(ζ)))·Φ′(ζ) is bounded, tends to −iα, and has zero real part on |ζ| = 1 by U·n = 0, so by the maximum principle it equals −iα (`StationaryBubbleFlow.pullback_velocity`). Hence the flux of U around the bubble vanishes as a consequence of the kinematic condition, and ψ = α log|Φ⁻¹|. The far field is imposed on the velocity, as the paper imposes it on ψ; the relation of α to the total circulation 2πα is not stated separately.
 
 ### §2. Pohozaev and geometric identities · `sec:global`
 
@@ -132,35 +143,35 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Paper** The integrals use dℋ¹. The right side of the second Minkowski identity is the perimeter of the interior.
 
-**Lean** `pohozaev_identity` in `Geometry/Pohozaev.lean` uses `boundaryFluxIntegral`. `minkowski_identities` in `Geometry/Minkowski.lean` uses `boundaryIntegral` and returns 2π and the period `b.domain.length`. Both integrals are defined in `Geometry/Integrals.lean`.
+**Lean** `pohozaev_identity` in `Geometry/Pohozaev.lean` uses `boundaryFluxIntegral`. `minkowski_identities` in `Geometry/Minkowski.lean` uses `boundaryIntegral` and returns 2π and the period of the curve. Both integrals are defined in `Geometry/Integrals.lean`.
 
 **Effect** Different form under A1 and A4. `JordanInterior.arclength_map_eq_hausdorffMeasure` in `Geometry/ArclengthMeasure.lean` shows that the curve pushes Lebesgue measure on [0,L) to ℋ¹ restricted to the boundary. `JordanInterior.hausdorffMeasure_frontier_eq_length` there identifies L with the total length.
 
 #### Arguments
 
-##### C2.1. The preliminary threshold · Proposition 2.1 `prop:globalWe2`
+##### C2.1. The preliminary threshold · Proposition 2.1 `prop:globalWe2`, (2.2), (2.3), (2.6), (2.7)
 
-**Paper** The proof treats We = 0 separately. For We > 0 it uses flux, Gauss–Bonnet, pressure, Cauchy–Schwarz and sharp isoperimetry.
+**Paper** For We = 0 the curvature is constant, and a Jordan curve of constant curvature is a circle. For We > 0 the proof combines the flux identity (2.2), the integrated jump condition (2.3) with the Gauss–Bonnet theorem, the formula (2.6) for λ, the second flux identity (2.7), the Cauchy–Schwarz inequality and the isoperimetric inequality.
 
-**Lean** `preliminary_global_rigidity` in `Geometry/Preliminary.lean` is `preliminary_global_rigidity_direct` in `Geometry/PreliminaryDirect.lean`, which follows the paper: `BubbleSolution.normal_flux` (2.2), `BubbleSolution.total_curvature` and `BubbleSolution.integrated_jump` (2.3), `BubbleSolution.pressure_formula` (2.6) from Lemmas 2.2 and 2.3, `BubbleSolution.second_flux` (2.7), `BubbleSolution.flux_cauchy_schwarz` and `preliminary_gap_factorisation`, and strict isoperimetry. None of these uses Theorem 1.1. `preliminary_global_rigidity_of_global` in `Geometry/Preliminary.lean` keeps the corollary of Theorem 1.1 as a second route.
+**Lean** `preliminary_global_rigidity` in `Geometry/Preliminary.lean` has the same steps. `BubbleSolution.isCircle_of_weber_eq_zero` there is the case We = 0 and applies `JordanInterior.isCircle_of_constant_curvature` in `Geometry/ConstantCurvature.lean`. For We > 0 the steps are `BubbleSolution.normal_flux` in `Geometry/ExteriorFlux.lean` for (2.2), `BubbleSolution.total_curvature` and `BubbleSolution.integrated_jump` for (2.3), `BubbleSolution.pressure_formula` in `Geometry/PressureFormula.lean` for (2.6), and `BubbleSolution.second_flux`, `BubbleSolution.flux_cauchy_schwarz` and `preliminary_gap_factorisation` for (2.7) and the final display. `BubbleSolution.two_pi_lt_length` in `Geometry/IsoperimetricDomain.lean` is the strict isoperimetric inequality.
 
-**Effect** Same route, with two different proofs of auxiliary identities. (a) The flux identity (2.2) and the total curvature ∫κ = 2π are proved by changing variables to the exterior conformal angle: there ∂ₙψ is the reciprocal boundary speed (C3.2), and curvature times speed is one plus the derivative of the periodic phase of Φ′ (C3.3). Reason: the divergence theorem on the region between the curve and a large circle and the rotation index theorem for C¹,¹ curves are not in Mathlib, while the boundary-trace results of C3.2–C3.3 are already proved here. (b) At We = 0 the paper classifies curves of constant curvature; Lean uses the same integrated jump and pressure identities, which give L = 2π and contradict strict isoperimetry. Reason: this avoids a separate ODE argument for constant curvature. The Laurent coefficients, the square root of Φ′ and the gap estimate of Theorem 1.1 are not used.
+**Effect** Same route. The Gauss–Bonnet theorem for closed plane curves is a cited fact and is not in Mathlib. `BubbleSolution.total_curvature` proves ∫κ = 2π for the free boundary: in the exterior conformal angle, curvature times boundary speed is one plus the derivative of a periodic function, the phase of Φ′ (`rigidity_phase_curvature` in `Conformal/BoundaryPhase.lean`). Theorem 1.1 is not used.
 
-##### C2.2. Complex stress and offset contours · Lemma 2.2 `lem:pohozaev`, (2.1) `eq:far-field-derivatives`
+##### C2.2. The divergence theorem in the exterior · Lemma 2.2 `lem:pohozaev`, (2.1), (2.2), (2.4), (2.5)
 
-**Paper** The proof differentiates the expansion at infinity and integrates the divergence-free Pohozaev field over a truncated exterior.
+**Paper** The Fourier expansion of ψ at infinity gives the far field (2.1). The divergence theorem on the exterior truncated at a large circle gives (2.2) and, for the divergence-free Pohozaev field X, Lemma 2.2. The flux of X at infinity is π, and its flux through S is computed from ∇ψ = (∂ₙψ)n.
 
-**Lean** `pohozaevStress` in `Geometry/PohozaevAnalytic.lean` is z(ψₓ − iψᵧ)². Inversion and removal of a singularity give a rescaled derivative for ψ − log ‖z‖. Boundedness on a ray and single-valuedness on a circle eliminate its constant term. `BubbleSolution.pohozaev_remainder_partial_decay` gives inverse-square decay. For p in the interior, `BubbleSolution.pohozaev_stress_primitive` in `Geometry/PohozaevPrimitive.lean` constructs a primitive after subtracting 1/(z−p). `BubbleSolution.pohozaev_offset_stress_limit` and `JordanInterior.pohozaev_offset_winding_limit` in `Geometry/PohozaevContours.lean` pass from exterior offsets to the boundary.
+**Lean** `pohozaevField` and `pohozaev_field_divergence` in `Geometry/PohozaevField.lean` are (2.4) and (2.5) in every dimension. `BubbleSolution.far_field_derivatives` in `Geometry/ExteriorFlux.lean` is (2.1). It is obtained from the removable singularity of the rescaled gradient after inversion (`BubbleSolution.pohozaev_remainder_partial_decay` in `Geometry/PohozaevAnalytic.lean`). The divergence theorem is used in its complex form: for a planar field which is free of divergence and curl, the conjugate field is holomorphic and the flux through a curve is the imaginary part of its line integral. For 2X this holomorphic function is z(ψₓ − iψᵧ)² (`mul_partial_sq_eq_star_pohozaevField`). `JordanInterior.pohozaev_offset_flux_limit` in `Geometry/ExteriorFlux.lean` states that a holomorphic function with far field 1/z + O(|z|⁻²) has flux 2π through S. `pohozaev_field_normal_flux` computes the integrand on S. `BubbleSolution.pohozaev_flux` in `Geometry/Pohozaev.lean` combines them.
 
-**Effect** Different route. The winding of the simple pole supplies the factor 2π. E8 describes the boundary trace needed in this limit.
+**Effect** Same argument in complex form. The contribution 2π of the pole 1/z is the flux through the large circle in the limit, which for X is the paper’s π. The rest of the function has a primitive (`JordanInterior.pohozaev_primitive_sub_pole` in `Geometry/PohozaevPrimitive.lean`) and contributes nothing. The curve S is approached from the exterior, with the boundary values of ∇ψ from E8, since the smoothness of S is not an input (C3.2).
 
-##### C2.3a. Orientation and the curvature integral · Lemma 2.3 `lem:minkowski`
+##### C2.3a. Orientation and regularity · Lemma 2.3 `lem:minkowski`
 
-**Paper** Apply the divergence theorem to the position field and integrate the derivative of γ·γ′.
+**Paper** The first identity is the divergence theorem for the position field. The second follows by integrating the derivative 1 − κ(γ·n) of γ·γ′ over a period.
 
-**Lean** `JordanInterior.green_positive_orientation` in `Geometry/GreenOrientationBridge.lean` selects the sign by a local normal crossing. `JordanInterior.minkowski_area_identity` in `Geometry/GreenMinkowskiArea.lean` converts a signed Stieltjes area to the support integral. `minkowski_curvature_identity` in `Geometry/MinkowskiCurvature.lean` uses absolute continuity of the tangential support function and its derivative almost everywhere.
+**Lean** `JordanInterior.minkowski_area_identity` in `Geometry/GreenMinkowskiArea.lean` applies the divergence theorem to the position field in the form of Green’s area formula (E5). `JordanInterior.green_positive_orientation` in `Geometry/GreenOrientationBridge.lean` proves that the curve is positively oriented if its right normal points outwards. `minkowski_curvature_identity` in `Geometry/MinkowskiCurvature.lean` integrates the derivative of γ·γ′, which exists almost everywhere, using the absolute continuity of this function.
 
-**Effect** Different route for area and an explicit regularity argument for curvature. The normal and curvature signs agree with (1.2).
+**Effect** Same route. The orientation and the regularity needed for a C¹,¹ curve are proved explicitly.
 
 ### §3. Global rigidity · `sec:globalWe3`
 
@@ -178,35 +189,35 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 ##### C3.1a. Capacity and area on exterior levels · Lemma 3.1 `lem:exterior-area`
 
-**Paper** The proof cites the normalised exterior capacity theorem and the Grönwall area formula.
+**Paper** The proof cites the literature for c = cap(E) and for the area computation in the proof of Grönwall’s theorem.
 
-**Lean** For r > 1, the compact set omitted by the image of ‖ζ‖ > r has energy −log(cr). `exteriorLevel_const_shiftedPotential` in `Conformal/ExteriorLevelPotential.lean` uses the circle measure and Jensen’s formula. `exteriorMap_logEnergy` in `Conformal/ExteriorAreaDecomposition.lean` passes to a decreasing sequence of compact sets. For area, `exteriorLevel_area_identity` in that file integrates the Jacobian over annuli using Parseval. `exteriorLevel_area_asymptotic` in `Conformal/ExteriorAreaAsymptotics.lean` fixes the additive constant by comparison with ellipses at large radius. `gronwall_area_boundary_limit` in `Conformal/ExteriorAreaBoundaryLimit.lean` takes the limit at one.
+**Lean** For r > 1 let E_r be the compact set omitted by the image of |ζ| > r. `exteriorLevel_const_shiftedPotential` in `Conformal/ExteriorLevelPotential.lean` shows with Jensen’s formula that the image of the circle measure has constant potential −log(cr) on E_r. `exteriorMap_logEnergy` in `Conformal/ExteriorAreaDecomposition.lean` concludes I(E_r) = −log(cr) and lets r decrease to one. For the area, `exteriorLevel_area_identity` in that file integrates |Φ′|² over annuli with Parseval’s identity. `exteriorLevel_area_asymptotic` in `Conformal/ExteriorAreaAsymptotics.lean` fixes the additive constant by comparison with ellipses at large radius, and `gronwall_area_boundary_limit` in `Conformal/ExteriorAreaBoundaryLimit.lean` takes the limit r → 1.
 
-**Effect** Different route. Neither calculation assumes an extension to the unit circle. The energy argument uses E7.
+**Effect** Cited facts proved. No extension of Φ to the unit circle is assumed. The energy argument uses E7.
 
-##### C3.2. Conformal boundary data · Theorem 1.1 `thm:globalWe3`, (3.3) `eq:conformal-boundary-identities-global-three`
+##### C3.2. The conformal map on the boundary · Theorem 1.1 `thm:globalWe3`, (3.3) `eq:conformal-boundary-identities-global-three`
 
-**Paper** The paper invokes smoothness of the free boundary and smooth Kellogg–Warschawski extension. A removable singularity at infinity and the maximum principle identify the potential.
+**Paper** The free boundary is smooth by a theorem of Koch, Leoni and Morini, and Φ extends smoothly with nonzero derivative to the unit circle by the Kellogg–Warschawski theorem. The bounded harmonic function ψ∘Φ − log|ζ| has a removable singularity after inversion and vanishes by the maximum principle. This gives (3.3).
 
-**Lean** `rigidity_exterior_trace_exists` in `Conformal/RigidityBoundary.lean` obtains a boundary bijection and a continuous, nonzero derivative trace from the inverse potential. Tangent discs give a positive normal gradient, and estimates at nearest boundary points extend the limits. `rigidity_pullback_potential` uses comparison of multiples of the signed difference with a growing potential on truncated exteriors. `rigidity_angular_trace_deriv`, `rigidity_arc_coordinate_exists` and `rigidity_arc_ae` give the derivative, the positively oriented arc coordinate and transfer of null sets. `rigidity_pullback_normal_derivative` gives the reciprocal-speed formula almost everywhere.
+**Lean** `rigidity_pullback_potential` in `Conformal/RigidityBoundary.lean` is the paper’s argument for ψ∘Φ = log|ζ|, with `harmonic_removable_singularity` in `Analytic/HarmonicRemovable.lean`. `rigidity_arc_coordinate_exists`, `rigidity_arc_speed_mean` and `rigidity_pullback_normal_derivative` in the same file give the two identities (3.3). The two regularity theorems are replaced by direct proofs of the regularity that the argument needs. First, `rigidity_exterior_trace_exists` extends Φ and Φ′ continuously to the circle, with Φ′ ≠ 0 there. It uses tangent discs of the C¹,¹ curve and the Poisson formula (E8). Second, the jump condition expresses the derivative of the phase of Φ′ through |Φ′|. Parseval’s identity for difference quotients turns this into Σ n|ℓₙ| < ∞ for the Taylor coefficients ℓₙ of the logarithm of Φ′(1/z) (`rigidity_summable_degree` in `Conformal/BoundarySmoothness.lean`), so Φ″ extends continuously to the circle as well (`RigidityLogarithm.second_derivative_tendsto` in `Conformal/BoundaryCurvature.lean`).
 
-**Effect** Different route. The proof uses first-derivative boundary data and a.e. identities. The pullback of ψ is stated on the open exterior. The zero trace handles the boundary separately.
+**Effect** Same route for the potential. The two cited regularity theorems are not formalised (D3). Two derivatives of Φ up to the circle suffice for every later step. The second identity of (3.3) holds for almost every t, because the normal derivative of a solution is given almost everywhere (A1).
 
-##### C3.3. Phase and weighted Parseval · Theorem 1.1 `thm:globalWe3`, (3.4)–(3.8)
+##### C3.3. Curvature, boundary energy and square root · Theorem 1.1 `thm:globalWe3`, (3.4)–(3.8)
 
-**Paper** The paper normalises the analytic logarithm by L(0) = log c and the square root by F(0) = √c. The operator Λ multiplies Fourier modes by their absolute frequency. The smooth curvature formula and two boundary Parseval identities yield the weighted energy of the square root.
+**Paper** The function G(z) = Φ′(1/z) has an analytic logarithm L with L(0) = log c. With the Fourier multiplier Λ the curvature of the conformal parametrisation is (3.5). Inserted into the jump condition, multiplied by |Φ′|² and averaged, it gives (3.6). The square root F = exp(L/2) has F(0) = √c and no linear coefficient, and Parseval’s identity gives (3.7) and (3.8).
 
-**Lean** In `Conformal/RigidityEnergy.lean`, `rigidity_logarithm_exists` constructs the continuous lift with the normalised base value, then drops that condition from its conclusion. It only requires exp L = G, leaving L(0) free up to multiples of 2πi. `rigidity_square_root_series` proves the linear coefficient vanishes, independently of the sign at zero. `rigidity_phase_curvature` gives an absolutely continuous phase α(t) = Im L(exp(−it)) with α′ = κs′ − 1 almost everywhere. `rigidity_phase_jump` identifies its derivative with a continuous expression. `rigidity_radial_phase_limit` uses rotational differences and the harmonic maximum principle. `rigidity_weighted_parseval` passes to the limit after polarising Parseval on inner circles.
+**Lean** `rigidity_logarithm_data` in `Conformal/BoundaryCurvature.lean` constructs L with L(0) = log c. `fourierLambda` in `Analytic/FourierMultiplier.lean` is Λ, and `fourierLambda_angleMode` is (3.4). In `Conformal/BoundaryCurvature.lean`, `RigidityLogarithm.second_derivative_curve` is the formula for γ″/γ′, `RigidityLogarithm.lambda_log_speed` that for Λ log|Φ′|, `rigidity_curvature_formula` is (3.5) and `rigidity_jump_conformal` the jump condition in the conformal coordinate. In `Conformal/RigidityEnergy.lean`, `rigidity_boundary_energy` is (3.6), `rigidity_square_root_series` constructs F, `rigidity_perimeter_parseval` is (3.7) and `rigidity_weighted_parseval` is (3.8).
 
-**Effect** Different route. The quantity −α′ takes the place of Λ log ‖Φ′‖ in the mean. `rigidity_boundary_energy` in `Conformal/RigidityEnergy.lean` and the weighted sum have the same constants as the paper.
+**Effect** Same route. `fourierLambda` is defined by the Fourier series with coefficients multiplied by |k| and is evaluated on absolutely convergent series, which C3.2 provides. The curvature identities hold for almost every t, because the curvature of a solution is given almost everywhere (A1).
 
-##### C3.4. Pressure and strictness · Theorem 1.1 `thm:globalWe3`, (2.6), (3.9)–(3.11)
+##### C3.4. The gap D_Φ and the conclusion · Theorem 1.1 `thm:globalWe3`, (3.9)–(3.11)
 
-**Paper** The proof uses the pressure formula, identifies the zero gap with the circular case and divides by the positive gap for a noncircle.
+**Paper** Subtracting the area identity from Parseval’s identity for Φ′ gives (3.9). The gap D_Φ vanishes if and only if Φ′ is constant, which means that S is a unit circle. Cauchy’s inequality gives (3.10). Division by D_Φ > 0 gives (3.11), and the isoperimetric inequality concludes.
 
-**Lean** `rigidity_flux_change_of_variables` in `Conformal/RigidityBoundary.lean` obtains the equality by evaluating the physical integral with Lemma 2.2 and the conformal mean with `rigidity_conformal_flux_mean`. Its nonzero value forces integrability. `rigidity_pressure_of_flux` applies Lemma 2.3 and the jump. In `Conformal/RigidityGap.lean`, `rigidity_gap_positive` deduces strict positivity for a noncircle by using `ExteriorMap.closedBall_of_coeff_zero` from `Conformal/AffineExterior.lean`. `global_rigidity_holds` in `MainTheorem.lean` combines the coefficient majorant with strict isoperimetry.
+**Lean** `rigiditySquaredSpeedGap` in `Conformal/RigidityEnergy.lean` is D_Φ. In `Conformal/RigidityGap.lean`, `rigidity_gap_laurent_sum` and `rigidity_gap_term_eq_convolution` give (3.9), `rigidity_gap_eq_zero_iff_const` and `rigidity_gap_eq_zero_iff_circle` the two equivalences, `rigidity_gap_positive` the sign, and `rigidity_gap_term_le` and `rigidity_gap_majorant_sum` the estimate (3.10). `global_rigidity_holds` in `MainTheorem.lean` divides by D_Φ, proves (3.11) and applies `BubbleSolution.two_pi_lt_length` in `Geometry/IsoperimetricDomain.lean`.
 
-**Effect** Different route to the pressure input. Only the needed implication for the gap is extracted. The same lower bound We/2 ≥ p + 1/(2p) holds with p = L/(2π) > 1.
+**Effect** Same route.
 
 ### §4. The Crowdy–Wegmann branches · `sec:cw`
 
@@ -216,59 +227,59 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Paper** For every We ≥ 10 there exists a noncircular Crowdy–Wegmann bubble of area π with this Weber number.
 
-**Lean** `large_weber_solution` in `Branches/Existence.lean` gives a `BubbleSolution` from `Geometry/Basic.lean` of the stated Weber number, a noncircular boundary, m ≥ 2 and 0 < b < bₘ∗ with `branchWeber m b = We`. Its boundary must be exactly the image of the unit circle under `normalisedBranchMap m b`. The two formulas are in `Branches/Basic.lean`.
+**Lean** `large_weber_solution` in `Branches/Existence.lean` gives a `BubbleSolution` with the stated Weber number and noncircular boundary, together with m ≥ 2 and 0 < b < bₘ∗ such that `branchWeber m b = We` and the boundary is the image of the unit circle under `normalisedBranchMap m b`. The two formulas are in `Branches/Basic.lean`.
 
-**Effect** Stronger explicit witness. The solution carries the area and PDE data. The existential conclusion records the selected branch and parameter but does not name the potential and pressure formulas separately.
+**Effect** Stronger form. The branch and the parameter, which the paper chooses in the proof, are part of the statement. `cw_branch_solution` in `Branches/BranchSolution.lean` records the potential and the constant λ of the branch solution as well.
 
 #### Arguments
 
-##### C4.1. Exterior injectivity · Lemma 4.1 `lem:CW-univalence`
+##### C4.1. The argument principle · Lemma 4.1 `lem:CW-univalence`, (4.6), (4.7)
 
-**Paper** The Chebyshev collision equation gives the first boundary collision. The argument principle yields exterior univalence before that parameter.
+**Paper** The factorisation (4.6) and the criterion (4.7) show that the boundary trace is injective before bₘ∗ and that two boundary points collide at bₘ∗. There are no poles or critical points in the closed exterior, and Φ(ζ) = ζ + O(|ζ|¹⁻ᵐ). By the argument principle Φ maps the exterior disc conformally onto the unbounded component of the complement of its boundary curve.
 
-**Lean** `crowdyWegmann_circle_inj_of_lt_threshold` and `crowdyWegmann_circle_collision_at_threshold` in `Branches/BoundaryCollision.lean` implement the boundary criterion. In `Branches/ExteriorContinuation.lean`, `crowdyWegmann_closedExterior_inj_of_circle_inj` rules out a collision along the parameter interval from zero. Reciprocal coordinates make the collision condition closed by compactness. A local inverse makes an interior collision persist, giving openness. At zero the map is the identity.
+**Lean** `crowdyWegmann_sub_eq_collision_numerator` in `Branches/Collision.lean` and `branch_collision_numerator_on_circle` in `Branches/CircleCollision.lean` give (4.6). `branch_pinch_equation_of_circle_collision` and `branch_circle_collision_of_pinch_equation` in `Branches/CircleCollision.lean` are the two directions of (4.7). `crowdyWegmann_circle_inj_of_lt_threshold` and `crowdyWegmann_circle_collision_at_threshold` in `Branches/BoundaryCollision.lean` are the statements about the boundary trace. `argument_principle` in `Analytic/ArgumentPrinciple.lean` counts zeros in a disc. `exterior_univalent_of_boundary` in `Conformal/BoundaryCorrespondence.lean` applies it to the equation Φ(ζ) = w after inversion. `crowdyWegmann_bijOn_unbounded_component` and `crowdy_wegmann_univalent` in `Branches/Univalence.lean` state the conclusions.
 
-**Effect** Different route. The intermediate injectivity on the closed exterior also excludes a collision between a boundary point and an exterior point. `crowdy_wegmann_univalent` in `Branches/Univalence.lean` states the original conclusions.
+**Effect** Same route, with one detail added. The number of solutions of Φ(ζ) = w in |ζ| > 1 is constant on each component of the complement of the boundary curve. It is one on the unbounded component. The paper does not comment on the bounded component, where it has to be zero. This holds if Φ omits some value. Here the omitted value is zero: Φ(ζ) = 0 means ζᵐ = −b(m+1)²/(m−1), and `branchThreshold_le` in `Branches/Univalence.lean` shows bₘ∗ ≤ (m−1)/(m+1)², because at b = (m−1)/(m+1)² the m roots of ζᵐ = −1 are all mapped to zero.
 
-##### C4.2a. Selecting the test parameter · Proposition 4.2 `prop:CW-large-Weber`, (4.8)–(4.9)
+##### C4.2a. The test parameter · Proposition 4.2 `prop:CW-large-Weber`, (4.8)–(4.9)
 
-**Paper** An interior extremum gives Mₘ ≤ 3(m+1) for m ≥ 4. The proof bounds bₘ∗ below using √5, tests b₀ = 1/(3(m+1)) for m ≥ 10 and uses continuity from Weₘ(0) = m+1.
+**Paper** The trigonometric form (4.8) and the equation for a stationary point reduce Mₘ ≤ 3(m+1) for m ≥ 4 to a quadratic inequality in sin²θ with negative discriminant. Hence bₘ∗ ≥ (3−√5)/(2(m+1)) > 1/(3(m+1)) = b₀. For m ≥ 10 the value Weₘ(b₀)² is (4.9) and is less than m², because the coefficients of Q(n+10) are positive. Continuity gives all values in [m, m+1).
 
-**Lean** `branchD_trig_mul` and `branchD_stationary_sq` in `Branches/TestThreshold.lean` clear the sine and use a determinant to eliminate the two multiple-angle terms. `branch_test_lt_threshold` derives b₀ < bₘ∗ directly from the maximum bound. In `Branches/WeberRange.lean`, `branchArea_pos_test` establishes positivity on the test interval by real inequalities. `branch_test_polynomial_pos` treats every real argument ≥ 10. `branchWeber_cover` chooses m as the integer part of We and applies the intermediate value theorem.
+**Lean** In `Branches/TestThreshold.lean`, `branchD_trig` is (4.8), `branchD_stationary` and `branchD_stationary_sq` are the condition at a maximiser and the elimination of cos mθ and sin mθ, `branchD_quadratic_pos` is the quadratic inequality, `branchMaximum_le_three` the bound for Mₘ, and `branchThreshold_ge` and `branch_test_lt_threshold` the bounds for bₘ∗. In `Branches/WeberRange.lean`, `branchWeber_test_sq` is (4.9), `branch_test_polynomial_pos` is Q > 0, `branchWeber_test_lt` is Weₘ(b₀) < m, `branchWeber_continuousAt` the continuity and `branchWeber_cover` the covering of [10, ∞).
 
-**Effect** Different route for the strict parameter bound and a stronger polynomial estimate. No monotonicity of the branch Weber number is required.
+**Effect** Same route. `branch_test_polynomial_pos` holds for real arguments x ≥ 10 instead of integers.
 
-##### C4.2b. Geometry, area and jump · Proposition 4.2 `prop:CW-large-Weber`, (4.1)–(4.3)
+##### C4.2b. The branch solutions · §4 before Lemma 4.1, (4.1)–(4.3)
 
-**Paper** The converse in the second paragraph of §4, before (4.1), assumes an exterior univalent map with a C² extension to the circle, nonzero boundary derivative and injective boundary trace. After dilation the remaining condition is the jump. For the explicit branches the paper cites the unscaled area and boundary law.
+**Paper** A map which is univalent in |ζ| > 1, extends C²-smoothly to the unit circle with nonzero derivative and has injective boundary trace gives a solution of (1.2) if the enclosed area is π and the jump condition holds. For the maps (4.1) the paper takes the area (4.2) and the boundary law with (4.3) from Wegmann and Crowdy.
 
-**Lean** `CWRegular` in `Branches/BranchExterior.lean` asks for analyticity, nonvanishing derivative and injectivity on the entire closed exterior. `cw_solution_of_jump` in `Branches/BranchSolution.lean` takes an exterior map with this regularity, area π, a nonnegative Weber number and the pointwise jump identity. For the explicit map, `cwBeta_laurent` in `Branches/BranchExterior.lean` isolates the inverse powers with exponents m(k+1) − 1. `cw_normalised_area` in `Branches/BranchArea.lean` sums their weighted squares and invokes Lemma 3.1. `cwDomain` in `Branches/BranchRegion.lean` uses the omitted interior and the inverse of integrated angular speed. `CWRegular.normal_approach` in `Branches/BranchNormal.lean` lifts outward rays by a local analytic inverse. `CWRegular.tangent_deriv` in `Branches/BranchCurvature.lean` gives signed curvature. `cw_jump` in `Branches/BranchJump.lean` cancels the angular terms and gives the constant `cwPressure`. `cw_branch_solution` in `Branches/BranchSolution.lean` assembles the potential and all solution fields.
+**Lean** `cw_solution_of_jump` in `Branches/BranchSolution.lean` is the general statement, for maps which satisfy `CWRegular` in `Branches/BranchExterior.lean`: analytic at every point of |ζ| ≥ 1, with nonzero derivative, and injective on |ζ| ≥ 1. `crowdyWegmannExteriorMap` in `Branches/BranchExterior.lean` is the map (4.1) with its Laurent expansion. `crowdyWegmann_area` in `Branches/BranchArea.lean` proves (4.2) with Lemma 3.1, and `branchArea_pos` there deduces 𝔞ₘ(b) > 0 for 0 ≤ b < bₘ∗. `CWRegular.tangent_deriv` in `Branches/BranchCurvature.lean` and `CWRegular.normal_approach` in `Branches/BranchNormal.lean` give the curvature and the normal derivative, and `cw_jump` in `Branches/BranchJump.lean` the jump condition with the explicit constant `cwPressure`. `branchWeber_pos` there shows Weₘ(b) > 0. `cw_branch_solution` in `Branches/BranchSolution.lean` is the resulting solution for all m ≥ 2 and 0 ≤ b < bₘ∗.
 
-**Effect** Narrower auxiliary converse and a different construction. Analytic continuation near each boundary point is stronger than C² extension. Joint injectivity explicitly excludes collisions between the boundary and the open exterior. The branch lemma also takes positivity of the area factor and nonnegativity of Weₘ(b). Proposition 4.2 verifies all these conditions, including area and jump, on the selected branch. Its Weber range is unchanged.
+**Effect** The facts cited for the branches are proved, without further hypotheses. The general statement `cw_solution_of_jump` is narrower than the paper’s: it assumes an analytic continuation across the circle in place of a C² extension. The maps (4.1) have this property, so nothing changes for the branches. In `CWRegular` the injectivity on |ζ| > 1 and on |ζ| = 1 is stated jointly.
 
-##### C4.2c. Excluding a translated circle · Proposition 4.2 `prop:CW-large-Weber`
+##### C4.2c. The branch curves are not circles · Proposition 4.2 `prop:CW-large-Weber`
 
-**Paper** The existence proof uses noncircularity of the selected positive-parameter branches.
+**Paper** The curves with b > 0 are called noncircular without proof.
 
-**Lean** `cw_not_circle` in `Branches/BranchNoncircle.lean` uses invariance under a nonidentity rotation to force any proposed centre to be zero. The radii at phases zᵐ = 1 and zᵐ = −1 lie on opposite sides of the dilation factor.
+**Lean** `cw_not_circle` in `Branches/BranchNoncircle.lean`. The curve is invariant under the rotation by 2π/m, so the centre of a circle would be zero. The points with ζᵐ = 1 and ζᵐ = −1 have images of different modulus.
 
-**Effect** Additional argument for m ≥ 10 and 0 < b ≤ b₀. This is the interval used by the existence proof.
+**Effect** Additional argument, for all m ≥ 2 and 0 < b < bₘ∗.
 
 ##### C4.3. Initial branch directions · after (4.3) `eq:CW-normalised-Weber-number`
 
-**Paper** Expanding (4.3) shows that the branches with m = 2, 3, 4 initially move towards larger Weber numbers and those with m ≥ 5 towards smaller ones; We₂(b) = 3 + 60b² + O(b⁴).
+**Paper** Expanding (4.3), in agreement with a formula of Wegmann and Crowdy, shows that the branches with m = 2, 3, 4 initially move towards larger Weber numbers and those with m ≥ 5 towards smaller ones. In particular We₂(b) = 3 + 60b² + O(b⁴).
 
 **Lean** `branchWeber_expansion` in `Branches/Bifurcation.lean` proves Weₘ(b) = (m+1) + sₘb² + O(b⁴) as b → 0 with sₘ = `branchSlope m` = 2m(m+1)(4m − m² + 1)/(m − 1). `branchWeber_two_expansion` is the case m = 2. `branchSlope_pos` and `branchSlope_neg` give the signs, and `branchWeber_initially_increases` and `branchWeber_initially_decreases` the directions for small nonzero b.
 
-**Effect** Same statement. With u = b², the square of Weₘ(b)/(m+1) differs from (1 + sₘu/(m+1))² by u² times an explicit rational function regular at u = 0 (`branch_square_identity`). Reason: an exact algebraic remainder avoids a general Taylor theorem with square roots.
+**Effect** Same statement and route. The coefficient sₘ is written out for every m. The expansion is the first-order Taylor expansion in b² of an analytic function (`branchWeberSq_analyticAt`, `branchWeberSq_hasDerivAt`).
 
 ##### C4.4. Sharpness of Theorem 1.1 · abstract and §1, after Theorem 1.1
 
-**Paper** The two-fold Crowdy–Wegmann branch contains noncircular solutions with We > 3 arbitrarily close to 3.
+**Paper** The two-fold Crowdy–Wegmann branch contains noncircular solutions with We > 3 arbitrarily close to 3. In §4 this follows from We₂(b) = 3 + 60b² + O(b⁴).
 
-**Lean** `noncircular_solutions_near_three` in `Branches/NearThree.lean` gives δ > 0 such that every We ∈ (3, 3 + δ) is the Weber number of a noncircular `BubbleSolution` on the two-fold branch. `noncircular_solution_weber_near_three` is the form in the abstract, and `noncircular_weber_isGLB` combines it with Theorem 1.1: three is the greatest lower bound of the Weber numbers of noncircular solutions.
+**Lean** `noncircular_solutions_near_three` in `Branches/NearThree.lean` gives δ > 0 such that every We ∈ (3, 3 + δ) is the Weber number of a noncircular `BubbleSolution` on the two-fold branch. It uses the expansion (C4.3), continuity and We₂(0) = 3. `noncircular_solution_weber_near_three` is the statement in the abstract. `noncircular_weber_isGLB` combines it with Theorem 1.1: three is the greatest lower bound of the Weber numbers of noncircular solutions.
 
-**Effect** Stronger conclusion. The proof is explicit rather than via the expansion: b₂∗ = 1/9 (`branchThreshold_two`), the area factor is positive and the boundary noncircular on 0 < b ≤ 1/20 (`cw_not_circle_of_small` in `Branches/BranchNoncircle.lean`), and We₂(b) > 3 there because ((1 − 9u)(1 − u))² − (1 + 3u)²((1 − u)² − 64u(1 + u)) = 8u(81u³ + 99u² + 71u + 5) with u = b² (`three_lt_branchWeber_two`). The intermediate value theorem and We₂(0) = 3 conclude. Reason: the explicit inequality covers a whole parameter interval, not only small b.
+**Effect** Same route, stronger conclusion. The file also evaluates b₂∗ = 1/9 (`branchThreshold_two`).
 
 ### §5. Variational problem · `sec:var`
 
@@ -294,59 +305,59 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 ##### C5.1a. Translation and equality · Proposition 5.1 `prop:critical-three`
 
-**Paper** Translate an interior point to zero, solve the scalar inequality and use q = 0 to identify the equality case.
+**Paper** Translate an interior point to zero, solve the scalar inequality for M and use q = 0 to identify the equality case.
 
-**Lean** In `Variational/PerimeterCapacity.lean`, `perimeter_add` and the private lemma `perimeter_hardy_translated` transport test fields and change only the constant Laurent coefficient. `exterior_coeff_zero_iff_disk` uses the nonnegative weighted coefficient sum and the affine-map lemma in `Conformal/AffineExterior.lean`. The converse uses an explicit translated exterior map.
+**Lean** In `Variational/PerimeterCapacity.lean`, `perimeter_add` proves the translation invariance of the perimeter, and the private lemma `perimeter_hardy_translated` applies Lemma 5.3 to the translated set. The private lemma `perimeter_capacity_scalar` solves the scalar inequality as in the paper. `ExteriorMap.closedBall_of_coeff_zero` in `Conformal/AffineExterior.lean` identifies the disc from the affine exterior map. `logCapacity_unit_disk` and `deGiorgiPerimeter_unit_disk` in `Variational/PerimeterCapacity.lean` give the converse.
 
-**Effect** Additional arguments. No origin condition survives in Proposition 5.1.
+**Effect** Same route. The translation invariance and the values for discs are proved.
 
-##### C5.3a. Boundary extension and the Hardy trace · Lemma 5.3 `lem:perimeter-hardy`
+##### C5.3a. Boundary values and H¹ · Lemma 5.3 `lem:perimeter-hardy`
 
-**Paper** Use Carathéodory extension, the Hardy derivative theorem for rectifiable boundaries, absolute continuity and the boundary norm theorem.
+**Paper** Φ extends to the boundary by Carathéodory’s theorem. With f(z) = 1/Φ(1/z) and h(z) = zΦ(1/z) one has c(1−q) = h²f′. The function f maps the disc onto a Jordan domain with rectifiable boundary, so f′ ∈ H¹ by Theorem 3.12 in Duren’s book, and h is bounded, so 1−q ∈ H¹. The boundary map is absolutely continuous by Theorem 3.11 there, with derivative given by the radial boundary values.
 
-**Lean** `exterior_jordan_extension` in `Conformal/HardyBoundary.lean` uses short crosscuts and small boundary arcs. Injectivity follows by ruling out a chord with equal endpoint images, using the maximum principle on a product of rotated differences. `exterior_circle_speed_le_boundary_variation` in `Conformal/HardyPoisson.lean` uses Poisson smoothing with a correction for the Laurent pole. In `Conformal/HardyTrace.lean` the square root has an L² limit. `exterior_tangent_L1_limit` gives strong L¹ convergence of tangents along the exterior levels and `exterior_boundary_velocity` identifies the limiting derivative and variation.
+**Lean** `exterior_jordan_extension` in `Conformal/HardyBoundary.lean` is Carathéodory’s theorem in this setting, proved with short crosscuts. In `Conformal/HardyReciprocal.lean`, `exterior_reciprocal_factor` constructs f and h with c(1−q) = h²f′, and `exterior_hardy_of_boundary_variation` concludes 1−q ∈ H¹. The theorem of Duren is `memHardyH1_deriv_of_boundedVariation` in `Conformal/HardyPoisson.lean`: a function which is analytic in the disc, continuous on its closure and of bounded variation on the circle has derivative in H¹. In `Conformal/HardyTrace.lean`, `exterior_tangent_L1_limit` gives the boundary values of Φ′ as a strong L¹ limit along circles, and `exterior_boundary_velocity` shows that the boundary parametrisation is absolutely continuous with this derivative.
 
-**Effect** Different route. The proof obtains the required trace and norm identities for these maps without a general radial boundary-value theorem for all Hardy functions.
+**Effect** Same route, cited facts proved. The boundary values of 1−q are obtained as an L¹ limit and not as pointwise radial limits. Since 1−q has no zeros it has a square root in H², and Parseval’s identity gives the limit in L² of the square root. The theorem on radial limits of arbitrary Hardy functions is not needed (D5).
 
-##### C5.3b. Recovering the perimeter · Lemma 5.3 `lem:perimeter-hardy`, (5.2)
+##### C5.3b. The perimeter of E · Lemma 5.3 `lem:perimeter-hardy`, (5.2)
 
 **Paper** The perimeter is the integral of the speed of the boundary parametrisation.
 
-**Lean** In `Conformal/HardyPerimeter.lean`, `exteriorLevel_integral_divergence_eq_flux` applies Green’s formula in logarithmic coordinates. Periodicity cancels two sides of the rectangle. `exterior_integral_divergence_eq_boundary_flux` passes to the limit. `exterior_boundary_flux_sup_eq_speed` approximates the normal by smooth fields, rescaling with w ↦ 2w/(1+‖w‖²) to keep their norm at most one.
+**Lean** The perimeter in the functional is De Giorgi’s (A4). In `Conformal/HardyPerimeter.lean`, `exteriorLevel_integral_divergence_eq_flux` is the divergence theorem for the levels |ζ| = r > 1, `exterior_integral_divergence_eq_boundary_flux` its limit r → 1, and `exterior_boundary_flux_sup_eq_speed` approximates the unit normal by smooth fields of norm at most one. `exterior_perimeter_eq_boundary_speed` concludes that the perimeter is the integral of the boundary speed.
 
-**Effect** Different route under A4. The divergence supremum recovers the actual speed integral, including its normalisation.
+**Effect** Additional argument for the definition in A4.
 
-##### C5.4. Sharp Hardy–Bergman estimate · Lemma 5.4 `lem:hardy-bergman-estimate`, (5.3)
+##### C5.4. Burbea’s product inequality · Lemma 5.4 `lem:hardy-bergman-estimate`, (5.3)
 
-**Paper** Write g² = 1 − q and g = 1 + z²v. Apply Burbea’s product inequality and classify the equality cases for the factors g+1 and v.
+**Paper** Write g² = 1 − q and g = 1 + z²v. Then q/z² = −(g+1)v. Apply Burbea’s inequality ‖uw‖_A² ≤ ‖u‖_H² ‖w‖_H² to the factors g+1 and v. In the case of equality both are multiples of one kernel 1/(1 − ζ̄z), and the vanishing linear coefficient of g+1 gives ζ = 0 and v = 0.
 
-**Lean** `hardy_bergman_estimate` in `Analytic/HardyBergman.lean` uses the same factorisation. In `Analytic/Convolution.lean`, `weightedCoeffSqSum_convolution_le` sums degreewise inequalities. `weightedCoeffSqSum_convolution_eq_forces_zero` uses equality on the degree-two antidiagonal and then on all degrees to force v = 0.
+**Lean** `hardy_bergman_estimate` in `Analytic/HardyBergman.lean` has the same steps. `burbea_product_le` and `burbea_product_eq` in `Analytic/BurbeaProduct.lean` are the inequality and its equality case for two nonzero functions.
 
-**Effect** Different route. The exact bound (M−1)(M+3) and the if-and-only-if equality case on the disc are preserved. The general classification of extremising pairs is outside this argument.
+**Effect** Same route, cited fact proved. Burbea’s theorem covers more general products. Here it is proved for two factors in H², from the Cauchy–Schwarz inequality for the Taylor coefficients in each degree (`weightedCoeffSqSum_convolution_le` and `weightedCoeffSqSum_convolution_eq_geometric` in `Analytic/Convolution.lean`).
 
 ##### C5.5. Logarithmic comparison · Lemma 5.5 `lem:critical-three-log`
 
-**Paper** The proof rationalises the derivative of the scalar defect and factors its numerator. Equality first forces c = 1 and P = 2π, so Proposition 5.1 identifies the disc.
+**Paper** The derivative of F(c) = √(5c²−1) − c − 1 − (3/2) log c is factored with a positive cubic polynomial. Equality forces c = 1 and P = 2π, hence equality in Proposition 5.1.
 
-**Lean** `logCapacityDefect_deriv_pos` in `Algebra/LogCapacityBound.lean` compares the squares of 10c² and (2c+3)√(5c²−1) for c > 1 using the same positive cubic. In `Variational/LogBound.lean`, `perimeter_capacity_log` observes that equality at the ends of the two inequalities already forces equality in Proposition 5.1. For the converse it builds the affine exterior map ζ ↦ ζ+a of a disc centred at a, obtains c = 1 from Lemma 3.1 and applies the scalar equality.
+**Lean** In `Algebra/LogCapacityBound.lean`, `deriv_logCapacityDefect_eq` is the factorisation, `logCapacityCubic_pos` the sign of the cubic factor and `log_capacity_scalar_bound` the scalar inequality with its equality case. `perimeter_capacity_log` in `Variational/LogBound.lean` deduces the lemma.
 
-**Effect** Different route. The logarithmic bound and the full equality characterisation are unchanged.
+**Effect** Same route.
 
-##### C5.6. The energy of translated discs · Proposition 5.6 `prop:disk-minimiser-up-to-three`
+##### C5.6. Minimality of the disc · Proposition 5.6 `prop:disk-minimiser-up-to-three`
 
-**Paper** A unit disc has perimeter 2π and capacity one. The proof compares the functional with the logarithmic inequality in Lemma 5.5.
+**Paper** The functional is split as (P − 3π log c) + (3−We)π log c and estimated with Lemmas 5.5 and 5.2. The perimeter and the capacity of the unit disc are taken from the literature.
 
-**Lean** In `Variational/Minimality.lean` the private lemma `bubbleFunctional_eq_two_pi_of_disk` computes capacity using an affine exterior map and recovers perimeter from equality in `perimeter_capacity_log` in `Variational/LogBound.lean`. `disk_minimiser` includes the zero Weber case and proves the reverse implication for all admissible translated discs.
+**Lean** `disk_minimiser` in `Variational/Minimality.lean` uses the same splitting. `bubbleFunctional_unit_disk` there computes the value 2π from `logCapacity_unit_disk` and `deGiorgiPerimeter_unit_disk` in `Variational/PerimeterCapacity.lean`.
 
-**Effect** Different route to the disc value. The comparison and equality criterion agree with the paper.
+**Effect** Same route. The hypothesis 0 ≤ We is not needed, so the statement assumes only We ≤ 3. The equality case is stated as an equivalence.
 
-##### C5.7. Strict decrease for ellipses · Proposition 5.7 `prop:localvar`, (5.4) `eq:P-integral`
+##### C5.7. Expansions for ellipses · Proposition 5.7 `prop:localvar`, (5.4) `eq:P-integral`
 
-**Paper** The capacity formula and second-order expansions of perimeter and energy give a negative leading term for We > 3.
+**Paper** The capacity of the ellipse is taken from a table. The expansions of log cosh t and of the perimeter integral (5.4) give the expansion of the functional.
 
-**Lean** `logCapacity_ellipse` in `Variational/EllipseCapacity.lean` applies Lemma 3.1 to the explicit exterior map. In `Variational/Ellipses.lean` set c = cosh t and k = tanh t. The private lemma `ellipse_perimeter_bound` applies Lemma 5.3 and a harmonic majorant to bound P/(2πc) by 1 + k²/(4(1−|k|)). Together with log c ≥ (c−1)/c, the sufficient condition is 2c + (c+1)/(2(1−|k|)) < We. Its left side tends to three at zero.
+**Lean** `logCapacity_ellipse` in `Variational/EllipseCapacity.lean` computes the capacity with Lemma 3.1 and the explicit exterior map `ellipseExteriorMap`. `deGiorgiPerimeter_ellipse` in `Variational/EllipsePerimeter.lean` is (5.4). In `Variational/EllipseExpansion.lean`, `log_cosh_expansion`, `ellipse_perimeter_expansion` and `ellipse_energy_expansion` are the three expansions with their O(t⁴) remainders. `ellipse_lowers_energy` in `Variational/Ellipses.lean` concludes.
 
-**Effect** Different route. `ellipse_lowers_energy` in `Variational/Ellipses.lean` proves strict decrease for every sufficiently small nonzero t, of either sign. It does not assert a fourth-order remainder.
+**Effect** Same route, cited fact proved.
 
 ## D. Material not formalised
 
@@ -358,21 +369,21 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Effect** Not formalised: the time-dependent free-boundary system and its stationary reduction, the identification of 2πα with the circulation as a separate statement, the Euler–Lagrange (Hadamard) identification, the ill-posedness without the geometric constraint and the implicit-function argument for local rigidity. The two main theorems have separate proofs.
 
-### D2. The general Pohozaev identity and Remark 2.4 · §2 `sec:global`
+### D2. Remark 2.4 · §2 `sec:global`
 
-**Paper** Equations (2.4)–(2.5) give the Pohozaev vector field and its divergence in every dimension. Remark 2.4, without a LaTeX label, comments on sharp constants.
+**Paper** Remark 2.4, without a LaTeX label, observes that the estimate of Proposition 2.1 uses only the sharp constants in the isoperimetric and Cauchy–Schwarz inequalities.
 
-**Lean** (2.2), (2.3), (2.7) and the factorised Cauchy–Schwarz gap are formalised (C2.1). Lemma 2.2 uses the planar complex stress (C2.2).
+**Lean** No declaration. The two inequalities are `JordanInterior.area_le_length_sq` in `Geometry/IsoperimetricDomain.lean` and `BubbleSolution.flux_cauchy_schwarz` in `Geometry/Preliminary.lean`.
 
-**Effect** Not formalised: the d-dimensional vector identity (2.4)–(2.5) and the remark about the sharp constants.
+**Effect** Not formalised. The remark comments on a proof and makes no mathematical claim of its own.
 
-### D3. Smoothness and the Fourier operator · §2 `sec:global` and §3 `sec:globalWe3`
+### D3. Smoothness of the free boundary · §2 `sec:global` and §3 `sec:globalWe3`
 
-**Paper** The manuscript invokes smoothness of every solution and smooth boundary regularity of the map. Equation (3.4) `eq:fourier-frac` specifies Λ on Fourier modes.
+**Paper** Every solution has a smooth boundary by the theorem of Koch, Leoni and Morini, and the conformal map is smooth up to the boundary by the Kellogg–Warschawski theorem.
 
-**Lean** `exteriorMap_exists` in `Conformal/Exterior.lean` constructs a map for the filled rectifiable class and `exteriorMap_unique` (E10) proves it unique. The trace and phase results in `Conformal/RigidityBoundary.lean` and `Conformal/RigidityEnergy.lean` use first-derivative boundary data.
+**Lean** For every solution, Φ, Φ′ and Φ″ extend continuously to the unit circle, with Φ′ ≠ 0 there (C3.2).
 
-**Effect** Not formalised: the smooth free-boundary bootstrap of Koch–Leoni–Morini, the smooth Kellogg–Warschawski extension and a general theory of Λ. C3.2–C3.3 describe the substitutes.
+**Effect** Not formalised: smoothness of all orders of S and of Φ, and the two theorems in their general form. The paper uses the smoothness only inside the proofs of Proposition 2.1 and Theorem 1.1, and these proofs need only the derivatives listed here.
 
 ### D4. Remark 4.3 · §4 `sec:cw`, Remark 4.3 `rem:noncircular`
 
@@ -382,13 +393,13 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Effect** Not formalised, by decision of the author: neither the coverage of 3 < We < 10 outside the two intervals nor the existence of gaps. The claim is numerical evidence; a rigorous version would need certified bounds on bₘ∗ and Weₘ for m = 2, …, 9.
 
-### D5. General boundary theory, expansions and Remark 5.8 · §5 `sec:var`
+### D5. General Hardy space theory and Remark 5.8 · §5 `sec:var`
 
-**Paper** Section 5 recalls radial limits for arbitrary Hᵖ functions and invokes the full product equality classification. It also displays the ellipse perimeter integral (5.4) and expansions at zero. Remark 5.8, without a LaTeX label, asks about minimisers and other critical sets above three and reports numerical shapes.
+**Paper** Section 5 recalls that functions in Hᵖ have radial limits almost everywhere. Remark 5.8, without a LaTeX label, asks about minimisers and other critical sets above three and reports numerical shapes.
 
-**Lean** `perimeter_hardy` in `Conformal/Hardy.lean`, `hardy_bergman_estimate` in `Analytic/HardyBergman.lean` and `ellipse_lowers_energy` in `Variational/Ellipses.lean` establish the specific estimates in C5.3–C5.7.
+**Lean** The boundary values needed for Lemma 5.3 are obtained as in C5.3a.
 
-**Effect** Not formalised separately: a general radial limit theorem, the classification of all product extremisers and the displayed perimeter expansion. Remark 5.8 is not formalised, by decision of the author: its open problems have no proof, and its numerical shapes are observations.
+**Effect** Not formalised: the theorem on radial limits for general Hardy functions, and Burbea’s inequality beyond two factors in H² (C5.4). Remark 5.8 is not formalised, by decision of the author: its open problems have no proof, and its numerical shapes are observations.
 
 ### D6. Choice of parametrisation · (1.2) `eq:ofbvp`
 
@@ -414,7 +425,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Lean** `exteriorMap_exists` in `Conformal/Exterior.lean` inverts about an interior point, adds zero and applies E1. In `Conformal/ExteriorAnalytic.lean`, `exists_disk_bijOn_positive_deriv` rotates the disc coordinate. `exists_analytic_exterior_regular_part` removes the pole and `exists_disk_taylor_tail` supplies the Laurent coefficients.
 
-**Effect** Different route. `ExteriorMap` in `Conformal/Basic.lean` stores a bijection on the finite exterior and a convergent Laurent expansion. Its existence is proved independently of the capacity and area identities. `exteriorMap_laurent_tail_bound` in `Conformal/ExteriorLevelSets.lean` bounds the remainder in Φ(ζ)/c after ζ + β₀ + β₁/ζ by C/‖ζ‖² for ‖ζ‖ ≥ 2. This is stronger than the leading-coefficient limit Φ(ζ)/ζ → c needed in (3.1).
+**Effect** Cited fact proved. `ExteriorMap` in `Conformal/Basic.lean` stores a bijection on the finite exterior and a convergent Laurent expansion. Its existence is proved independently of the capacity and area identities. `exteriorMap_laurent_tail_bound` in `Conformal/ExteriorLevelSets.lean` bounds the remainder in Φ(ζ)/c after ζ + β₀ + β₁/ζ by C/‖ζ‖² for ‖ζ‖ ≥ 2. This is stronger than the leading-coefficient limit Φ(ζ)/ζ → c needed in (3.1).
 
 ### E3. Jordan separation and filling · (3.1), Proposition 5.1 `prop:critical-three`
 
@@ -436,7 +447,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Paper** The normal is oriented out of the bubble. The area proof invokes the divergence theorem.
 
-**Lean** The attributed MovingSofa port supplies `Green.curveArea_eq_jordanInterior_area` in `Geometry/Green/Curve/Jordan/SignedArea.lean`. The winding arguments use attributed sources from `kim-em/isoperimetric`. `Winding.regular_simple_loop_normal_crosscut` in `Geometry/GreenNormalCrosscut.lean` and `JordanInterior.green_positive_orientation` in `Geometry/GreenOrientationBridge.lean` relate the crossing sign to the exterior normal.
+**Lean** The attributed MovingSofa port supplies `Green.curveArea_eq_jordanInterior_area` in `Geometry/Green/Curve/Jordan/SignedArea.lean`. The winding arguments use attributed sources from the repository kim-em/isoperimetric. `Winding.regular_simple_loop_normal_crosscut` in `Geometry/GreenNormalCrosscut.lean` and `JordanInterior.green_positive_orientation` in `Geometry/GreenOrientationBridge.lean` relate the crossing sign to the exterior normal.
 
 **Effect** Additional infrastructure. The sign is proved for the solution curve and used in the area and contour arguments.
 
@@ -446,7 +457,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Lean** `Winding.ACLoop.signedArea_le_energy` in `Geometry/Isoperimetric.lean` combines completion of the square with Wirtinger’s inequality. `JordanInterior.area_le_length_sq` and `JordanInterior.circle_of_area_equality` in `Geometry/IsoperimetricDomain.lean` transfer the inequality and rotational equality case to the unit-speed model.
 
-**Effect** Additional infrastructure. This supplies the strict inequality for a noncircle used at the end of Theorem 1.1.
+**Effect** Cited fact proved for C¹,¹ Jordan curves. `BubbleSolution.two_pi_lt_length` there is the strict inequality for a noncircle, which Proposition 2.1 and Theorem 1.1 use.
 
 ### E7. Comparing singular energies · Lemma 3.1 `lem:exterior-area`
 
@@ -462,7 +473,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Lean** `JordanInterior.pohozaev_tangent_disks` in `Geometry/PohozaevBoundary.lean` uses uniform chord bounds and a nearest-point argument for the interior side. `rigidity_tangent_disk_gradient_trace` in `Geometry/TangentDiskPoisson.lean` uses the Poisson formula. `BubbleSolution.pohozaev_offset_partial_trace` in `Geometry/PohozaevBoundary.lean` identifies the coefficient by the normal quotient. Separately, `pohozaev_harmonic_disk_partial_bound` in `Geometry/PohozaevAnalytic.lean` uses Cauchy’s estimate for the exponential of an analytic primitive.
 
-**Effect** Additional infrastructure. The signed trace argument applies without convexity. The separate half-plane bound `pohozaev_halfPlane_deriv` is available in `Geometry/PohozaevBoundary.lean`. The offset trace proof itself uses the tangent-disc argument.
+**Effect** Additional infrastructure, in place of the smoothness of S (D3). The trace argument applies without convexity.
 
 ### E9. Finiteness and translation · §1, (1.3) `eq:infconvF`
 

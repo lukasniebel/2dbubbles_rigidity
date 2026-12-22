@@ -53,10 +53,9 @@ and equality are local to $\D$ for functions represented on $\CC$.
 \end{proof}
 
 \noindent\textbf{Deviation (C5.1, C5.1a).}
-For Proposition~5.1 (\texttt{prop:critical-three}), Lean records the
-finiteness assertions explicitly and transports the distributional
-perimeter under translation. The vanishing-tail argument also occurs
-in the proof of Theorem~1.1.
+Proposition~5.1 (\texttt{prop:critical-three}) follows the paper. Lean
+includes the finiteness of the two quantities in the statement and proves
+the translation invariance of the perimeter.
 
 \begin{lemma}[Unit-area capacity bound]
   \label{lem:unit-area-capacity}
@@ -84,7 +83,12 @@ in the proof of Theorem~1.1.
 
 \begin{lemma}[Perimeter and the Hardy norm]
   \label{lem:perimeter-hardy}
-  \lean{RigidityBubbles.perimeter_hardy}
+  \lean{RigidityBubbles.perimeter_hardy, RigidityBubbles.exterior_jordan_extension,
+    RigidityBubbles.exterior_reciprocal_factor,
+    RigidityBubbles.memHardyH1_deriv_of_boundedVariation,
+    RigidityBubbles.exterior_hardy_of_boundary_variation,
+    RigidityBubbles.exterior_boundary_velocity,
+    RigidityBubbles.exterior_perimeter_eq_boundary_speed}
   \leanok
   \uses{def:jordan,def:coefficient,def:norms,def:functional}
   Let $E$ be filled with rectifiable Jordan boundary, area $\pi$ and
@@ -104,24 +108,25 @@ in the proof of Theorem~1.1.
   Differentiation gives $\Phi'(\zeta)=c(1-q(1/\zeta))$.
   Univalence excludes zeros. Integrating the squared Taylor series gives
   the Bergman identity, then Lemma~3.1 gives the area formula.
-  Short crosscuts yield a continuous boundary extension. A chord joining
-  two equal boundary values would force constancy on an arc and hence
-  contradict injectivity in the disc. Poisson smoothing after removal of
-  the Laurent pole bounds radial variation. The analytic square root of
-  $1-q$ has an $L^2$ radial limit, so the tangents converge in $L^1$.
-  The limiting speed integral is $2\pi c\|1-q\|_{H^1}$. Pass the
-  divergence formula on smooth levels to the limit, then approximate
-  the unit normal by test fields to identify the supremum with this
-  integral.
+  By Carath\'eodory's theorem $\Phi$ extends to a homeomorphism of the closed
+  exterior. With $f(z)=1/\Phi(1/z)$ and $h(z)=z\Phi(1/z)$ one has
+  $c(1-q)=h^2f'$. The function $f$ maps the disc onto a Jordan domain with
+  rectifiable boundary, so $f'\in H^1$. Since $h$ is bounded, $1-q\in H^1$.
+  Hence the boundary parametrisation is absolutely continuous, its speed is
+  the modulus of the boundary value of $\Phi'$, and the integral of the speed
+  is $2\pi c\|1-q\|_{H^1}$. This integral is the perimeter: pass the
+  divergence formula on the levels $|\zeta|=r$ to the limit $r\to1$ and
+  approximate the unit normal by test fields.
 \end{proof}
 
 \noindent\textbf{Deviation (C5.3, C5.3a, C5.3b).}
-For Lemma~5.3 (\texttt{lem:perimeter-hardy}) Lean proves the Jordan
-extension and derives the speed formula via strong integral convergence.
-It proves the needed flux formula on logarithmic rectangles. The paper
-quotes rectifiable-boundary Hardy theorems. The explicit filledness
-hypothesis follows from Auxiliary result~\ref{aux:fill} for the paper's
-area-constrained sets.
+Lemma~5.3 (\texttt{lem:perimeter-hardy}) follows the paper. The cited
+theorems of Carath\'eodory and on conformal maps with rectifiable boundary
+are proved here in the form needed. The boundary values of $1-q$ are
+obtained as a limit in $L^1$, from the square root of $1-q$ in $H^2$. The
+last step concerns De Giorgi's perimeter, which Lean uses in the functional.
+The explicit filledness hypothesis follows from Auxiliary
+result~\ref{aux:fill} for the paper's area-constrained sets.
 
 \begin{corollary}[Perimeter as Hausdorff length]
   \label{aux:length}
@@ -145,6 +150,24 @@ area-constrained sets.
 This identification is proved separately from Lemma~5.3 and holds
 without area normalisation.
 
+\begin{corollary}[Burbea's product inequality]
+  \label{aux:burbea}
+  \lean{RigidityBubbles.burbea_product_le, RigidityBubbles.burbea_product_eq}
+  \leanok
+  \uses{def:norms}
+  For $u,w\in H^2$ one has $\|uw\|_{A^2}\leq\|u\|_{H^2}\|w\|_{H^2}$. If
+  equality holds and $u,w$ do not vanish identically, there is $\zeta\in\D$
+  such that both are multiples of $1/(1-\overline\zeta z)$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:norms}
+  Apply the Cauchy--Schwarz inequality to the $n+1$ products of
+  coefficients of total degree $n$. The Bergman weight $1/(n+1)$ cancels
+  their number. In the case of equality all products of a fixed degree
+  agree, so both coefficient sequences are geometric with the same ratio.
+\end{proof}
+
 \begin{lemma}[Sharp Hardy--Bergman estimate]
   \label{lem:hardy-bergman-estimate}
   \lean{RigidityBubbles.hardy_bergman_estimate}
@@ -160,22 +183,19 @@ without area normalisation.
 \end{lemma}
 \begin{proof}
   \leanok
-  \uses{def:norms}
+  \uses{aux:burbea}
   Take $g^2=1-q$ with $g(0)=1$ and write $g=1+z^2v$.
   Parseval gives $\|g\|_{H^2}^2=M$, $\|v\|_{H^2}^2=M-1$ and
-  $\|g+1\|_{H^2}^2=M+3$. For $q/z^2=-(g+1)v$, apply Cauchy--Schwarz
-  to the $n+1$ products of coefficients of total degree $n$.
-  The Bergman weight $1/(n+1)$ cancels their number. Equality requires
-  all products of a fixed degree to agree. In degree two this gives
-  $v(0)^2=0$. In each degree compare the two endpoint products to get
-  $2v_n=0$. Thus $v=0$ and $q=0$. The converse is immediate.
+  $\|g+1\|_{H^2}^2=M+3$. Apply the product inequality to
+  $q/z^2=-(g+1)v$. If equality holds and $v\neq0$ then $g+1$ is a multiple
+  of $1/(1-\overline\zeta z)$. Its linear coefficient vanishes, so $\zeta=0$
+  and $g+1$ and $v$ are constant. Then $z^2v$ is constant, hence $v=0$, a
+  contradiction. The converse is immediate.
 \end{proof}
 
 \noindent\textbf{Deviation (C5.4).}
-Lemma~5.4 (\texttt{lem:hardy-bergman-estimate}) uses a direct convolution
-estimate and the equality conditions on each finite sum. This proves the
-case of Burbea's result needed here without its general classification
-of extremisers.
+Lemma~5.4 (\texttt{lem:hardy-bergman-estimate}) follows the paper. Burbea's
+theorem is proved here for two factors in $H^2$, which is the case used.
 
 \begin{lemma}[Logarithmic inequality]
   \label{lem:critical-three-log}
@@ -192,8 +212,9 @@ of extremisers.
   \leanok
   \uses{prop:critical-three,lem:unit-area-capacity,lem:exterior-area}
   For Lemma~5.5 (\texttt{lem:critical-three-log}), put $c=\Capacity(E)\geq1$.
-  The function $\sqrt{5c^2-1}-c-1-\tfrac32\log c$ vanishes at one
-  and has positive derivative for $c>1$. Apply Proposition~5.1.
+  The function $\sqrt{5c^2-1}-c-1-\tfrac32\log c$ vanishes at one.
+  Its derivative factors with a positive cubic polynomial and is positive
+  for $c>1$. Apply Proposition~5.1.
   Its equality case is necessary. Each translated unit disc has
   capacity one by Lemma~3.1 applied to the translation map.
 \end{proof}
@@ -203,7 +224,7 @@ of extremisers.
   \lean{RigidityBubbles.disk_minimiser}
   \leanok
   \uses{def:jordan,def:functional}
-  For $0\leq\We\leq3$ every $E$ in the area-constrained Jordan class
+  For $\We\leq3$ every $E$ in the area-constrained Jordan class
   satisfies $\cF_{\We}(E)\geq\cF_{\We}(\overline{\D})$ with equality
   exactly for translates of $\overline{\D}$.
 \end{proposition}
@@ -218,9 +239,10 @@ of extremisers.
 \end{proof}
 
 \noindent\textbf{Deviation (C5.6).}
-For Proposition~5.6 (\texttt{prop:disk-minimiser-up-to-three}), Lean
-evaluates the disc energy from its exterior map and the logarithmic
-equality case. This handles vanishing Weber number as well.
+Proposition~5.6 (\texttt{prop:disk-minimiser-up-to-three}) follows the paper.
+The capacity and the perimeter of the unit disc, which the paper takes from
+the literature, are computed from its exterior map. The hypothesis
+$\We\geq0$ is not needed.
 
 \section{Elliptic deformations above three}
 
@@ -268,6 +290,32 @@ equality case. This handles vanishing Weber number as well.
 The explicit exterior map and area theorem give the capacity that the
 paper takes from a table.
 
+\begin{corollary}[Expansions along the ellipses]
+  \label{aux:ellipse-expansion}
+  \lean{RigidityBubbles.deGiorgiPerimeter_ellipse, RigidityBubbles.log_cosh_expansion,
+    RigidityBubbles.ellipse_perimeter_expansion, RigidityBubbles.ellipse_energy_expansion}
+  \leanok
+  \uses{def:ellipse,def:functional}
+  The perimeter of the ellipse is
+  \[
+    P(E_t)=\int_0^{2\pi}\sqrt{e^{2t}\sin^2\theta+e^{-2t}\cos^2\theta}\,\dd\theta
+  \]
+  \textup{(\texttt{eq:P-integral})}. As $t\to0$,
+  \[
+    \log\cosh t=\tfrac12t^2+O(t^4),\qquad
+    P(E_t)=2\pi+\tfrac{3\pi}{2}t^2+O(t^4),
+  \]
+  and
+  $\cF_{\We}(E_t)-\cF_{\We}(\overline{\D})=-\frac{\pi}{2}(\We-3)t^2+O(t^4)$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{aux:ellipse,lem:perimeter-hardy}
+  The boundary speed of $\Phi_t$ gives the perimeter. Write the radicand as
+  $1+w$ with $w=\cosh2t-1-\sinh2t\cos2\theta$ and integrate the Taylor
+  polynomial of the square root. Combine the two expansions.
+\end{proof}
+
 \begin{proposition}[Loss of minimality]
   \label{prop:localvar}
   \lean{RigidityBubbles.ellipse_lowers_energy}
@@ -278,24 +326,12 @@ paper takes from a table.
 \end{proposition}
 \begin{proof}
   \leanok
-  \uses{aux:ellipse,lem:perimeter-hardy,lem:critical-three-log}
-  Put $c=\cosh t$ and $k=\tanh t$. Lemma~5.3 gives
-  $P(E_t)/(2\pi c)=\|1-kz^2\|_{H^1}$. For $|w|\leq|k|$, majorise
-  $|1-w|$ by the real part of
-  $1-w+(k^2-w^2)/(4(1-|k|))$. The mean-value property gives the
-  upper bound $1+k^2/(4(1-|k|))$ for the norm.
-  Since $\log c\geq(c-1)/c$ and $k^2=1-c^{-2}$, for $t\ne0$ it
-  suffices that
-  \[
-    2c+\frac{c+1}{2(1-|k|)}<\We .
-  \]
-  The left side is continuous at zero with value three.
+  \uses{aux:ellipse-expansion}
+  The coefficient of $t^2$ in the expansion of the energy is negative.
 \end{proof}
 
 \noindent\textbf{Deviation (C5.7).}
-For Proposition~5.7 (\texttt{prop:localvar}) this upper bound replaces
-the perimeter and energy Taylor expansions. The conclusion holds on
-both sides of zero.
+Proposition~5.7 (\texttt{prop:localvar}) follows the paper.
 
 \section{The exact threshold}
 

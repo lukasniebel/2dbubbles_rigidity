@@ -21,10 +21,7 @@ Jordan boundaries used for Lemma 2.3 (`lem:minkowski`).
 
 @[expose] public section
 
-/-!
-The geometric objects and the intended public proposition. No analytic identities,
-orientation choice, or area formula are included in the curve hypotheses.
--/
+/-! The Euclidean plane of the winding modules. -/
 
 noncomputable section
 

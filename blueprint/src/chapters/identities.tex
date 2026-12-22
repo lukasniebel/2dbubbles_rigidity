@@ -1,61 +1,106 @@
 The two integral identities of Section~2 (\texttt{sec:global}) determine the
-pressure of a solution. Together with the flux identities below they give the
-preliminary threshold by the manuscript's argument.
+constant $\lambda$ of a solution. Together with the flux identities below they
+give the preliminary threshold.
 
 \begin{proposition}[Preliminary rigidity]
   \label{prop:globalWe2}
-  \lean{RigidityBubbles.preliminary_global_rigidity,
-    RigidityBubbles.preliminary_global_rigidity_direct}
+  \lean{RigidityBubbles.preliminary_global_rigidity}
   \leanok
   \uses{def:solution}
   A solution with noncircular boundary satisfies $\We>2$.
 \end{proposition}
 \begin{proof}
   \leanok
-  \uses{aux:flux-identities,aux:pressure,aux:isoperimetry}
-  By the jump law, the total curvature and the pressure formula,
-  $\int_S(\partial_n\psi)^2=P-P^2/(\pi\We)+4\pi/\We$ for $\We>0$
+  \uses{aux:flux-identities,aux:pressure,aux:isoperimetry,aux:constant-curvature}
+  At $\We=0$ the jump condition makes the curvature constant, so the
+  boundary is a circle. Let $\We>0$.
+  By the jump law, the total curvature and the formula for $\lambda$,
+  $\int_S(\partial_n\psi)^2=P-P^2/(\pi\We)+4\pi/\We$
   \textup{(\texttt{eq:fluxL2})}. Cauchy--Schwarz and the flux identity give
   $\int_S(\partial_n\psi)^2\geq4\pi^2/P$, and
   \[
     0\leq\frac{(P-2\pi)(P+2\pi)(\pi\We-P)}{\We\pi P}.
   \]
-  A noncircle has $P>2\pi$, so $\We\geq P/\pi>2$. At $\We=0$ the same
-  identities give $P=2\pi$.
+  A noncircle has $P>2\pi$, so $\We\geq P/\pi>2$.
 \end{proof}
+
+\begin{corollary}[Closed curves of constant curvature]
+  \label{aux:constant-curvature}
+  \lean{RigidityBubbles.JordanInterior.isCircle_of_constant_curvature,
+    RigidityBubbles.BubbleSolution.isCircle_of_weber_eq_zero}
+  \leanok
+  \uses{def:solution}
+  A boundary curve whose curvature equals a constant almost everywhere is a
+  circle. In particular every solution with $\We=0$ has circular boundary.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:boundary}
+  The tangent solves $\tau'=i\lambda\tau$ almost everywhere. A closed
+  curve has $\lambda\neq0$, and then $\gamma+(i/\lambda)\tau$ is constant.
+\end{proof}
+
+\begin{corollary}[Far field and flux]
+  \label{aux:far-field}
+  \lean{RigidityBubbles.BubbleSolution.pohozaev_remainder_partial_decay,
+    RigidityBubbles.BubbleSolution.far_field_derivatives,
+    RigidityBubbles.JordanInterior.pohozaev_offset_flux_limit,
+    RigidityBubbles.BubbleSolution.normal_flux}
+  \leanok
+  \uses{def:solution,def:flux}
+  At infinity, uniformly in the angle,
+  \[
+    \partial_r\psi=\frac1r+O(r^{-2}),\qquad
+    |\nabla\psi|^2=\frac1{r^2}+O(r^{-3})
+  \]
+  \textup{(\texttt{eq:far-field-derivatives})}, and
+  $\int_S\partial_n\psi\,d\mathcal H^1=2\pi$ \textup{(\texttt{eq:fluxL1})}.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:solution}
+  The function $\partial_x\psi-i\partial_y\psi-1/z$ is holomorphic near
+  infinity, and after inversion its singularity is removable. This gives
+  the decay. The flux of $\nabla\psi$ through a curve is the imaginary part
+  of the line integral of $\partial_x\psi-i\partial_y\psi$. A holomorphic
+  function with far field $1/z$ is $1/(z-a)$ with $a\in B$ plus the
+  derivative of a holomorphic function, so this imaginary part is $2\pi$ on
+  every curve around $B$. Let the curve approach $S$ from the exterior.
+\end{proof}
+
+\noindent\textbf{Deviation (C2.2, E8).}
+The paper applies the divergence theorem to the exterior truncated at a
+large circle. The argument here is the complex form of this theorem.
 
 \begin{corollary}[Flux identities]
   \label{aux:flux-identities}
-  \lean{RigidityBubbles.BubbleSolution.normal_flux,
-    RigidityBubbles.BubbleSolution.normal_flux_sq_integrable,
+  \lean{RigidityBubbles.BubbleSolution.normal_flux_sq_integrable,
     RigidityBubbles.BubbleSolution.total_curvature,
     RigidityBubbles.BubbleSolution.integrated_jump,
-    RigidityBubbles.BubbleSolution.pressure_formula,
     RigidityBubbles.BubbleSolution.second_flux,
     RigidityBubbles.BubbleSolution.flux_cauchy_schwarz,
     RigidityBubbles.preliminary_gap_factorisation}
   \leanok
-  \uses{def:solution,lem:pohozaev,lem:minkowski,aux:trace}
-  For every solution, $\int_S\partial_n\psi\,d\mathcal H^1=2\pi$
-  \textup{(\texttt{eq:fluxL1})}, $\int_S\kappa\,d\mathcal H^1=2\pi$, and the
+  \uses{def:solution,def:flux}
+  For every solution $\int_S\kappa\,d\mathcal H^1=2\pi$, and the
   integrated jump law $-\tfrac{\We}{2}\int_S(\partial_n\psi)^2+2\pi=\lambda P$
-  \textup{(\texttt{eq:jumpGB})} holds.
+  \textup{(\texttt{eq:jumpGB})} holds. For $\We>0$ this and the formula for
+  $\lambda$ give \texttt{eq:fluxL2}, and the Cauchy--Schwarz inequality gives
+  the bound used for Proposition~2.1.
 \end{corollary}
 \begin{proof}
   \leanok
-  \uses{aux:trace}
-  Change variables to the exterior conformal angle. There the normal
-  derivative is the reciprocal boundary speed, and curvature times speed is
-  one plus the derivative of the periodic phase of $\Phi'$.
+  \uses{aux:far-field,aux:pressure,aux:trace}
+  In the exterior conformal angle, curvature times boundary speed is one
+  plus the derivative of the phase of $\Phi'$. The phase is periodic, so
+  the total curvature is $2\pi$. Integrate the jump condition over $S$.
 \end{proof}
 
 \noindent\textbf{Deviation (C2.1).}
-Proposition~2.1 (\texttt{prop:globalWe2}) follows the paper. The flux identity
-and total curvature are obtained by a change of variables to the conformal
-angle instead of the divergence theorem and the rotation index theorem.
-\texttt{preliminary\_global\_rigidity\_of\_global} records the corollary of
-Theorem~1.1 separately. Remark~2.4 concerns the sharp constants in this
-argument.
+Proposition~2.1 (\texttt{prop:globalWe2}) follows the paper. The paper cites
+the Gauss--Bonnet theorem for the total curvature, which is proved here for
+the free boundary. Theorem~1.1 is not used. Remark~2.4 comments on the
+constants in this argument.
 
 \section{Support integrals}
 
@@ -92,9 +137,43 @@ argument.
 The paper uses Hausdorff measure in the boundary integrals. Lean uses
 arc length on one period and proves this identification separately.
 
+\begin{definition}[Pohozaev field]
+  \label{def:pohozaev-field}
+  \lean{RigidityBubbles.pohozaevField, RigidityBubbles.vectorDivergence}
+  \leanok
+  For a function $f$ on $\R^d$ put
+  \[
+    X=(x\cdot\nabla f)\nabla f-\tfrac12|\nabla f|^2x .
+  \]
+  This is \texttt{eq:pohozaev-vector}.
+\end{definition}
+
+\begin{corollary}[Divergence and boundary flux of the field]
+  \label{aux:pohozaev-field}
+  \lean{RigidityBubbles.pohozaev_field_divergence,
+    RigidityBubbles.pohozaev_field_divergence_eq_zero,
+    RigidityBubbles.pohozaev_field_normal_flux,
+    RigidityBubbles.mul_partial_sq_eq_star_pohozaevField,
+    RigidityBubbles.BubbleSolution.pohozaev_field_divergence_eq_zero}
+  \leanok
+  \uses{def:pohozaev-field,def:solution}
+  If $f$ is harmonic then
+  $\nabla\cdot X=\frac{2-d}{2}|\nabla f|^2$ \textup{(\texttt{eq:pohozaev})}.
+  For a solution the field of $\psi$ is therefore divergence free in the
+  exterior. If $\nabla\psi=un$ at a boundary point, then
+  $X\cdot n=\frac12(x\cdot n)u^2$ there. In the plane $2X$ is the conjugate
+  of $z(\partial_x\psi-i\partial_y\psi)^2$.
+\end{corollary}
+\begin{proof}
+  \leanok
+  \uses{def:pohozaev-field}
+  Differentiate the product and use $\Delta f=0$. The other two
+  statements are algebra.
+\end{proof}
+
 \begin{lemma}[Pohozaev identity]
   \label{lem:pohozaev}
-  \lean{RigidityBubbles.pohozaev_identity}
+  \lean{RigidityBubbles.pohozaev_identity, RigidityBubbles.BubbleSolution.pohozaev_flux}
   \leanok
   \uses{def:flux}
   For every solution,
@@ -102,22 +181,17 @@ arc length on one period and proves this identification separately.
 \end{lemma}
 \begin{proof}
   \leanok
-  \uses{def:solution}
-  Put $f=\partial_x\psi-i\partial_y\psi$. Harmonicity makes $zf^2$
-  holomorphic. Its leading term at infinity is $1/z$. Choose $a\in B$,
-  subtract $1/(z-a)$ and integrate the resulting primitive's derivative
-  around curves offset a small distance into the exterior. The pole term
-  counts one turn about $a$. Uniform tangent discs and Poisson estimates
-  give the normal trace on the limiting contour. In the limit the
-  imaginary part of the stress integral is the displayed integral.
+  \uses{def:solution,aux:pohozaev-field,aux:far-field}
+  The field $X$ of $\psi$ is divergence free, and by the far field its flux
+  through a large circle tends to $\pi$. Hence its flux through $S$ is
+  $\pi$. On $S$ the integrand is $\frac12hu^2$.
 \end{proof}
 
 \noindent\textbf{Deviation (C2.2, E8).}
-For Lemma~2.2 (\texttt{lem:pohozaev}) the paper integrates a real
-divergence over a truncated exterior. Lean uses complex stress and
-winding. It controls the far-field remainder by inversion and removal of
-a singularity. The one-sided ray quotient identifies the boundary
-gradient coefficient almost everywhere.
+Lemma~2.2 (\texttt{lem:pohozaev}) follows the paper, with the divergence
+theorem in its complex form: the conjugate of $2X$ is holomorphic with far
+field $1/z$. The curve $S$ is approached from the exterior. The boundary
+values of $\nabla\psi$ come from tangent discs and the Poisson formula.
 
 \begin{lemma}[Minkowski identities]
   \label{lem:minkowski}
@@ -139,34 +213,34 @@ gradient coefficient almost everywhere.
 \end{proof}
 
 \noindent\textbf{Deviation (C2.3a, E5).}
-For Lemma~2.3 (\texttt{lem:minkowski}) a signed Stieltjes form of Green's
-theorem gives the first identity. A short normal crosscut fixes the sign
-of the enclosed area. The paper applies the divergence theorem directly.
+For Lemma~2.3 (\texttt{lem:minkowski}) the divergence theorem for the position
+field is used in the form of Green's area formula. The orientation of the
+curve is proved with a short normal crosscut.
 
-\begin{corollary}[Pressure]
+\begin{corollary}[The constant $\lambda$]
   \label{aux:pressure}
-  \lean{RigidityBubbles.rigidity_pressure_of_flux}
+  \lean{RigidityBubbles.BubbleSolution.pressure_formula}
   \leanok
   \uses{def:flux}
-  Given integrability of $hu^2$ and its integral $2\pi$, the pressure is
-  $\lambda=P/(2\pi)-\We/2$ as in \texttt{eq:lambda-global-three}.
+  Every solution satisfies $\lambda=P/(2\pi)-\We/2$. This is
+  \texttt{eq:lambda-global-three}.
 \end{corollary}
 \begin{proof}
   \leanok
-  \uses{lem:minkowski}
-  Multiply the jump equation by $h$ and integrate.
-  The two Minkowski identities give $P=2\pi\lambda+\We\pi$.
+  \uses{lem:pohozaev,lem:minkowski}
+  Multiply the jump equation by $h$ and integrate. Lemmas~2.2 and~2.3
+  give $P-\We\pi=2\pi\lambda$.
 \end{proof}
 
 \begin{corollary}[Strict isoperimetry for noncircles]
   \label{aux:isoperimetry}
   \lean{RigidityBubbles.JordanInterior.area_le_length_sq,
     RigidityBubbles.JordanInterior.circle_of_area_equality,
-    RigidityBubbles.BubbleSolution.normalized_perimeter_gt_one}
+    RigidityBubbles.BubbleSolution.two_pi_lt_length}
   \leanok
   \uses{def:solution}
   The inequality $4\pi|B|\leq P^2$ holds with equality only for a
-  circle. In particular, a noncircular solution has $P/(2\pi)>1$.
+  circle. In particular, a noncircular solution has $P>2\pi$.
 \end{corollary}
 \begin{proof}
   \leanok
@@ -178,5 +252,5 @@ of the enclosed area. The paper applies the divergence theorem directly.
 \end{proof}
 
 \noindent\textbf{Deviation (E6).}
-Lean proves the inequality and its equality implication for the model
-curves, supplying the special case of sharp isoperimetry used by the paper.
+The paper cites the isoperimetric inequality. Lean proves it with its
+equality case for the $C^{1,1}$ curves of the model.

@@ -16,8 +16,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Inverse
 /-!
 # Conformal boundary coordinates for global rigidity
 
-This module supplies the boundary coordinates and pressure identity for
-`thm:globalWe3` (Theorem 1.1).
+This module supplies the boundary coordinates for `thm:globalWe3` (Theorem 1.1).
 The conformal map and its derivative have independent continuous extensions
 from their respective domains. Boundary derivatives in the complex variable
 refer to these traces. The arc-length coordinate transports the original
