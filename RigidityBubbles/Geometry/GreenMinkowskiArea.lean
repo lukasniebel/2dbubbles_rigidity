@@ -3,7 +3,17 @@ module
 public import RigidityBubbles.Geometry.GreenOrientationBridge
 public import RigidityBubbles.Geometry.Integrals
 public import RigidityBubbles.Geometry.Green.Curve.Jordan.SignedArea
-public import RigidityBubbles.Geometry.Winding.SignedArea
+public import RigidityBubbles.Geometry.Winding.Statement
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Separation
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Orientation
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import RigidityBubbles.Geometry.Green.ForMathlib.MeasureTheory.Hausdorff.Arclength
+public import Mathlib.Analysis.ConstantSpeed
+public import RigidityBubbles.Geometry.Winding.StieltjesDensity
+public import RigidityBubbles.Geometry.Green.Curve.Area
+public import RigidityBubbles.Geometry.Green.Analysis.Stieltjes.Continuous
+public import RigidityBubbles.Geometry.Green.Analysis.Stieltjes.DensityIntegration
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-! The C¹ boundary and Green's signed-area functional. -/

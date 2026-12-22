@@ -1,7 +1,7 @@
 module
 
 public import RigidityBubbles.Analytic.Coefficients
-public import RigidityBubbles.Conformal.HardyCoefficientLeaves
+public import RigidityBubbles.Conformal.HardyCoefficients
 public import RigidityBubbles.Conformal.RigidityBoundary
 public import Mathlib.Analysis.Complex.MeanValue
 

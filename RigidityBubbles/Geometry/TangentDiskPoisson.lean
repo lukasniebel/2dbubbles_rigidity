@@ -94,7 +94,7 @@ private theorem rigidity_herglotz_average_eq_cauchy (v : ℂ → ℝ)
 
 /-- Conversion of the differentiated Cauchy integral into an angular average. -/
 private theorem rigidity_cauchy_derivative_eq_average (v : ℂ → ℝ)
-    (w : ℂ) (_hw : w ∈ Metric.ball 0 1) :
+    (w : ℂ) :
     (Real.pi * Complex.I)⁻¹ *
         circleIntegral (fun ζ : ℂ => (ζ - w) ^ (-2 : ℤ) * (v ζ : ℂ)) 0 1 =
       Real.circleAverage (fun ζ : ℂ => 2 * ζ * (v ζ : ℂ) / (ζ - w)^2) 0 1 := by
@@ -177,7 +177,7 @@ theorem rigidity_disk_poisson_complex_partial (v : ℂ → ℝ)
   have hd := Complex.hasDerivAt_circleIntegral_sub_inv_smul hf hnot
   have hA : HasDerivAt A
       (Real.circleAverage (fun ζ : ℂ => 2 * ζ * (v ζ : ℂ) / (ζ - ξ)^2) 0 1) ξ := by
-    have hc := rigidity_cauchy_derivative_eq_average v ξ hξ
+    have hc := rigidity_cauchy_derivative_eq_average v ξ
     rw [← hc]
     simpa only [A, smul_eq_mul] using
       ((hd.const_mul (Real.pi * Complex.I)⁻¹).sub_const
@@ -690,7 +690,6 @@ private theorem rigidity_tangent_disk_trace_continuous (D : JordanInterior)
 theorem rigidity_tangent_disk_gradient_trace (D : JordanInterior)
     (T : RigidityTangentGeometry D) (u : ℂ → ℝ)
     (hcont : Continuous u) (hharm : HarmonicOnNhd u D.exterior)
-    (_hzero : ∀ p ∈ range D.curve, u p = 0)
     (hbarrier : ∀ p ∈ range D.curve, ∀ w ∈ closure D.exterior,
       |u w| ≤ 2 * Real.log
         (‖w - (p - (T.radius : ℂ) * T.normal p)‖ / T.radius)) :

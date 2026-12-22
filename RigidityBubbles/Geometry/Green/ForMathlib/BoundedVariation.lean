@@ -14,8 +14,8 @@ public import Mathlib.Topology.UniformSpace.Compact
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/ForMathlib/BoundedVariation.lean (Git blob 7503ba86f6293efe32e62273d0eee498f48e2e21). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+Declarations that this project does not use have been removed.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
@@ -32,14 +32,6 @@ theorem eVariationOn.add_le {α E : Type*} [LinearOrder α]
       Finset.sum_le_sum fun _ _ ↦ edist_add_add_le _ _ _ _
     _ = _ := Finset.sum_add_distrib
     _ ≤ _ := add_le_add (eVariationOn.sum_le hu hus) (eVariationOn.sum_le hu hus)
-
-/-- A sum of two functions of bounded variation has bounded variation. -/
-theorem BoundedVariationOn.add {α E : Type*} [LinearOrder α]
-    [SeminormedAddCommGroup E] {f g : α → E} {s : Set α}
-    (hf : BoundedVariationOn f s) (hg : BoundedVariationOn g s) :
-    BoundedVariationOn (f + g) s := by
-  refine ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf, hg⟩) ?_
-  exact eVariationOn.add_le f g s
 
 /-- Variation bounds the increments along a finite monotone partition. -/
 theorem eVariationOn.sum_edist_fin_le {α E : Type*} [LinearOrder α] [PseudoEMetricSpace E]
@@ -167,26 +159,3 @@ theorem BoundedVariationOn.tendsto_sum_of_local_quadratic_remainder
   change C * η * V < ε
   nlinarith
 
-/-- Bounded variation on two adjacent closed intervals gives bounded variation on their
-union. -/
-theorem BoundedVariationOn.Icc_union_Icc {α E : Type*} [LinearOrder α]
-    [PseudoEMetricSpace E] {f : α → E} {a b c : α} (hab : a ≤ b) (hbc : b ≤ c)
-    (h₁ : BoundedVariationOn f (Set.Icc a b)) (h₂ : BoundedVariationOn f (Set.Icc b c)) :
-    BoundedVariationOn f (Set.Icc a c) := by
-  have h := eVariationOn.Icc_add_Icc f hab hbc (Set.mem_univ b)
-  simp only [Set.univ_inter] at h
-  show eVariationOn f (Set.Icc a c) ≠ ⊤
-  rw [← h]
-  exact ENNReal.add_ne_top.mpr ⟨h₁, h₂⟩
-
-/-- A function on the order subtype `Set.Icc a b` has bounded variation everywhere as soon as
-it has bounded variation on the closed interval between the two endpoints of that subtype. -/
-theorem BoundedVariationOn.univ_of_Icc_endpoints {α E : Type*} [LinearOrder α]
-    [PseudoEMetricSpace E] {a b : α} (hab : a ≤ b) {g : Set.Icc a b → E}
-    (h : BoundedVariationOn g (Set.Icc ⟨a, le_rfl, hab⟩ ⟨b, hab, le_rfl⟩)) :
-    BoundedVariationOn g Set.univ := by
-  have huniv : Set.Icc (⟨a, le_rfl, hab⟩ : Set.Icc a b) ⟨b, hab, le_rfl⟩ = Set.univ := by
-    ext x
-    simp only [Set.mem_Icc, Set.mem_univ, iff_true]
-    exact ⟨x.2.1, x.2.2⟩
-  rwa [huniv] at h

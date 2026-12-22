@@ -1,6 +1,6 @@
 module
 
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Conformal.ExteriorAreaProof
 public import RigidityBubbles.Conformal.AnalyticInverse
 public import Mathlib.Analysis.Complex.Schwarz

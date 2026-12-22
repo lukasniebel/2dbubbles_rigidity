@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Normed.Group.Bounded
 
 /-! # Exterior harmonic data for the Pohozaev identity
 
-The frozen solution defines harmonicity using coordinate derivatives. This
+A `BubbleSolution` states harmonicity through coordinate derivatives. This
 module translates that condition to Mathlib's local harmonicity and identifies
 an analytic complex partial derivative for the logarithmic remainder near
 infinity. The decay estimate in `Geometry.PohozaevAnalytic` and the boundary

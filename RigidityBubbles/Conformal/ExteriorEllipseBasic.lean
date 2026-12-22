@@ -74,7 +74,7 @@ theorem ellipseRealLinear_surjective_with_bound (q : ℂ) (hq : ‖q‖ ≤ 1 / 
 /-- The affine inverse sends each level-boundary point within twice the
 Laurent-tail bound of its original radius coordinate. -/
 theorem exteriorLevel_boundary_inverse_estimate {E : Set ℂ} (F : ExteriorMap E)
-    {R C : ℝ} (hR : 2 ≤ R) (_hC : 0 ≤ C)
+    {R C : ℝ} (hR : 2 ≤ R)
     (hq : ‖F.β 1 / (↑(R ^ 2) : ℂ)‖ ≤ 1 / 2)
     (htail : ∀ z : ℂ, 2 ≤ ‖z‖ →
       ‖F.φ z / (F.c : ℂ) - z - F.β 0 - F.β 1 * z⁻¹‖ ≤ C / ‖z‖ ^ 2)
@@ -122,19 +122,6 @@ theorem ellipseRealLinear_det (q : ℂ) :
     ← Complex.normSq_eq_norm_sq]
   simp [Complex.normSq_apply]
   ring
-
-/-- Complex multiplication, viewed as a real-linear map, has determinant the squared norm. -/
-theorem ellipse_complex_mul_det (d : ℂ) :
-    LinearMap.det (d • (1 : ℂ →L[ℝ] ℂ)).toLinearMap = ‖d‖ ^ 2 := by
-  have hmatrix : LinearMap.toMatrix Complex.basisOneI Complex.basisOneI
-      (d • (1 : ℂ →L[ℝ] ℂ)).toLinearMap = !![d.re, -d.im; d.im, d.re] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [LinearMap.toMatrix_apply, Complex.coe_basisOneI,
-        Complex.coe_basisOneI_repr, Complex.mul_re, Complex.mul_im]
-  rw [← LinearMap.det_toMatrix Complex.basisOneI, hmatrix, Matrix.det_fin_two_of,
-    ← Complex.normSq_eq_norm_sq]
-  simp [Complex.normSq_apply]
 
 theorem exteriorLinearEllipse_area {E : Set ℂ} (F : ExteriorMap E) {R ρ : ℝ}
     (hR : 0 < R) (hβ : ‖F.β 1‖ < R ^ 2) (hρ : 0 ≤ ρ) :

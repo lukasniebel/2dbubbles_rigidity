@@ -1,9 +1,9 @@
 module
 
 public import RigidityBubbles.Conformal.Exterior
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Conformal.HardyPerimeter
-public import RigidityBubbles.Conformal.HardyCoefficientLeaves
+public import RigidityBubbles.Conformal.HardyCoefficients
 public import RigidityBubbles.Analytic.Coefficients
 public import RigidityBubbles.Potential.Perimeter
 

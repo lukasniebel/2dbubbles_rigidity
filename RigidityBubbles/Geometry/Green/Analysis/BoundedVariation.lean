@@ -1,6 +1,9 @@
 module
 
-public import RigidityBubbles.Geometry.Green.Geometry.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import RigidityBubbles.Geometry.Green.Geometry.Plane
+public import Mathlib.Analysis.Convex.Body
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
@@ -9,8 +12,7 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Analysis/BoundedVariation.lean (Git blob d46c410c4f4c69105d9d289b8546e88715217963). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

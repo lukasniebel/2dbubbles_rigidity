@@ -8,8 +8,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/ForMathlib/Analysis/SpecialFunctions/Arctan.lean (Git blob c52c2af134f5c703594a683d15bb2b3cdb9d0ca4). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

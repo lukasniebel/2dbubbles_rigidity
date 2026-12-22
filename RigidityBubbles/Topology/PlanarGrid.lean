@@ -66,7 +66,7 @@ def gridStage {X ι η : Type*} [TopologicalSpace X] (D : ClosedRectangularGrid 
 No good cell is removed, and the resulting map fixes their union. -/
 theorem grid_stage_retract_one {X ι η : Type*} [TopologicalSpace X] [T1Space X]
     [DecidableEq ι] [Finite η] (D : ClosedRectangularGrid X ι η) (good A : Finset ι)
-    {i : ι} (_hi : i ∈ A) (hig : i ∉ good) {src : Option ι}
+    {i : ι} (hig : i ∉ good) {src : Option ι}
     (hgood : ∀ j ∈ good, some j ≠ src) (hA : ∀ j ∈ A, some j ≠ src)
     (hopen : D.adj src (some i)) :
     let G := ⋃ j ∈ good, D.piece (some j)
@@ -229,7 +229,7 @@ theorem grid_fill_fixing_good_cells {X ι η : Type*} [TopologicalSpace X] [T1Sp
       by_contra h
       exact hdst h
     obtain ⟨j, hj, rfl⟩ := hdst'
-    refine ⟨j, hj, grid_stage_retract_one D good A hj (fun h => hbad j (hA hj) (hgood j h))
+    refine ⟨j, hj, grid_stage_retract_one D good A (fun h => hbad j (hA hj) (hgood j h))
       ?_ (fun k hk h => hsrc ⟨k, hk, h⟩) hadj.1⟩
     intro k hk h
     obtain ⟨x, hxK, hx⟩ := hadj.2.1

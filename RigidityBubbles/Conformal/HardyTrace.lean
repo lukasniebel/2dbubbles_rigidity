@@ -3,7 +3,7 @@ module
 public import RigidityBubbles.Conformal.HardyBoundary
 public import RigidityBubbles.Conformal.HardyReciprocal
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Analytic.Series
 public import RigidityBubbles.Analytic.Coefficients
 public import RigidityBubbles.Analytic.DiskSeries

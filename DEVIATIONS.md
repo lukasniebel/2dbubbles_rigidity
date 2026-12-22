@@ -180,7 +180,7 @@ The correspondence tables use the same stable identifiers as these entries. Lett
 
 **Paper** The proof cites the normalised exterior capacity theorem and the Grönwall area formula.
 
-**Lean** For r > 1, the compact set omitted by the image of ‖ζ‖ > r has energy −log(cr). `exteriorLevel_const_shiftedPotential` in `Conformal/ExteriorCapacityLeaves.lean` uses the circle measure and Jensen’s formula. `exteriorMap_logEnergy` in `Conformal/ExteriorAreaDecomposition.lean` passes to a decreasing sequence of compact sets. For area, `exteriorLevel_area_identity` in that file integrates the Jacobian over annuli using Parseval. `exteriorLevel_area_asymptotic` in `Conformal/ExteriorAreaAsymptotics.lean` fixes the additive constant by comparison with ellipses at large radius. `gronwall_area_boundary_limit` in `Conformal/ExteriorAreaBoundaryLimit.lean` takes the limit at one.
+**Lean** For r > 1, the compact set omitted by the image of ‖ζ‖ > r has energy −log(cr). `exteriorLevel_const_shiftedPotential` in `Conformal/ExteriorLevelPotential.lean` uses the circle measure and Jensen’s formula. `exteriorMap_logEnergy` in `Conformal/ExteriorAreaDecomposition.lean` passes to a decreasing sequence of compact sets. For area, `exteriorLevel_area_identity` in that file integrates the Jacobian over annuli using Parseval. `exteriorLevel_area_asymptotic` in `Conformal/ExteriorAreaAsymptotics.lean` fixes the additive constant by comparison with ellipses at large radius. `gronwall_area_boundary_limit` in `Conformal/ExteriorAreaBoundaryLimit.lean` takes the limit at one.
 
 **Effect** Different route. Neither calculation assumes an extension to the unit circle. The energy argument uses E7.
 

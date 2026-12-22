@@ -113,7 +113,7 @@ theorem exterior_perimeter_eq_hausdorffMeasure {E : Set ℂ} (hE : FilledRectifi
     (exterior_extension_ne_zero hzero F heq hb)
     (exterior_boundary_variation_finite hE hΦ hb) hA hder
   obtain ⟨v, hv, hlim, _⟩ := exterior_tangent_L1_limit F hH hg hsq hder
-  rw [exterior_perimeter_eq_boundary_speed hE.1 F hΦ heq hb hv hlim,
+  rw [exterior_perimeter_eq_boundary_speed F hΦ heq hb hv hlim,
     exterior_boundary_hausdorffMeasure hE hΦ hb,
     (exterior_boundary_velocity F hΦ heq hv hlim).2.2]
 

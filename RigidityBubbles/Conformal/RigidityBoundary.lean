@@ -3,7 +3,7 @@ module
 public import RigidityBubbles.Analytic.HarmonicRemovable
 public import RigidityBubbles.Conformal.ExteriorBoundaryExtension
 public import RigidityBubbles.Conformal.HardyTrace
-public import RigidityBubbles.Conformal.HardyCoefficientLeaves
+public import RigidityBubbles.Conformal.HardyCoefficients
 public import RigidityBubbles.Geometry.FilledClosure
 public import RigidityBubbles.Geometry.Minkowski
 public import RigidityBubbles.Geometry.Pohozaev
@@ -72,14 +72,6 @@ theorem rigidityRadialPoint_one_periodic :
     simp
   rw [rigidityRadialPoint_one_add, h, one_mul]
 
-/-- The mean over a full period does not depend on the starting angle. -/
-theorem rigidityAngleMean_shift {f : ℝ → ℝ} (hf : Function.Periodic f (2 * Real.pi)) (h : ℝ) :
-    rigidityAngleMean (fun t => f (t + h)) = rigidityAngleMean f := by
-  have := hf.intervalIntegral_add_eq h 0
-  rw [zero_add] at this
-  simp only [rigidityAngleMean]
-  rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi) h, this]
-
 theorem rigidityAngleMean_mono {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     (h : ∀ t, f t ≤ g t) : rigidityAngleMean f ≤ rigidityAngleMean g :=
   div_le_div_of_nonneg_right (intervalIntegral.integral_mono_on Real.two_pi_pos.le
@@ -88,11 +80,6 @@ theorem rigidityAngleMean_mono {f g : ℝ → ℝ} (hf : Continuous f) (hg : Con
 theorem rigidityAngleMean_const_mul (c : ℝ) (f : ℝ → ℝ) :
     rigidityAngleMean (fun t => c * f t) = c * rigidityAngleMean f := by
   simp only [rigidityAngleMean, intervalIntegral.integral_const_mul, mul_div_assoc]
-
-theorem rigidityAngleMean_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
-    rigidityAngleMean (fun t => f t + g t) = rigidityAngleMean f + rigidityAngleMean g := by
-  simp only [rigidityAngleMean, ← add_div]
-  rw [intervalIntegral.integral_add (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
 
 theorem rigidityAngleMean_sub {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
     rigidityAngleMean (fun t => f t - g t) = rigidityAngleMean f - rigidityAngleMean g := by
@@ -188,7 +175,7 @@ private theorem rigidity_position_and_gradient (D : JordanInterior)
         T.radius ⊆ D.interior := by
       simpa only [T.normal_curve] using T.inner_disk (D.curve t) (mem_range_self t)
     have hb := rigidity_exterior_inner_disk_log_barrier D u T.radius t
-      T.radius_pos hball hucont huharm (fun z hz => (hupos z hz).2.le)
+      T.radius_pos hball hucont huharm
       huboundary hinfty w hw
     have hnonneg : 0 ≤ u w := by
       by_cases hwe : w ∈ D.exterior
@@ -197,7 +184,7 @@ private theorem rigidity_position_and_gradient (D : JordanInterior)
     rw [abs_of_nonneg hnonneg]
     simpa only [T.normal_curve] using hb
   obtain ⟨a, P, hacont, hPcont, hPeq, hPtrace, haformula, hPradial⟩ :=
-    rigidity_tangent_disk_gradient_trace D T u hucont huharm huboundary hubarrier
+    rigidity_tangent_disk_gradient_trace D T u hucont huharm hubarrier
   have hapos : ∀ p ∈ range D.curve, 0 < a p :=
     rigidity_tangent_disk_gradient_positive D T u a
       (fun w hw => (hupos w hw).2)
@@ -241,12 +228,11 @@ private theorem rigidity_position_and_gradient (D : JordanInterior)
       simpa only [JordanInterior.exterior] using F.bijective.mapsTo hz
     rw [hPeq hFz]
     exact hproductPartial z hz
-  have hbound := rigidity_exterior_map_source_collar_derivative_bound D F P u
-    hucont (fun w hw => (hupos w hw).2) huboundary hmap hPcont hPne hproduct
+  have hbound := rigidity_exterior_map_source_collar_derivative_bound D F P
+    hPcont hPne hproduct
   obtain ⟨Φ, hΦ, hΦeq, hΦbij, hΦleft, hΦright⟩ :=
-    rigidity_exterior_position_boundary_bijection D F J Jbar u hleft hright
-      hJbar hJbareq hJbarunit hucont (fun w hw => (hupos w hw).2)
-      huboundary hmap hbound
+    rigidity_exterior_position_boundary_bijection D F J Jbar hleft hright
+      hJbar hJbareq hJbarunit hbound
   refine ⟨Φ, P, hΦ, hΦeq, hΦbij, hPcont, hPne, hproduct,
     u, hmap, P, hPcont, hPeq, hproduct, ?_⟩
   intro s
@@ -264,7 +250,6 @@ and the already constructed reciprocal derivative. -/
 theorem rigidity_exterior_boundary_regularity (D : JordanInterior)
     (F : ExteriorMap (closure D.interior)) (H : ℂ → ℂ)
     (hH : AnalyticOnNhd ℂ H unitDisk)
-    (_hHne : ∀ z ∈ unitDisk, H z ≠ 0)
     (hHeq : ∀ z ∈ exteriorDisk, H z⁻¹ = deriv F.φ z) :
     ∃ Φ G : ℂ → ℂ,
       ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖} ∧ EqOn Φ F.φ exteriorDisk ∧
@@ -284,7 +269,7 @@ theorem rigidity_exterior_trace_exists (D : JordanInterior)
     (F : ExteriorMap (closure D.interior)) : Nonempty (RigidityExteriorTrace D F) := by
   obtain ⟨H, hH, hHne, hH0, hHeq⟩ := rigidity_reciprocal_derivative_interior F
   obtain ⟨Φ, G, hΦ, hΦeq, hΦboundary, hG, hGeq, hGboundary⟩ :=
-    rigidity_exterior_boundary_regularity D F H hH hHne hHeq
+    rigidity_exterior_boundary_regularity D F H hH hHeq
   have hopen : IsOpen unitDisk := by
     simpa [unitDisk] using (isOpen_lt continuous_norm continuous_const :
       IsOpen {z : ℂ | ‖z‖ < (1 : ℝ)})

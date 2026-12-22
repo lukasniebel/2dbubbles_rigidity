@@ -9,8 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/ForMathlib/Topology/Angle.lean (Git blob 56d3a4e02254445d7fbe2d474aef812b3fd3732c). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

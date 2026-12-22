@@ -81,7 +81,6 @@ theorem _root_.AnalyticOnNhd.exists_finset_eq_prod_smul_nonzero
   | cons a t hat iht =>
     simp only [Finset.mem_cons] at hts
     have has : a ∈ s := (hts a).mp (.inl rfl) |>.1
-    -- TODO: upgrade `AnalyticAt.analyticOrderAt_ne_top`
     obtain ⟨g, hga, hg₀, hfg⟩ : ∃ g, AnalyticOnNhd 𝕜 g s ∧ g a ≠ 0 ∧
         f = fun z ↦ (z - a) ^ analyticOrderNatAt f a • g z := by
       classical
@@ -123,7 +122,6 @@ theorem _root_.AnalyticOnNhd.exists_finset_eq_prod_smul_nonzero
     congr 2
     refine Finset.prod_congr rfl fun x hx ↦ ?_
     congr 1
-    -- TODO: avoid unfolding `analyticOrderNatAt` by adding lemmas
     conv_rhs => rw [hfg, analyticOrderNatAt]
     rw [← Pi.smul_def', analyticOrderAt_smul]
     · suffices analyticOrderAt (fun z ↦ (z - a) ^ analyticOrderNatAt f a) x = 0 by
@@ -134,7 +132,6 @@ theorem _root_.AnalyticOnNhd.exists_finset_eq_prod_smul_nonzero
     · fun_prop
     · exact hga _ <| ((hts _).mp <| .inr hx).1
 
--- TODO: replace `AnalyticOnNhd` with `AnalyticOn`?
 theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hf : AnalyticOnNhd ℂ f (closedBall c R)) (hf₀ : ∀ z ∈ sphere c R, f z ≠ 0) (hR : 0 ≤ R) :
     ∮ z in C(c, R), logDeriv f z = (2 * π * I) * ∑ᶠ z ∈ ball c R, analyticOrderNatAt f z := by

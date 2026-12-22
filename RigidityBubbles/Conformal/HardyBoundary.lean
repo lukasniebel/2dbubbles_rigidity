@@ -2,7 +2,7 @@ module
 
 public import RigidityBubbles.Conformal.ExteriorTopology
 public import RigidityBubbles.Conformal.ExteriorAnalytic
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Conformal.JordanInjection
 public import RigidityBubbles.Analytic.Basic
 public import Mathlib.Topology.ExtendFrom
@@ -97,7 +97,7 @@ theorem conformal_short_crosscut {U : Set ℂ} (hU : IsOpen U)
     rw [himage] at hm
     exact hm.1
   obtain ⟨v, hderiv, hvc, hvsq⟩ := diskCrosscut_velocity_energy hf hζ hr.1 hr₂
-  obtain ⟨hv, hlength⟩ := integrableOn_speed_of_small_square hab hε hvc
+  obtain ⟨hv, hlength⟩ := integrableOn_speed_of_small_square hε hvc
     (hvsq.trans_lt hsmall)
   obtain ⟨η, hη, heq, hinc⟩ := continuous_extension_of_integrable_velocity hab hderiv hv
   have hηinj : Set.InjOn η (Set.Ioo a b) := (hb.injOn.comp hγinj hγmap).congr heq.symm
@@ -166,7 +166,7 @@ theorem conformal_jordan_small_cap {U : Set ℂ} (hU : IsOpen U)
 /-- Small cap images give a continuous extension, and properness and compactness
 identify its sphere image as the entire target frontier. -/
 theorem conformal_extension_of_small_caps {U : Set ℂ} (hU : IsOpen U)
-    (_hbounded : Bornology.IsBounded U) {f : ℂ → ℂ}
+    {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f unitDisk) (hb : Set.BijOn f unitDisk U)
     (hcaps : ∀ ζ ∈ Metric.sphere (0 : ℂ) 1, ∀ ε > 0,
       ∃ δ > 0, ∀ z ∈ unitDisk, ∀ w ∈ unitDisk,
@@ -254,7 +254,7 @@ theorem conformal_jordan_extension {U : Set ℂ} (hU : IsOpen U)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f unitDisk) (hb : Set.BijOn f unitDisk U) :
     ∃ G : ℂ → ℂ, ContinuousOn G (Metric.closedBall (0 : ℂ) 1) ∧
       Set.EqOn G f unitDisk ∧ Set.BijOn G (Metric.sphere (0 : ℂ) 1) (frontier U) := by
-  obtain ⟨G, hG, heq, hImage⟩ := conformal_extension_of_small_caps hU hbounded hf hb
+  obtain ⟨G, hG, heq, hImage⟩ := conformal_extension_of_small_caps hU hf hb
     (fun ζ hζ ε hε => conformal_jordan_small_cap hU hbounded hJ hf hb hζ hε)
   refine ⟨G, hG, heq, ?_⟩
   refine ⟨?_, conformal_jordan_extension_injOn hU hbounded hJ hf hb hG heq hImage, ?_⟩

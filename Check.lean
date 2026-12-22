@@ -53,8 +53,7 @@ and the definitions used in both formulations through the library root.
 #check RigidityBubbles.UniqueDiskMinimiser
 #check RigidityBubbles.ExactVariationalThreshold
 
--- Section 2 route, sharpness, branch expansion, uniqueness and the Euler derivation
-#check RigidityBubbles.preliminary_global_rigidity_direct
+-- Sharpness, branch expansion, uniqueness and the Euler derivation
 #check RigidityBubbles.branchWeber_expansion
 #check RigidityBubbles.branchWeber_two_expansion
 #check RigidityBubbles.branchWeber_initially_increases

@@ -1,6 +1,7 @@
 /-
 Ported from rkirov/jordan_pick, revision 7905cd4c75038b823a8204e5474996905dd50800.
 Licensed under the Apache License, Version 2.0. Upstream authors retain attribution.
+Declarations that this project does not use have been removed.
 -/
 module
 
@@ -74,13 +75,6 @@ noncomputable def circleHomeoSphere : Circle ≃ₜ sphere (0 : Plane) 1 :=
   Continuous.homeoOfEquivCompactToT2 (f := circleEquivSphere) <| by
     apply Continuous.subtype_mk
     exact complexLIE.continuous.comp continuous_subtype_val
-
-/-- **Circle model bridge** (as requested): `sphere (0:Plane) 1 ≃ₜ Circle`. -/
-noncomputable def spherePlaneHomeoCircle : sphere (0 : Plane) 1 ≃ₜ Circle :=
-  circleHomeoSphere.symm
-
-@[simp] lemma circleHomeoSphere_coe (z : Circle) :
-    (circleHomeoSphere z : Plane) = complexLIE z := rfl
 
 /-! ## 2. The angle parametrization -/
 
@@ -262,17 +256,6 @@ theorem arc_interior_isPathConnected {X : Type*} [TopologicalSpace X] {A : Set X
       rw [hproj, ht, Homeomorph.symm_apply_apply]
   rw [← himg]
   exact hIoo.image hgcont
-
-/-- **`arc_interior_joinedIn`.** For an arc `A ≃ₜ unitInterval` via `e` whose two
-endpoints are `x, y` (`{e x, e y} = {0, 1}`), any two interior points `u, v ∈ A`
-(neither equal to `x` nor `y`) are joined by a path inside `A \ {x, y}`. -/
-theorem arc_interior_joinedIn {X : Type*} [TopologicalSpace X] {A : Set X}
-    (e : A ≃ₜ unitInterval) {x y : X} (hx : x ∈ A) (hy : y ∈ A)
-    (he : ({e ⟨x, hx⟩, e ⟨y, hy⟩} : Set unitInterval) = {0, 1})
-    {u v : X} (hu : u ∈ A) (hv : v ∈ A)
-    (hux : u ∉ ({x, y} : Set X)) (hvx : v ∉ ({x, y} : Set X)) :
-    JoinedIn (A \ {x, y}) u v :=
-  (arc_interior_isPathConnected e hx hy he).joinedIn u ⟨hu, hux⟩ v ⟨hv, hvx⟩
 
 /-! ## 3. The two-point split -/
 

@@ -17,8 +17,7 @@ public import Mathlib.Order.Hom.Set
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/ForMathlib/MeasureTheory/Hausdorff/Arclength.lean (Git blob 510eed0209c7c21c8c3dab0a8e53f92576fb9de6). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

@@ -23,7 +23,6 @@ noncomputable section
 
 namespace RigidityBubbles
 
-set_option maxHeartbeats 800000 in
 /-- The Laurent coefficients of an exterior map form an analytic power series
 on the disk, whose value is the normalized exterior map with its pole removed. -/
 theorem ExteriorMap.exists_analytic_laurent_regular_part {E : Set ℂ} (F : ExteriorMap E) :

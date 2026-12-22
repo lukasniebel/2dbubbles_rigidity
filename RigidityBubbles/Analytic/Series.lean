@@ -207,7 +207,7 @@ theorem hardyH2Sq_eq_hardyH1_of_diskSquare {f g : ℂ → ℂ}
   rw [← h hz, norm_pow, pow_one]
 
 
-/-- Evaluation of both frozen norm quantities for the disk-local zero case. -/
+/-- Both norms of a function vanishing on the disk are zero. -/
 theorem hardy_bergman_zero_values (q : ℂ → ℂ) (hq : ∀ z ∈ unitDisk, q z = 0) :
     hardyH1 (fun z => 1 - q z) = 1 ∧ bergmanA2Sq (quadraticQuotient q) = 0 := by
   have hopen : IsOpen unitDisk := by

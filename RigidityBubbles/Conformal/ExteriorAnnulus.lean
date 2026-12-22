@@ -349,7 +349,7 @@ theorem exteriorLevel_sdiff_eq_image_annulus {E : Set ℂ} (F : ExteriorMap E)
       apply h
       exact ⟨z, hzr, rfl⟩
 
-theorem exteriorAnnulus_jacobian {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorAnnulus_jacobian {E : Set ℂ} (F : ExteriorMap E)
     {r R : ℝ} (hr : 1 < r) (hrR : r < R) :
     (volume (exteriorLevel F R)).toReal - (volume (exteriorLevel F r)).toReal =
       (∫⁻ z in {z : ℂ | r < ‖z‖ ∧ ‖z‖ ≤ R},
@@ -386,12 +386,12 @@ theorem exteriorAnnulus_jacobian {E : Set ℂ} (hE : IsCompact E) (F : ExteriorM
     obtain ⟨w, hw, rfl⟩ := hzR
     exact ⟨w, lt_trans hrR hw, rfl⟩
   have hfinR : volume (exteriorLevel F R) ≠ ⊤ :=
-    ne_of_lt ((exteriorLevel_isCompact hE F (lt_trans hr hrR)).measure_lt_top)
+    ne_of_lt ((exteriorLevel_isCompact F (lt_trans hr hrR)).measure_lt_top)
   have hfinr : volume (exteriorLevel F r) ≠ ⊤ :=
-    ne_of_lt ((exteriorLevel_isCompact hE F hr).measure_lt_top)
+    ne_of_lt ((exteriorLevel_isCompact F hr).measure_lt_top)
   have hdiff : volume (exteriorLevel F R \ exteriorLevel F r) =
       volume (exteriorLevel F R) - volume (exteriorLevel F r) :=
-    measure_sdiff hsub (exteriorLevel_isCompact hE F hr).isClosed.measurableSet.nullMeasurableSet hfinr
+    measure_sdiff hsub (exteriorLevel_isCompact F hr).isClosed.measurableSet.nullMeasurableSet hfinr
   have hreal := congrArg ENNReal.toReal hdiff
   rw [ENNReal.toReal_sub_of_le (measure_mono hsub) hfinR] at hreal
   rw [exteriorLevel_sdiff_eq_image_annulus F hr hrR, hJ] at hreal
@@ -431,20 +431,6 @@ theorem exteriorDerivative_normSq_lintegral_toReal {E : Set ℂ} (F : ExteriorMa
   apply integral_eq_lintegral_of_nonneg_ae
   · exact Filter.Eventually.of_forall (fun z => sq_nonneg _)
   · exact (exteriorDerivative_normSq_integrableOn_annulus F hr).aestronglyMeasurable
-
-/-- The radial circle-average integrand is continuous on a compact exterior interval. -/
-theorem exteriorDerivative_circleAverage_continuousOn {E : Set ℂ} (F : ExteriorMap E)
-    {r R : ℝ} (hr : 1 < r) :
-    ContinuousOn (fun s : ℝ => s * Real.circleAverage
-      (fun z : ℂ => ‖deriv F.φ z‖ ^ 2) 0 s) (Set.Icc r R) := by
-  have hc : ContinuousOn (fun z : ℂ => ‖deriv F.φ z‖ ^ 2)
-      {z : ℂ | ‖z - 0‖ ∈ Set.Icc r R} := by
-    apply (exteriorDerivative_normSq_continuousOn F).mono
-    intro z hz
-    change 1 < ‖z‖
-    exact lt_of_lt_of_le hr (by simpa using hz.1)
-  have hmean := Real.ContinuousOn.circleAverage hc (c := (0 : ℂ)) (fun s hs => le_trans (by linarith) hs.1)
-  exact continuousOn_id.mul hmean
 
 /-- Polar change of variables for a measurable planar set. -/
 theorem setIntegral_eq_polar (A : Set ℂ) (hA : MeasurableSet A) (f : ℂ → ℝ) :

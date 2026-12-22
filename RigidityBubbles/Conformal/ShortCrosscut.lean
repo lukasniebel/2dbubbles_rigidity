@@ -371,7 +371,7 @@ theorem diskCrosscut_velocity_energy {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f
 
 /-- Cauchy–Schwarz bounds the total speed by the square root of the interval
 length times the squared speed integral. -/
-theorem integrableOn_speed_of_small_square {a b ε : ℝ} (_hab : a < b) (hε : 0 < ε)
+theorem integrableOn_speed_of_small_square {a b ε : ℝ} (hε : 0 < ε)
     {v : ℝ → ℂ} (hv : ContinuousOn v (Set.Ioo a b))
     (henergy : ENNReal.ofReal (b - a) *
       (∫⁻ t in Set.Ioo a b, ENNReal.ofReal (‖v t‖ ^ 2)) < ENNReal.ofReal (ε ^ 2)) :

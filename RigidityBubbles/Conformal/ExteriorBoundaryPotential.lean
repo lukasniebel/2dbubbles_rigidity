@@ -253,7 +253,6 @@ theorem rigidity_exterior_inner_disk_log_barrier (D : JordanInterior)
     (hρ : 0 < ρ)
     (hball : Metric.ball (D.curve t - (ρ : ℂ) * D.normal t) ρ ⊆ D.interior)
     (hcont : Continuous u) (hharm : HarmonicOnNhd u D.exterior)
-    (_hnonneg : ∀ w ∈ D.exterior, 0 ≤ u w)
     (hzero : ∀ w ∈ range D.curve, u w = 0)
     (hinfty : ∃ C R : ℝ, ∀ w ∈ D.exterior, R ≤ ‖w‖ →
       |u w - Real.log ‖w‖| ≤ C) :

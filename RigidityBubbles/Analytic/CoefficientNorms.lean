@@ -24,18 +24,6 @@ open MeasureTheory
 
 namespace RigidityBubbles
 
-/-- The radial power series converges uniformly in the angular parameter. -/
-theorem radialSeries_hasSumUniformly {f : ℂ → ℂ} {a : ℕ → ℂ}
-    (h : DiskSeries f a) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
-    HasSumUniformlyOn
-      (fun n : ℕ => fun t : ℝ => a n * ((r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)) ^ n)
-      (fun t : ℝ => ∑' n : ℕ, a n * ((r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)) ^ n)
-      Set.univ := by
-  apply HasSumUniformlyOn.of_norm_le_summable (summable_of_diskSeries_radius h hr.le hr')
-  intro n t ht
-  simp [norm_pow, Complex.norm_exp_ofReal_mul_I,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr.le]
-
 /-- For continuous functions, the normalized radial lintegral is the
 extended value of the real circle average of the squared norm. -/
 theorem radialMean_two_eq_circleAverage {f : ℂ → ℂ} (hf : Continuous f) (r : ℝ) :
@@ -134,7 +122,7 @@ theorem radialMean_partialPolynomial (a : ℕ → ℂ) {r : ℝ} (hr : 0 ≤ r) 
       simpa only [Polynomial.mem_support_iff, not_not] using hn'
     simp [hzero]
 
-/-- Angular Parseval at a fixed radius, with the frozen radial normalization. -/
+/-- Angular Parseval at a fixed radius, with normalised radial measure. -/
 theorem radialMean_two_eq_coeffSqSum {f : ℂ → ℂ} {a : ℕ → ℂ}
     (h : DiskSeries f a) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
     radialMean 2 f r = ∑' n, ENNReal.ofReal (‖a n‖ ^ 2 * r ^ (2 * n)) := by

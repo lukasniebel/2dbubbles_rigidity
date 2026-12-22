@@ -134,9 +134,6 @@ theorem log_speed (t : ℝ) :
 def secondDerivativeRatio (t : ℝ) : ℂ :=
   -rigidityEuler ℓ.l (rigidityRadialPoint 1 t)
 
-theorem continuous_secondDerivativeRatio : Continuous ℓ.secondDerivativeRatio :=
-  (rigidity_boundary_continuous (rigidityEuler_continuousOn ℓ.summable)).neg
-
 /-- In the exterior disk `ζ Φ'' (ζ) / Φ' (ζ) = -z L' (z)` with `z = 1 / ζ`. -/
 theorem second_derivative_exterior {ζ : ℂ} (hζ : ζ ∈ exteriorDisk) :
     ζ * deriv (deriv F.φ) ζ / deriv F.φ ζ = -rigidityEuler ℓ.l ζ⁻¹ := by

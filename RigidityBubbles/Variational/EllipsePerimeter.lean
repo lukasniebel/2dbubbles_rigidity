@@ -163,7 +163,7 @@ theorem deGiorgiPerimeter_ellipse (t : ℝ) :
   have hv : Integrable (ellipseVelocity t) hardyAngleMeasure :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le).mp
       (hvc.intervalIntegrable _ _)
-  rw [exterior_perimeter_eq_boundary_speed (ellipse_admissible t).1 F hcont (fun _ _ => rfl)
+  rw [exterior_perimeter_eq_boundary_speed F hcont (fun _ _ => rfl)
     (ellipse_boundary_bijOn t) hv (ellipse_velocity_limit t),
     intervalIntegral.integral_of_le Real.two_pi_pos.le]
   simp only [norm_ellipseVelocity, hardyAngleMeasure]

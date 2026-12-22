@@ -158,7 +158,7 @@ theorem exteriorMap_image_contains_exterior {E : Set ℂ} (F : ExteriorMap E)
     exact heq.symm.trans hwH
   exact ⟨w⁻¹, hwlarge, hout⟩
 
-theorem exteriorLevel_isCompact {E : Set ℂ} (_hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorLevel_isCompact {E : Set ℂ} (F : ExteriorMap E)
     {r : ℝ} (hr : 1 < r) : IsCompact (exteriorLevel F r) := by
   obtain ⟨R, hR⟩ := exteriorMap_image_contains_exterior F hr
   let S : Set exteriorDisk := {z | r < ‖(z : ℂ)‖}
@@ -264,11 +264,11 @@ theorem exteriorMap_closure_exterior_image {E : Set ℂ} (F : ExteriorMap E)
     exact ⟨a, har, hax⟩
   · exact exteriorMap_closed_radius_image_subset_closure F hr
 
-theorem exteriorLevel_frontier {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorLevel_frontier {E : Set ℂ} (F : ExteriorMap E)
     {r : ℝ} (hr : 1 < r) :
     frontier (exteriorLevel F r) = F.φ '' Metric.sphere (0 : ℂ) r := by
   have hopen : IsOpen (F.φ '' {z | r < ‖z‖}) := by
-    have h := (exteriorLevel_isCompact hE F hr).isClosed.isOpen_compl
+    have h := (exteriorLevel_isCompact F hr).isClosed.isOpen_compl
     simpa [exteriorLevel] using h
   rw [exteriorLevel, frontier_compl, frontier, hopen.interior_eq,
     exteriorMap_closure_exterior_image F hr]
@@ -351,7 +351,7 @@ theorem exteriorLevel_area_tendsto {E : Set ℂ} (hE : IsCompact E) (F : Exterio
     Tendsto (fun n : ℕ => (volume (exteriorLevel F (exteriorLevelRadius n))).toReal)
       atTop (𝓝 (volume E).toReal) := by
   have hlevels : ∀ n : ℕ, IsCompact (exteriorLevel F (exteriorLevelRadius n)) :=
-    fun n => exteriorLevel_isCompact hE F (exteriorLevelRadius_one_lt n)
+    fun n => exteriorLevel_isCompact F (exteriorLevelRadius_one_lt n)
   have hlim : Tendsto (fun n : ℕ => volume (exteriorLevel F (exteriorLevelRadius n)))
       atTop (𝓝 (volume E)) := by
     have ht := tendsto_measure_iInter_atTop (μ := volume)

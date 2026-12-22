@@ -1,7 +1,7 @@
 module
 
 public import RigidityBubbles.Analytic.Basic
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Geometry.Green.ForMathlib.BoundedVariation
 public import RigidityBubbles.Geometry.Green.ForMathlib.MeasureTheory.Hausdorff.Arclength
 public import Mathlib.Analysis.Complex.Poisson

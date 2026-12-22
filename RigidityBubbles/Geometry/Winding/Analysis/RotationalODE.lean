@@ -12,8 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 # Winding source port: Isoperimetric/Analysis/RotationalODE.lean
 
 Ported from kim-em/isoperimetric revision 919aa52aca02625e4525d67d688940261ab5d459, `Isoperimetric/Analysis/RotationalODE.lean` (Git blob `7ac504b6ea8d788a0e7206fe17c1246dc66925a8`).
-Apache-2.0; upstream authors retain attribution. This module supplies upstream
-results, not the project JordanInterior orientation bridge.
+Apache-2.0; upstream authors retain attribution. It belongs to the orientation of
+Jordan boundaries used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

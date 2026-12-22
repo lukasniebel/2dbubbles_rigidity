@@ -1,8 +1,19 @@
 module
 
 public import RigidityBubbles.Geometry.Winding.Analysis.CompletionSquare
-public import RigidityBubbles.Geometry.Winding.GeometricArea
-
+public import RigidityBubbles.Geometry.Winding.Analysis.CircularImage
+public import RigidityBubbles.Geometry.Winding.Statement
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Separation
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Orientation
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import RigidityBubbles.Geometry.Green.ForMathlib.MeasureTheory.Hausdorff.Arclength
+public import Mathlib.Analysis.ConstantSpeed
+public import RigidityBubbles.Geometry.Winding.StieltjesDensity
+public import RigidityBubbles.Geometry.Green.Curve.Area
+public import RigidityBubbles.Geometry.Green.Analysis.Stieltjes.Continuous
+public import RigidityBubbles.Geometry.Green.Analysis.Stieltjes.DensityIntegration
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.SignedArea
 /-!
 # Isoperimetric inequality: analytic core
 
@@ -35,24 +46,5 @@ theorem ACLoop.signedArea_le_energy {η : ℝ → Plane} (h : ACLoop η)
   have hg := h.wirtinger_gap_nonneg
   dsimp [ω] at hi
   linarith
-
-/-- The sharp geometric inequality for a rectifiable Jordan loop, given its
-winding orientation. -/
-theorem RectifiableJordan.area_le_length_sq_of_orientation {γ : ℝ → Plane}
-    (h : RectifiableJordan γ) (b : Bool)
-    (hori : RigidityBubbles.Green.IsOrientedJordanParametrization
-      (by norm_num : (0 : ℝ) ≤ 1) (trace γ) b h.bvPath.val) :
-    4 * Real.pi * area γ ≤ length γ ^ 2 := by
-  cases b
-  · have hi := h.arclengthParam_isACLoop.signedArea_le_energy (-1) (by norm_num)
-    unfold loopEnergy signedBoundaryArea at hi
-    rw [h.energy_arclengthParam, ← h.signedArea_eq_determinant_integral,
-      h.signedArea_arclengthParam, h.signedArea_eq_neg_area_of_clockwise hori] at hi
-    linarith
-  · have hi := h.arclengthParam_isACLoop.signedArea_le_energy 1 (by norm_num)
-    unfold loopEnergy signedBoundaryArea at hi
-    rw [h.energy_arclengthParam, ← h.signedArea_eq_determinant_integral,
-      h.signedArea_arclengthParam, h.signedArea_eq_area_of_counterclockwise hori] at hi
-    linarith
 
 end RigidityBubbles.Winding

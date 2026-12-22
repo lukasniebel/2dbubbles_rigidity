@@ -2,7 +2,8 @@ module
 
 public import RigidityBubbles.Geometry.Rectifiable
 public import RigidityBubbles.Topology.JordanSeparation
-public import RigidityBubbles.Geometry.Green.Curve.Jordan.Interior
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Separation
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Orientation
 public import RigidityBubbles.Geometry.FilledClosure
 public import Mathlib.Topology.UniformSpace.Equiv
 public import Mathlib.Analysis.Calculus.ContDiff.WithLp

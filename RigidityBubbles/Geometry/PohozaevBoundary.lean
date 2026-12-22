@@ -445,7 +445,7 @@ theorem BubbleSolution.pohozaev_offset_partial_trace (b : BubbleSolution) {ρ : 
       exact mul_nonneg (by norm_num)
         (Real.log_nonneg ((one_le_div₀ T.radius_pos).2 (hd hw)))
   obtain ⟨a, P, _, _, _, hP, _, hradial⟩ :=
-    rigidity_tangent_disk_gradient_trace b.domain T u hu hh hzero hlog
+    rigidity_tangent_disk_gradient_trace b.domain T u hu hh hlog
   filter_upwards [b.normal_trace_ae] with t ht
   have hp : b.domain.curve t ∈ range b.domain.curve := mem_range_self t
   have hext : ∀ r ∈ Ioo (0 : ℝ) ρ, b.domain.pohozaevOffset r t ∈ b.domain.exterior :=

@@ -7,8 +7,7 @@ public import RigidityBubbles.Geometry.Green.Analysis.Stieltjes.Continuous
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Analysis/Stieltjes/RiemannSums.lean (Git blob 6618f7ea4980afdc478c256c646a2354417fb649). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
