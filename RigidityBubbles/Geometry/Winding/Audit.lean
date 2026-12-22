@@ -10,7 +10,3 @@ These upstream results do not establish orientation for the project's JordanInte
 -/
 
 @[expose] public section
-
-#print axioms RigidityBubbles.Winding.curveWinding_normal_jump
-#print axioms RigidityBubbles.Winding.RectifiableJordan.exists_orientation_arclength
-#print axioms RigidityBubbles.Winding.RectifiableJordan.exists_orientation

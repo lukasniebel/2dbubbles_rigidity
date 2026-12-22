@@ -8,9 +8,9 @@ public import RigidityBubbles.Potential.Perimeter
 
 /-! # Coefficients for the perimeter–Hardy bridge
 
-The coefficient function and the area and perimeter identities of Lemma 5.3
-(`lem:perimeter-hardy`). The boundary argument uses Poisson smoothing of the
-Laurent boundary trace and the analytic square root of the reciprocal derivative.
+The coefficient function `q` of Lemma 5.3 (`lem:perimeter-hardy`): its power series,
+the values `q 0 = q' 0 = 0`, the identity `1 - q z = Φ' (1 / z) / c` and the Bergman
+norm of `q / z²`.
 -/
 
 @[expose] public section
@@ -216,12 +216,4 @@ theorem exteriorCoefficientFunction_bergman {E : Set ℂ} (F : ExteriorMap E)
     exact ENNReal.ofReal_lt_top
   · rw [hnorm, ENNReal.toReal_ofReal (tsum_nonneg ha0)]
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorCoefficientFunction_hasSum
-#print axioms RigidityBubbles.exteriorCoefficientFunction_eq
-#print axioms RigidityBubbles.exteriorCoefficientFunction_analytic_data
-#print axioms RigidityBubbles.exteriorDerivative_eq_one_sub_coeff
-#print axioms RigidityBubbles.exteriorCoefficientFunction_quotient_diskSeries
-#print axioms RigidityBubbles.exteriorCoefficientFunction_bergman

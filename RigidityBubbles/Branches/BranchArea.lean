@@ -108,5 +108,3 @@ theorem cw_normalised_area (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
   exact cw_area_scale _ ha
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.cw_normalised_area

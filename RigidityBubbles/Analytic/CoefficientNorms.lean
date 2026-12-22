@@ -13,7 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.PolarCoord
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
-
 /-! Coefficient infrastructure for the Hardy–Bergman estimate. -/
 
 @[expose] public section
@@ -185,7 +184,4 @@ theorem radialMean_two_eq_coeffSqSum {f : ℂ → ℂ} {a : ℕ → ℂ}
     · rfl
   exact tendsto_nhds_unique hp (CompleteLattice.summable.hasSum.tendsto_sum_nat)
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.radialMean_two_eq_coeffSqSum

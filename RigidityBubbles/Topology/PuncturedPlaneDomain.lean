@@ -46,5 +46,3 @@ theorem punctured_complex_ball_pathConnected (p : ℂ) {r : ℝ} (hr : 0 < r) :
   simpa only [himage] using hc
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.punctured_complex_ball_pathConnected

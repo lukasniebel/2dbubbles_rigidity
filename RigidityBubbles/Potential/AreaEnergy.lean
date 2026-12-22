@@ -100,5 +100,3 @@ theorem logEnergy_lt_top_of_volume_pos {E : Set ℂ} (hE : IsCompact E)
   exact (sInf_le (Set.mem_image_of_mem (measureLogEnergy E) hm)).trans_lt hh
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.logEnergy_lt_top_of_volume_pos

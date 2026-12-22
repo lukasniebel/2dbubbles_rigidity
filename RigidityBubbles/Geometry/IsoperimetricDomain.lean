@@ -172,14 +172,4 @@ theorem JordanInterior.circle_of_area_equality (D : JordanInterior)
     _ = Winding.planeComplex '' Metric.sphere c r := by rw [hcircle]
     _ = Metric.sphere (Winding.planeComplex c) r := Winding.planeComplex.image_sphere c r
 
-#print axioms JordanInterior.normalizedGreenCurve_hasDerivAt
-#print axioms JordanInterior.normalizedGreenCurve_isACLoop
-#print axioms JordanInterior.normalizedGreenCurve_energy
-#print axioms JordanInterior.normalizedGreenCurve_determinant
-#print axioms JordanInterior.normalizedGreenCurve_signedArea
-#print axioms JordanInterior.normalizedGreenCurve_nonconstant
-#print axioms JordanInterior.normalizedGreenCurve_image
-#print axioms JordanInterior.area_le_length_sq
-#print axioms JordanInterior.circle_of_area_equality
-
 end RigidityBubbles

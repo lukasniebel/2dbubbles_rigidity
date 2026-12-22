@@ -102,6 +102,4 @@ theorem ConvexAdmissible.toJordanAreaAdmissible {E : Set ℂ} (hE : ConvexAdmiss
     rw [ENNReal.rpow_one]
     exact ENNReal.mul_lt_top ENNReal.coe_lt_top hlen
 
-#print axioms ConvexAdmissible.toJordanAreaAdmissible
-
 end RigidityBubbles

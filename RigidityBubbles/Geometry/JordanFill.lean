@@ -180,11 +180,4 @@ theorem JordanAreaAdmissible.toFilledRectifiableJordanSet {E : Set ℂ}
   exact ⟨hE.1, closed_eq_closure_interior_of_frontier_subset hE.1.isClosed
     hE.frontier_subset_closure_interior, hE.interior_connected, hE.2.1⟩
 
-#print axioms JordanAreaAdmissible.toFilledRectifiableJordanSet
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.closed_eq_closure_interior_of_frontier_subset
-#print axioms RigidityBubbles.planar_volume_zero_of_finite_length
-#print axioms RigidityBubbles.JordanAreaAdmissible.interior_nonempty
-#print axioms RigidityBubbles.JordanAreaAdmissible.interior_connected

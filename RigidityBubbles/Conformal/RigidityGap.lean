@@ -81,7 +81,6 @@ theorem rigidity_gap_laurent_sum {D : JordanInterior}
   · simp only [rigiditySquaredSpeedGap]
     ring
 
-
 /-- A noncircular boundary has at least one nonzero negative Laurent
 coefficient, so its squared-speed gap is positive. -/
 theorem rigidity_gap_positive {D : JordanInterior}
@@ -179,7 +178,6 @@ theorem rigidity_gap_term_eq_convolution {D : JordanInterior}
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos F.positive, mul_pow]
   have hn : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
   field_simp
-
 
 /-- The doubled degree-weighted squared products on the antidiagonal of
 degree `n + 2`. -/
@@ -286,13 +284,4 @@ theorem rigidity_gap_majorant_sum {a : ℕ → ℂ} {p W : ℝ} (ha1 : a 1 = 0)
   funext n
   simp [rigidityGapMajorant, d, q, Nat.add_assoc]
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.rigidity_filled_area
-#print axioms RigidityBubbles.rigidity_exterior_derivative_series
-#print axioms RigidityBubbles.rigidity_gap_laurent_sum
-#print axioms RigidityBubbles.rigidity_gap_positive
-#print axioms RigidityBubbles.rigidity_gap_term_eq_convolution
-#print axioms RigidityBubbles.rigidity_gap_term_le
-#print axioms RigidityBubbles.rigidity_gap_majorant_sum

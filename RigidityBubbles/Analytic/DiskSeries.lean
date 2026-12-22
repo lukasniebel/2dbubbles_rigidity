@@ -17,7 +17,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
-
 /-!
 # Taylor and convergence facts for disk power series
 
@@ -54,7 +53,6 @@ theorem diskTaylorCoeff_spec {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f unitDis
   · simp [diskTaylorCoeff, iteratedDeriv_zero]
   · simp [diskTaylorCoeff, iteratedDeriv_one]
 
-
 /-- A disk series is absolutely convergent on any smaller closed disk. -/
 theorem summable_of_diskSeries_radius {f : ℂ → ℂ} {a : ℕ → ℂ}
     (h : DiskSeries f a) {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) :
@@ -80,7 +78,6 @@ theorem summable_of_diskSeries_radius {f : ℂ → ℂ} {a : ℕ → ℂ}
     ‖a n‖ * r ^ n = (‖a n‖ * R ^ n) * (r / R) ^ n := by
       rw [mul_assoc, ← mul_pow, heq]
     _ ≤ C * (r / R) ^ n := mul_le_mul_of_nonneg_right hbound (pow_nonneg hratio n)
-
 
 /-- A convergent power series on the disk defines an analytic function there. -/
 theorem diskSeries_analytic {f : ℂ → ℂ} {a : ℕ → ℂ} (h : DiskSeries f a) :
@@ -115,6 +112,3 @@ theorem diskSeries_analytic {f : ℂ → ℂ} {a : ℕ → ℂ} (h : DiskSeries 
   rw [Metric.eball_coe]
   simpa [Metric.mem_ball, dist_zero_right] using hsz
 end RigidityBubbles
-
-#print axioms RigidityBubbles.diskTaylorCoeff_spec
-#print axioms RigidityBubbles.diskSeries_analytic

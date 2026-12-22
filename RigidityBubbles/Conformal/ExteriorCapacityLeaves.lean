@@ -414,13 +414,4 @@ theorem iSup_neg_log_exteriorLevelRadius {c : ℝ} (hc : 0 < c) :
   · exact le_of_tendsto hereal (Filter.Eventually.of_forall fun n =>
       le_iSup (fun j : ℕ => ((-Real.log (c * exteriorLevelRadius j) : ℝ) : EReal)) n)
 
-#print axioms exteriorLevel_pole_removed_ne_zero
-#print axioms iSup_neg_log_exteriorLevelRadius
-#print axioms exteriorLevelCircleMeasure_singleton
-#print axioms exteriorLevelCircleMeasure_probability
-#print axioms exists_exteriorMap_pole_removed
-
 end RigidityBubbles
-#print axioms RigidityBubbles.exteriorLevel_circle_log_dist
-
-#print axioms RigidityBubbles.exteriorLevel_const_shiftedPotential

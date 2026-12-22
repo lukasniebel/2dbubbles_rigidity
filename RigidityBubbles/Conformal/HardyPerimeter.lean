@@ -648,7 +648,8 @@ theorem exterior_perimeter_hardy_of_square {E : Set ℂ}
       (deGiorgiPerimeter E).toReal / (2 * Real.pi * F.c) = (hardyH1 D).toReal := by
   obtain ⟨Φ, hΦ, heq, hb⟩ := exterior_jordan_extension hE hzero F
   have hBV := exterior_boundary_variation_finite hE hΦ hb
-  have hH := exterior_hardy_of_boundary_variation F hΦ heq hBV hD hg hsq hderiv
+  have hH := exterior_hardy_of_boundary_variation F hΦ heq
+    (exterior_extension_ne_zero hzero F heq hb) hBV hD hderiv
   obtain ⟨v, hv, hlim, hnorm⟩ := exterior_tangent_L1_limit F hH hg hsq hderiv
   have hP := exterior_perimeter_eq_boundary_speed hE.1 F hΦ heq hb hv hlim
   have hp : 0 < 2 * Real.pi * F.c := mul_pos Real.two_pi_pos F.positive
@@ -659,7 +660,3 @@ theorem exterior_perimeter_hardy_of_square {E : Set ℂ}
       mul_div_cancel_left₀ _ (ne_of_gt hp)]
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLevel_integral_divergence_eq_flux
-#print axioms RigidityBubbles.exterior_integral_divergence_eq_boundary_flux
-#print axioms RigidityBubbles.exterior_boundary_flux_sup_eq_speed

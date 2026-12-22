@@ -114,6 +114,3 @@ theorem hausdorffMeasure_frontier_eq_length (D : JordanInterior) :
     Real.volume_Ico, sub_zero]
 
 end RigidityBubbles.JordanInterior
-
-#print axioms RigidityBubbles.JordanInterior.arclength_map_eq_hausdorffMeasure
-#print axioms RigidityBubbles.JordanInterior.hausdorffMeasure_frontier_eq_length

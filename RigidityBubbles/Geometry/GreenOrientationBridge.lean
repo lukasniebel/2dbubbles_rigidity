@@ -223,9 +223,4 @@ theorem JordanInterior.green_positive_orientation (D : JordanInterior) :
   apply D.green_orientation_of_winding_one
   exact D.green_winding_one_of_outward_jump hp hqout.1 hqout.2 hjump
 
-#print axioms JordanInterior.green_positive_orientation
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.JordanInterior.outward_ray_avoids_frontier
-#print axioms RigidityBubbles.JordanInterior.green_outward_ray_avoids_jordanInterior

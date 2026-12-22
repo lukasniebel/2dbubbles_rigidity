@@ -30,9 +30,7 @@ theorem exact_variational_threshold_holds : ExactVariationalThreshold := by
     exact (not_lt_of_ge (hmin.1 _ (ellipse_admissible (δ / 2))))
       (hlower _ ht.1 ht.2)
   · intro hWe3
-    exact ⟨fun E hE => (disk_minimiser We hWe hWe3 E hE.toJordanAreaAdmissible).1,
-      fun E hE => (disk_minimiser We hWe hWe3 E hE.toJordanAreaAdmissible).2.mp⟩
-
-#print axioms exact_variational_threshold_holds
+    exact ⟨fun E hE => (disk_minimiser We hWe3 E hE.toJordanAreaAdmissible).1,
+      fun E hE => (disk_minimiser We hWe3 E hE.toJordanAreaAdmissible).2.mp⟩
 
 end RigidityBubbles

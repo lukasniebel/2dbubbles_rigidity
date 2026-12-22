@@ -86,7 +86,4 @@ theorem exterior_area (E : Set ℂ) (hE : FilledRectifiableJordanSet E)
       (1 - ∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2) := by
   exact exterior_area_of_decomposition E hE F
 
-#print axioms exteriorMap_exists
-#print axioms exterior_area
-
 end RigidityBubbles

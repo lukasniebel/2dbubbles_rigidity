@@ -71,8 +71,6 @@ theorem ellipseRealLinear_surjective_with_bound (q : ℂ) (hq : ‖q‖ ≤ 1 / 
   refine ⟨z, hz, ?_⟩
   simpa [hz] using ellipseRealLinear_norm_lower q z hq
 
-#print axioms ellipseRealLinear_surjective_with_bound
-
 /-- The affine inverse sends each level-boundary point within twice the
 Laurent-tail bound of its original radius coordinate. -/
 theorem exteriorLevel_boundary_inverse_estimate {E : Set ℂ} (F : ExteriorMap E)
@@ -110,8 +108,6 @@ theorem exteriorLevel_boundary_inverse_estimate {E : Set ℂ} (F : ExteriorMap E
     |‖u‖ - R| = |‖u‖ - ‖z‖| := by rw [hz]
     _ ≤ ‖u - z‖ := abs_norm_sub_norm_le _ _
     _ ≤ 2 * C / R ^ 2 := hdist
-
-#print axioms exteriorLevel_boundary_inverse_estimate
 
 /-- The determinant of the real-linear ellipse map is one minus the coefficient norm squared. -/
 theorem ellipseRealLinear_det (q : ℂ) :
@@ -217,13 +213,4 @@ theorem preconnected_avoiding_closed_frontier {K S : Set ℂ} (hK : IsClosed K)
   · exact Or.inl (h.trans interior_subset)
   · exact Or.inr h
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLinearEllipse_area
-#print axioms RigidityBubbles.exteriorLinearEllipse_coeff_norm_lt_one
-#print axioms RigidityBubbles.ellipseRealLinear_det
-#print axioms RigidityBubbles.ellipse_complex_mul_det
-#print axioms RigidityBubbles.exteriorLevel_ellipse_center_eventually
-#print axioms RigidityBubbles.exteriorLinearEllipse_coeff_eventually_small
-#print axioms RigidityBubbles.preconnected_avoiding_closed_frontier

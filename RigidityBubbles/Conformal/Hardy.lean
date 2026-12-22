@@ -10,8 +10,9 @@ public import RigidityBubbles.Potential.Perimeter
 /-! # The perimeter–Hardy bridge
 
 The coefficient function and the area and perimeter identities of Lemma 5.3
-(`lem:perimeter-hardy`). The boundary argument uses Poisson smoothing of the
-Laurent boundary trace and the analytic square root of the reciprocal derivative.
+(`lem:perimeter-hardy`). The membership `1 - q ∈ H¹` comes from the reciprocal map
+`f z = 1 / Φ (1 / z)` in `RigidityBubbles.Conformal.HardyReciprocal`, and the boundary
+speed from `RigidityBubbles.Conformal.HardyTrace`.
 -/
 
 @[expose] public section
@@ -60,5 +61,3 @@ theorem perimeter_hardy (E : Set ℂ) (hE : FilledRectifiableJordanSet E)
     hq, hq0, hq1, hqz, hH, hB, hP, hs, hBnorm, hareaEq, hnorm⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.perimeter_hardy

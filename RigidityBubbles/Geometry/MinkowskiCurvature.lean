@@ -138,6 +138,4 @@ theorem minkowski_curvature_identity (b : BubbleSolution) :
   curvature_identity_of_support_ac b b.domain.support_tangent_absolutelyContinuous
     b.domain.support_tangent_period
 
-#print axioms minkowski_curvature_identity
-
 end RigidityBubbles

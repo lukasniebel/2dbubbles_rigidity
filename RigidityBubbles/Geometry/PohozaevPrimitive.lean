@@ -238,12 +238,4 @@ theorem BubbleSolution.pohozaev_stress_primitive (b : BubbleSolution) {p : ℂ}
     (analyticAt_id.sub analyticAt_const).inv hzp
   exact (hstress z hz).sub hpole
 
-#print axioms pohozaev_inverted_pullback_analytic_off_zero
-#print axioms pohozaev_glue_analytic_at_zero
-#print axioms pohozaev_far_translate
-#print axioms pohozaev_shifted_rescale_bound
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.JordanInterior.pohozaev_primitive_of_decay
-#print axioms RigidityBubbles.BubbleSolution.pohozaev_stress_primitive

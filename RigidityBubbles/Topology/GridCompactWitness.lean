@@ -98,10 +98,3 @@ theorem translated_coordinate_cell (a δ : ℝ) {N : ℕ} (i : Fin N × Fin N) :
     · apply Complex.ext <;> simp [translatedCoordinateHomeomorph]
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.compact_grid_cell_clearance
-#print axioms RigidityBubbles.exists_grid_mesh_below_clearance
-
-#print axioms RigidityBubbles.translated_coordinate_cell
-
-#print axioms RigidityBubbles.bounded_planar_set_has_outer_point

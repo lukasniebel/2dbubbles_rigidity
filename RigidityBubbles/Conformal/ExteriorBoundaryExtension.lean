@@ -86,8 +86,6 @@ theorem rigidity_boundary_gradient_collar_bounds (D : JordanInterior)
   have hd' := abs_lt.mp hd
   constructor <;> linarith
 
-#print axioms rigidity_boundary_gradient_collar_bounds
-
 /-- Extend the inverse map to the closed exterior using bounded normal-path
 derivatives, for `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_inverse_position_extension (D : JordanInterior)
@@ -227,8 +225,6 @@ theorem rigidity_exterior_inverse_position_extension (D : JordanInterior)
     exact D.frontier_not_mem_interior_closure (D.boundary_eq ▸ hp)
   simpa only [hzero p hp, Real.exp_zero] using hclosed hpcl
 
-#print axioms rigidity_exterior_inverse_position_extension
-
 /-- Source points near the unit circle map into any prescribed exterior
 boundary collar, for `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_map_source_collar (D : JordanInterior)
@@ -305,8 +301,6 @@ theorem rigidity_exterior_map_source_collar (D : JordanInterior)
     obtain ⟨hpcurve, hpball⟩ := mem_iUnion.mp hp
     exact ⟨p, hpcurve, by simpa [Metric.mem_ball] using hpball⟩
 
-#print axioms rigidity_exterior_map_source_collar
-
 /-- The exterior map derivative is bounded in a source collar, for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_map_source_collar_derivative_bound (D : JordanInterior)
@@ -345,8 +339,6 @@ theorem rigidity_exterior_map_source_collar_derivative_bound (D : JordanInterior
       _ = 1 := hnorm
   apply (le_div_iff₀ hm).2
   simpa only [mul_comm] using hmul
-
-#print axioms rigidity_exterior_map_source_collar_derivative_bound
 
 /-- Construct the position trace in `thm:globalWe3` (Theorem 1.1) by taking
 uniform limits along rays and projecting onto the unit circle. -/
@@ -516,8 +508,6 @@ theorem rigidity_exterior_position_boundary_bijection (D : JordanInterior)
   exact ⟨Φ, hc, heq, hinv.bijOn hbd (fun p h => mem_sphere_zero_iff_norm.mpr
     (hJbarunit p h)), fun _ hz => hinv.1 hz, fun _ hz => hinv.2 hz⟩
 
-#print axioms rigidity_exterior_position_boundary_bijection
-
 /-- Extend the reciprocal derivative from the boundary gradient, for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_reciprocal_boundary_gradient_assembly (D : JordanInterior)
@@ -589,7 +579,5 @@ theorem rigidity_reciprocal_boundary_gradient_assembly (D : JordanInterior)
     have hzK : z ∈ K := ⟨mem_closedBall_zero_iff.mpr hn.le, hz0⟩
     simp only [G, ite_eq_right hz0]
     exact inv_ne_zero (hfactor z hzK)
-
-#print axioms rigidity_reciprocal_boundary_gradient_assembly
 
 end RigidityBubbles

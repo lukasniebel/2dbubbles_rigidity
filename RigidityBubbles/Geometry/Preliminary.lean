@@ -35,7 +35,4 @@ theorem preliminary_global_rigidity_of_global (b : BubbleSolution)
     (h : ¬ IsCircle (Set.range b.domain.curve)) : 2 < b.weber :=
   lt_trans (by norm_num : (2 : ℝ) < 3) (global_rigidity_holds b h)
 
-#print axioms preliminary_global_rigidity
-#print axioms preliminary_global_rigidity_of_global
-
 end RigidityBubbles

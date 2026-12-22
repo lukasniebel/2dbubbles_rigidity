@@ -99,7 +99,4 @@ theorem BubbleSolution.log_remainder_bounded_at_infinity (b : BubbleSolution) :
   have hzR : R ≤ ‖z‖ := le_of_lt (lt_of_le_of_lt (le_max_left R S) hz)
   exact (hbound z (hext z hzS) hzR).trans (le_max_left C 0)
 
-#print axioms BubbleSolution.log_remainder_complex_partial_analytic
-#print axioms BubbleSolution.log_remainder_bounded_at_infinity
-
 end RigidityBubbles

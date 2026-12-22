@@ -302,7 +302,6 @@ theorem JordanInterior.pohozaev_offset_integral_eq_of_primitive (D : JordanInter
     ∫ t in (0 : ℝ)..D.length, (g (γ t) * deriv γ t).im
   linarith
 
-
 /-- A continuous weight has the ordinary density integral along a Green coordinate. -/
 private theorem green_stieltjes_weight (D : JordanInterior) (i : Fin 2) (q : ℝ → ℝ)
     (hq : Continuous (fun t : Icc (0 : ℝ) D.length => q t)) :
@@ -513,12 +512,5 @@ theorem JordanInterior.pohozaev_offset_winding_limit (D : JordanInterior) {p : �
   · exact intervalIntegrable_const
   · filter_upwards [hpoint] with t ht _
     exact ht
-
-
-#print axioms pohozaev_trace_stress_algebra
-#print axioms BubbleSolution.pohozaev_offset_stress_limit
-#print axioms green_stieltjes_weight
-#print axioms JordanInterior.pohozaev_boundary_winding
-#print axioms JordanInterior.pohozaev_offset_winding_limit
 
 end RigidityBubbles

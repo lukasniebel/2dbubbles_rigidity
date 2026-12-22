@@ -268,9 +268,4 @@ theorem branchWeber_initially_decreases (m : ℕ) (hm : 5 ≤ m) :
   have : 0 < b ^ 2 := by positivity
   nlinarith
 
-#print axioms branchWeber_expansion
-#print axioms branchWeber_two_expansion
-#print axioms branchWeber_initially_increases
-#print axioms branchWeber_initially_decreases
-
 end RigidityBubbles

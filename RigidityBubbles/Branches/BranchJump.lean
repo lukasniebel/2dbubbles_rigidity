@@ -203,5 +203,3 @@ theorem cw_jump (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
     (by unfold cwA cwB; ring) (cw_moduli_affine m b hz)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.cw_jump

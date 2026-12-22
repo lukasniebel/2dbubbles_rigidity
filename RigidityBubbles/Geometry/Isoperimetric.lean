@@ -55,7 +55,4 @@ theorem RectifiableJordan.area_le_length_sq_of_orientation {γ : ℝ → Plane}
       h.signedArea_arclengthParam, h.signedArea_eq_area_of_counterclockwise hori] at hi
     linarith
 
-#print axioms ACLoop.signedArea_le_energy
-#print axioms RectifiableJordan.area_le_length_sq_of_orientation
-
 end RigidityBubbles.Winding

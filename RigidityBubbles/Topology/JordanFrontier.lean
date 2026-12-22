@@ -50,6 +50,4 @@ theorem jordan_periodic_component_frontier {γ : ℝ → ℂ} (hγ : Continuous 
   rw [H.symm.image_frontier, hcomp x hx, hrange] at hb'
   simpa [Set.image_image] using hb'
 
-#print axioms jordan_periodic_component_frontier
-
 end RigidityBubbles

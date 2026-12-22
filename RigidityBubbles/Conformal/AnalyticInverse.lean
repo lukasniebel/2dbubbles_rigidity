@@ -60,6 +60,4 @@ theorem analytic_inverse_of_bijOn {U V : Set ℂ} {f : ℂ → ℂ}
   apply hb.injOn ht (hg.mapsTo htV)
   exact hft.trans (hi.2 htV).symm
 
-#print axioms analytic_inverse_of_bijOn
-
 end RigidityBubbles

@@ -285,6 +285,4 @@ theorem exteriorMap_unique {E : Set ℂ} (F G : ExteriorMap E) :
   funext n
   exact rigidity_diskSeries_unique hRFs hs n
 
-#print axioms exteriorMap_unique
-
 end RigidityBubbles

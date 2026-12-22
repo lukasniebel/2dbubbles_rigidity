@@ -45,7 +45,6 @@ private theorem pohozaev_fderiv_log_norm_coordinates {z : ℂ} (hz : z ≠ 0) :
       Complex.conj_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im] <;>
     ring
 
-
 /-- The complex partial of the logarithmic norm is the reciprocal. -/
 private theorem pohozaev_complex_partial_log_norm {z : ℂ} (hz : z ≠ 0) :
     pohozaevComplexPartial (fun w : ℂ => Real.log ‖w‖) z = z⁻¹ := by
@@ -83,7 +82,6 @@ private theorem pohozaev_stress_error_bound {z E : ℂ} {C : ℝ}
     _ ≤ (2 * C + C ^ 2) / ‖z‖ ^ 2 := by
       apply (le_div_iff₀ hr2).2
       nlinarith only [hbound, hsquare, hpower]
-
 
 /-- Translating the center of the reciprocal pole creates an inverse-square error. -/
 private theorem pohozaev_shifted_pole_bound {p z : ℂ} (hz : 2 * ‖p‖ < ‖z‖) :
@@ -167,10 +165,5 @@ theorem BubbleSolution.pohozaev_stress_sub_pole_bound (b : BubbleSolution) {p : 
       _ ≤ (2 * C + C ^ 2) / ‖z‖ ^ 2 + (2 * ‖p‖) / ‖z‖ ^ 2 :=
         add_le_add (hstress z hz) (hpole z hz)
       _ = _ := by ring
-
-#print axioms BubbleSolution.pohozaev_stress_analytic
-#print axioms pohozaev_fderiv_log_norm_coordinates
-#print axioms pohozaev_stress_error_bound
-#print axioms BubbleSolution.pohozaev_stress_sub_pole_bound
 
 end RigidityBubbles

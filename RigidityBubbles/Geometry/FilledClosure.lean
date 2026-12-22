@@ -67,6 +67,4 @@ theorem JordanInterior.filled_rectifiable_closure (D : JordanInterior) :
   · rw [hfront]
     exact D.frontier_rectifiable
 
-#print axioms JordanInterior.filled_rectifiable_closure
-
 end RigidityBubbles

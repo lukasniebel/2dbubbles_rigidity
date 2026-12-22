@@ -43,5 +43,3 @@ theorem crowdy_wegmann_univalent (m : ℕ) (hm : 2 ≤ m) :
       exact le_of_lt hz), crowdyWegmann_circle_inj_of_lt_threshold m hm hb hbt⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.crowdy_wegmann_univalent

@@ -164,7 +164,3 @@ theorem exteriorLevel_area_asymptotic {E : Set ℂ} (hE : IsCompact E) (F : Exte
     (hbound.mono fun R h => h.1) (hbound.mono fun R h => h.2)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLevel_sandwiched_by_ellipses
-#print axioms RigidityBubbles.exteriorLevel_area_asymptotic
-#print axioms RigidityBubbles.ellipse_area_correction_tendsto_zero

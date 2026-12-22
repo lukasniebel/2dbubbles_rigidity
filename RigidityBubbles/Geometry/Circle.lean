@@ -67,5 +67,3 @@ theorem unit_disk_admissible : ConvexAdmissible unitClosedDisk := by
   simp [← NNReal.coe_real_pi]
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.circular_solution_exists

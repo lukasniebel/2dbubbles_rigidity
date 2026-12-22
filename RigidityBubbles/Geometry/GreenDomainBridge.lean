@@ -184,7 +184,3 @@ theorem JordanInterior.greenInterior_eq (D : JordanInterior) :
   simpa only [hf] using h
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.JordanInterior.greenCurve_C1
-#print axioms RigidityBubbles.JordanInterior.greenBoundary_isJordan
-#print axioms RigidityBubbles.JordanInterior.greenInterior_eq

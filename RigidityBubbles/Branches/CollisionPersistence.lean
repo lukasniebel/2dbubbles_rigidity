@@ -157,10 +157,4 @@ theorem crowdyWegmann_interior_collision_persists_aux (m : ℕ) (hm : 2 ≤ m) {
   filter_upwards [hreal] with b' hb'
   simpa [P, crowdyWegmannComplexMap_ofReal] using hb'
 
-#print axioms interior_collision_of_local_triangular_inverse
-
-#print axioms crowdyWegmann_deriv_ne_zero_of_lt_reciprocal
-
-#print axioms crowdyWegmann_interior_collision_persists_aux
-
 end RigidityBubbles

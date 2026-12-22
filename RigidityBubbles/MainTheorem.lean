@@ -100,7 +100,4 @@ theorem global_rigidity_holds : GlobalRigidity := by
     (div_le_iff₀ (by linarith)).2 hMul
   exact weber_gt_three_of_perimeter_bound p b.weber hp (by linarith)
 
-#print axioms global_rigidity_holds
-#print axioms BubbleSolution.normalized_perimeter_gt_one
-
 end RigidityBubbles

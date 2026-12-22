@@ -45,7 +45,6 @@ theorem exteriorLinearEllipse_affine_homeomorph {E : Set ℂ} (F : ExteriorMap E
     exact congrFun (LinearEquiv.coe_ofInjectiveEndo (ellipseRealLinear q) hinj) z]
   simp [ellipseRealLinear, q, add_assoc]
 
-
 /-- The complement of a nonnegative-radius complex disk is preconnected. -/
 theorem complex_isPreconnected_compl_closedBall {r : ℝ} (hr : 0 ≤ r) :
     IsPreconnected (Metric.closedBall (0 : ℂ) r)ᶜ := by
@@ -134,10 +133,4 @@ theorem exteriorLevel_affine_frontier_annulus {E : Set ℂ} (hE : IsCompact E)
   have hh := abs_lt.mp habs
   constructor <;> linarith
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLinearEllipse_affine_homeomorph
-#print axioms RigidityBubbles.complex_isPreconnected_compl_closedBall
-#print axioms RigidityBubbles.complex_exists_outside_compact_of_radius
-#print axioms RigidityBubbles.exteriorLevel_affine_frontier_annulus

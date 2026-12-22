@@ -111,5 +111,3 @@ theorem jordan_curve_periodic_two_regions {γ : ℝ → ℂ} (hγ : Continuous �
   simp [Set.image_image]
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.jordan_curve_periodic_two_regions

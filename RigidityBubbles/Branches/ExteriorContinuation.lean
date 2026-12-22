@@ -301,9 +301,3 @@ theorem crowdyWegmann_closedExterior_inj_of_circle_inj (m : ℕ) (hm : 2 ≤ m) 
   exact hne' heq'
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.branchReciprocalCollision_eq
-#print axioms RigidityBubbles.branchReciprocalCollision_axes
-#print axioms RigidityBubbles.branchReciprocalCollision_diag
-#print axioms RigidityBubbles.branch_closedExteriorCollision_iff_reciprocal
-#print axioms RigidityBubbles.branchReciprocalCollision_continuous

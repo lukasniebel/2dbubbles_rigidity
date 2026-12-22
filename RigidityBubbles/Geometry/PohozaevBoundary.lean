@@ -119,8 +119,6 @@ theorem pohozaev_harmonic_nonpos_of_frontier {U : Set ℂ} {u : ℂ → ℝ}
   have hx : x ∈ A := hall ▸ Set.mem_univ x
   exact hx.1
 
-#print axioms pohozaev_harmonic_nonpos_of_frontier
-
 /-- The exterior stream function extended by zero is continuous. -/
 theorem BubbleSolution.pohozaev_zero_extension_continuous (b : BubbleSolution) :
     Continuous (b.domain.exterior.indicator b.ψ) := by
@@ -157,8 +155,6 @@ theorem BubbleSolution.pohozaev_zero_extension_continuous (b : BubbleSolution) :
       have hye : y ∉ b.domain.exterior := fun h => hy (subset_closure h)
       exact (Set.indicator_of_notMem hye b.ψ).symm
 
-#print axioms BubbleSolution.pohozaev_zero_extension_continuous
-
 /-- The logarithmic barrier is harmonic away from its center. -/
 theorem pohozaev_log_tangent_harmonicAt {a w : ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hw : w ≠ a) :
     HarmonicAt (fun x : ℂ => 2 * Real.log (‖x - a‖ / ρ)) w := by
@@ -174,8 +170,6 @@ theorem pohozaev_log_tangent_harmonicAt {a w : ℂ} {ρ : ℝ} (hρ : 0 < ρ) (h
       Real.norm_eq_abs, abs_of_pos hρ]
   rw [← heq]
   with_unfolding_all exact hh
-
-#print axioms pohozaev_log_tangent_harmonicAt
 
 /-- The logarithmic barrier dominates both signs of the potential at large radius. -/
 theorem BubbleSolution.pohozaev_log_outer_bound (b : BubbleSolution) {a : ℂ} {ρ : ℝ}
@@ -217,8 +211,6 @@ theorem BubbleSolution.pohozaev_log_outer_bound (b : BubbleSolution) {a : ℂ} {
     Real.log_le_log (div_pos hrpos (by positivity)) hdiv
   rw [Real.log_div (ne_of_gt hrpos) (ne_of_gt (by positivity : 0 < 2 * ρ))] at hlogcomp
   linarith
-
-#print axioms BubbleSolution.pohozaev_log_outer_bound
 
 /-- A logarithmic barrier centered at the interior tangent disk bounds the
 potential linearly in the distance from that disk. -/
@@ -290,8 +282,6 @@ theorem BubbleSolution.pohozaev_log_barrier (b : BubbleSolution) {ρ : ℝ}
       (fun w hw => sub_nonpos.mpr ((neg_le_abs (u w)).trans (hfront w hw))) hzU
   have habs : |u z| ≤ v z := abs_le.mpr ⟨neg_le.mp (sub_nonpos.mp hneg), sub_nonpos.mp hpos⟩
   simpa only [u, Set.indicator_of_mem hz, v, a] using habs
-
-#print axioms BubbleSolution.pohozaev_log_barrier
 
 /-- The complex gradients on small outward offsets are uniformly bounded. -/
 theorem BubbleSolution.pohozaev_offset_partial_bound (b : BubbleSolution) {ρ : ℝ}
@@ -382,16 +372,12 @@ theorem BubbleSolution.pohozaev_offset_partial_bound (b : BubbleSolution) {ρ : 
     intro r hr t
     exact (hρ (lt_trans hr.1 hr.2)).elim
 
-#print axioms BubbleSolution.pohozaev_offset_partial_bound
-
 /-- A linear bound for the real part on the right half-plane has nonnegative coefficient. -/
 theorem pohozaev_halfPlane_bound_nonneg (F : ℂ → ℂ) {C : ℝ}
     (hbound : ∀ w : ℂ, 0 < w.re → |(F w).re| ≤ C * w.re) : 0 ≤ C := by
   have h := hbound 1 (by norm_num)
   have h' : |(F 1).re| ≤ C := by simpa using h
   exact (abs_nonneg _).trans h'
-
-#print axioms pohozaev_halfPlane_bound_nonneg
 
 /-- The two sharp half-plane derivative bounds determine a real derivative. -/
 theorem pohozaev_halfPlane_deriv_of_two_bounds (C a : ℝ) (d : ℂ)
@@ -412,8 +398,6 @@ theorem pohozaev_halfPlane_deriv_of_two_bounds (C a : ℝ) (d : ℂ)
   have hdim : d.im = 0 := by nlinarith [sq_nonneg d.im]
   apply Complex.ext <;> simp [hdre, hdim]
 
-#print axioms pohozaev_halfPlane_deriv_of_two_bounds
-
 /-- The Cayley transform based at a right half-plane point maps that half-plane
 into the closed unit disk. -/
 theorem pohozaev_halfPlane_cayley_norm (w a : ℂ) (hw : 0 ≤ w.re) (ha : 0 ≤ a.re) :
@@ -422,8 +406,6 @@ theorem pohozaev_halfPlane_cayley_norm (w a : ℂ) (hw : 0 ≤ w.re) (ha : 0 ≤
   simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
     Complex.add_re, Complex.add_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
   nlinarith [mul_nonneg hw ha]
-
-#print axioms pohozaev_halfPlane_cayley_norm
 
 /-- The inverse Cayley map sends the open unit disk into the right half-plane. -/
 theorem pohozaev_halfPlane_cayley_re_pos (z : ℂ) (hz : ‖z‖ < 1) :
@@ -735,11 +717,4 @@ theorem BubbleSolution.pohozaev_offset_partial_trace (b : BubbleSolution) {ρ : 
   filter_upwards [Ioo_mem_nhdsGT hρ] with r hr
   simp only [pohozaevComplexPartial, (hagree _ (hext r hr)).fderiv_eq (𝕜 := ℝ)]
 
-#print axioms BubbleSolution.pohozaev_offset_partial_trace
-
-#print axioms JordanInterior.pohozaev_tangent_disks
-#print axioms JordanInterior.pohozaev_offset_exterior
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.pohozaev_halfPlane_deriv

@@ -368,5 +368,3 @@ theorem curveArea_eq_jordanInterior_area (a b : ℝ) (hab : a ≤ b)
   rw [← hFunctional, hArea]
 
 end RigidityBubbles.Green
-
-#print axioms RigidityBubbles.Green.curveArea_eq_jordanInterior_area

@@ -109,5 +109,3 @@ theorem hasIntervalStieltjesDensity_of_hasDerivAt {a b : ℝ} (hab : a ≤ b)
   exact integral_congr_ae (hIcc.filter_mono (ae_mono Measure.restrict_le_self))
 
 end RigidityBubbles.Green
-
-#print axioms RigidityBubbles.Green.hasIntervalStieltjesDensity_of_hasDerivAt

@@ -450,10 +450,19 @@ theorem exterior_jordan_extension {E : Set ℂ} (hE : FilledRectifiableJordanSet
   intro z hz
   exact (congrArg Inv.inv (hext z hz)).trans (inv_inv _)
 
-end RigidityBubbles
+/-- If the origin lies inside the omitted set, the boundary extension of the exterior
+map has no zeros. -/
+theorem exterior_extension_ne_zero {E : Set ℂ} (hzero : (0 : ℂ) ∈ interior E)
+    (F : ExteriorMap E) {Φ : ℂ → ℂ} (heq : Set.EqOn Φ F.φ exteriorDisk)
+    (hb : Set.BijOn Φ (Metric.sphere (0 : ℂ) 1) (frontier E)) :
+    ∀ z : ℂ, 1 ≤ ‖z‖ → Φ z ≠ 0 := by
+  intro z hz h0
+  rcases lt_or_eq_of_le hz with hlt | hnorm
+  · have h := F.bijective.mapsTo (show z ∈ exteriorDisk from hlt)
+    rw [← heq (show z ∈ exteriorDisk from hlt), h0] at h
+    exact h (interior_subset hzero)
+  · have h := hb.mapsTo (mem_sphere_zero_iff_norm.mpr hnorm.symm)
+    rw [h0] at h
+    exact h.2 hzero
 
-#print axioms RigidityBubbles.conformal_short_crosscut
-#print axioms RigidityBubbles.conformal_jordan_small_cap
-#print axioms RigidityBubbles.conformal_extension_of_small_caps
-#print axioms RigidityBubbles.conformal_jordan_extension_injOn
-#print axioms RigidityBubbles.exterior_jordan_extension
+end RigidityBubbles

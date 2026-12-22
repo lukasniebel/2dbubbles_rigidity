@@ -40,5 +40,3 @@ theorem large_weber_solution (We : ℝ) (hWe : 10 ≤ We) :
   exact cw_not_circle m hm b hb ha
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.large_weber_solution

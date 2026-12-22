@@ -7,7 +7,10 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-! # Logarithmic perimeter–capacity bound
 
-The sharp estimate and equality case of Lemma 5.5.
+The sharp estimate and equality case of Lemma 5.5 (`lem:critical-three-log`).
+Proposition 5.1 and the scalar inequality `log_capacity_scalar_bound` give the
+estimate. Equality forces capacity one and perimeter `2π`, hence equality in
+Proposition 5.1.
 -/
 
 @[expose] public section
@@ -35,43 +38,24 @@ theorem perimeter_capacity_log (E : Set ℂ) (hE : JordanAreaAdmissible E) :
       2 * Real.pi * (Real.sqrt (5 * (logCapacity E).toReal ^ 2 - 1) -
         (logCapacity E).toReal - 1) := by
     nlinarith [hmul]
-  constructor
-  · exact le_trans hineq hper
-  · constructor
-    · intro h
-      apply heq.mp
+  refine ⟨hineq.trans hper, ?_, ?_⟩
+  · intro h
+    -- Equality forces capacity one and perimeter `2π`, hence equality in Proposition 5.1.
+    have hc1 : (logCapacity E).toReal = 1 := by
+      apply hseq.mp
+      apply mul_left_cancel₀ Real.two_pi_pos.ne'
       linarith
-    · intro hdisk
-      have hp := heq.mpr hdisk
-      obtain ⟨a, rfl⟩ := hdisk
-      let F : ExteriorMap (Metric.closedBall a 1) :=
-        { φ := fun z => z + a
-          c := 1
-          β := Function.update (fun _ => (0 : ℂ)) 0 a
-          analytic := by fun_prop
-          bijective := by
-            constructor
-            · intro z hz
-              change 1 < ‖z‖ at hz
-              simp only [Set.mem_compl_iff, Metric.mem_closedBall, dist_eq_norm]
-              simpa [exteriorDisk, add_sub_cancel_right] using not_le_of_gt hz
-            · constructor
-              · intro x hx y hy hxy
-                exact add_right_cancel hxy
-              · intro y hy
-                refine ⟨y - a, ?_, by simp⟩
-                simpa [exteriorDisk, Metric.mem_closedBall, dist_eq_norm, not_le] using hy
-          positive := by norm_num
-          laurent := by
-            intro z hz
-            simp [Function.update] }
-      have hcap := (exterior_area _ hE.toFilledRectifiableJordanSet F).1
-      have hc1 : (logCapacity (Metric.closedBall a 1)).toReal = 1 := by
-        simpa [F] using congrArg ENNReal.toReal hcap
-      have hs_eq := hseq.mpr hc1
-      have hscalar := congrArg (fun x : ℝ => 2 * Real.pi * x) hs_eq
-      nlinarith [hscalar]
-
-#print axioms perimeter_capacity_log
+    have hP : (deGiorgiPerimeter E).toReal = 2 * Real.pi := by
+      rw [hc1, Real.log_one, mul_zero] at h
+      linarith
+    apply heq.mp
+    have hroot : Real.sqrt (5 * (1 : ℝ) ^ 2 - 1) = 2 := by
+      rw [show (5 * (1 : ℝ) ^ 2 - 1) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    rw [hc1, hP, hroot]
+    ring
+  · rintro ⟨a, rfl⟩
+    rw [logCapacity_unit_disk, deGiorgiPerimeter_unit_disk, ENNReal.toReal_one, Real.log_one,
+      ENNReal.toReal_ofReal Real.two_pi_pos.le]
+    ring
 
 end RigidityBubbles

@@ -138,7 +138,3 @@ theorem branch_small (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
   branch_small_of_threshold m hm b hb (branchMaximum_strict m hm) hbt
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.branchMaximum_strict
-#print axioms RigidityBubbles.branchThreshold_bounds
-#print axioms RigidityBubbles.branch_small

@@ -190,9 +190,4 @@ theorem JordanInterior.minkowski_area_identity (D : JordanInterior) :
   rw [D.green_signedArea_eq_support, D.green_area_eq] at h
   linarith
 
-#print axioms JordanInterior.minkowski_area_identity
-
-#print axioms JordanInterior.green_signedArea_eq_coordinate_integral
-#print axioms JordanInterior.green_signedArea_eq
-
 end RigidityBubbles

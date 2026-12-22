@@ -187,6 +187,3 @@ def cwExteriorMap (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
   laurent := cwBeta_laurent m hm b hb ht ha
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.cwExteriorMap
-#print axioms RigidityBubbles.normalisedBranchMap_cwRegular

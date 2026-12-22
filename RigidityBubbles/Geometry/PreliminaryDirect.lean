@@ -341,6 +341,4 @@ theorem preliminary_global_rigidity_direct (b : BubbleSolution)
       nlinarith
     nlinarith
 
-#print axioms preliminary_global_rigidity_direct
-
 end RigidityBubbles

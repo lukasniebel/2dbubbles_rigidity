@@ -45,5 +45,3 @@ theorem supportedProbabilities_isCompact {K : Set ℂ} (hK : IsCompact K) :
   exact hc
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.supportedProbabilities_isCompact

@@ -197,7 +197,4 @@ theorem noncircular_weber_isGLB :
     have := ha ⟨sol, hnc, rfl⟩
     linarith
 
-#print axioms noncircular_solutions_near_three
-#print axioms noncircular_weber_isGLB
-
 end RigidityBubbles

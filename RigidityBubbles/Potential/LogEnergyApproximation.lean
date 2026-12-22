@@ -520,8 +520,6 @@ theorem gaussianPairIntegral_weighted_comparison {t D : ℝ} (ht : 0 < t)
   have hd := div_le_div_of_nonneg_right hn (show 0 ≤ 2 * t by positivity)
   convert hd using 1 <;> ring
 
-#print axioms gaussianPairIntegral_weighted_comparison
-
 /-- The finite truncation is nonnegative on a compact support. -/
 theorem shiftedLogTruncation_nonneg_on_compact {E : Set ℂ} (hE : IsCompact E)
     (n : ℕ) {x y : ℂ} (hx : x ∈ E) (hy : y ∈ E) :
@@ -537,8 +535,6 @@ theorem shiftedLogTruncation_nonneg_on_compact {E : Set ℂ} (hE : IsCompact E)
   intro t ht
   exact shiftedLog_integrand_nonneg (dist_le_energyScale_of_isCompact hE hx hy)
     (le_trans ha.le ht.1)
-
-#print axioms shiftedLogTruncation_nonneg_on_compact
 
 /-- A probability measure supported on a compact set belongs to that set almost everywhere. -/
 theorem supportedProbability_ae_mem {E : Set ℂ} (hE : IsCompact E)
@@ -681,7 +677,6 @@ theorem shiftedLogIntegrand_integrable_time_prod (E : Set ℂ) (n : ℕ)
     exact Filter.Eventually.of_forall (hbound t ht)
   exact hf
 
-
 /-- Averaging the shifted Gaussian over a product probability preserves its reference term. -/
 theorem shiftedLogIntegrand_integral_prod_eq_weighted (E : Set ℂ) {t : ℝ} (ht : 0 ≤ t)
     (μ ν : ProbabilityMeasure ℂ) :
@@ -706,7 +701,6 @@ theorem shiftedLogIntegrand_integral_prod_eq_weighted (E : Set ℂ) {t : ℝ} (h
     simpa [ρ, G, gaussianPairIntegral] using (integral_prod G hG)
   rw [hGP]
   simp [ρ, integral_const]
-
 
 /-- The real double integral of a truncation is an interval integral of weighted Gaussian averages. -/
 theorem shiftedLogTruncation_integral_eq_weighted_gaussian (E : Set ℂ) (n : ℕ)
@@ -1015,34 +1009,4 @@ theorem measureLogEnergy_restrict_scale {E K : Set ℂ} (hE : IsCompact E)
   cases h : (shiftedLogPairIntegral E μ μ : EReal) <;> simp [← EReal.coe_sub, ← EReal.coe_add]
   ring
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.gaussian_kernel_convolution
-#print axioms RigidityBubbles.gaussian_section_integrable
-#print axioms RigidityBubbles.gaussian_section_average_bounds
-#print axioms RigidityBubbles.gaussian_smoothed_square_inequality
-#print axioms RigidityBubbles.gaussian_smoothed_product_integral
-#print axioms RigidityBubbles.gaussianPairIntegral_comparison
-#print axioms RigidityBubbles.shiftedLogTruncation_ofReal_eq_zero_of_scale_le
-#print axioms RigidityBubbles.shiftedLogTruncation_ofReal_monotone
-#print axioms RigidityBubbles.shiftedLogTruncation_tendsto_off_diagonal
-#print axioms RigidityBubbles.shiftedLogTruncation_tendsto_diagonal
-#print axioms RigidityBubbles.shiftedLogKernel_iSup_truncations
-
-#print axioms RigidityBubbles.shiftedLogTruncation_continuous_bounded
-
-#print axioms RigidityBubbles.dist_le_energyScale_of_isCompact
-
-#print axioms RigidityBubbles.shiftedLogTruncation_pair_comparison
-#print axioms RigidityBubbles.shiftedLogIntegrand_integrable_time_prod
-#print axioms RigidityBubbles.shiftedLogIntegrand_integral_prod_eq_weighted
-#print axioms RigidityBubbles.shiftedLogTruncation_integral_eq_weighted_gaussian
-#print axioms RigidityBubbles.weightedGaussianPair_intervalIntegrable
-#print axioms RigidityBubbles.weightedGaussianPair_interval_comparison
-
-#print axioms RigidityBubbles.shiftedLogPairIntegral_comparison
-
-#print axioms RigidityBubbles.logEnergy_eq_of_constant_shiftedPotential
-
-#print axioms RigidityBubbles.measureLogEnergy_restrict_scale

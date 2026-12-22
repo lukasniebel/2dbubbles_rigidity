@@ -88,8 +88,6 @@ theorem rigidity_reciprocal_derivative_interior {E : Set ℂ} (F : ExteriorMap E
   · intro z hz
     exact (hderiv z hz).symm
 
-#print axioms rigidity_reciprocal_derivative_interior
-
 /-- The logarithmic potential has continuous complex gradient up to the boundary.
 Its signed normal coefficient is strictly positive. -/
 def PositiveExteriorGradient (D : JordanInterior) (F : ExteriorMap (closure D.interior)) : Prop :=
@@ -304,8 +302,6 @@ theorem rigidity_product_on_circle {D : JordanInterior} {F : ExteriorMap (closur
   rw [hinv]
   exact hc ht
 
-#print axioms rigidity_product_on_circle
-
 /-- A lift from exterior angle to the model's positive arc-length coordinate. -/
 structure RigidityArcCoordinate {D : JordanInterior} {F : ExteriorMap (closure D.interior)}
     (tr : RigidityExteriorTrace D F) where
@@ -320,7 +316,6 @@ structure RigidityArcCoordinate {D : JordanInterior} {F : ExteriorMap (closure D
   /-- The outward normal is the normalized radial derivative. -/
   normal_eq : ∀ t, D.normal (s t) =
     hardyCirclePoint t * tr.G (rigidityRadialPoint 1 t) / (rigidityBoundarySpeed tr t : ℂ)
-
 
 /-- The boundary speed is continuous and positive because the reciprocal
 derivative has a continuous, nonvanishing trace. -/
@@ -415,8 +410,6 @@ theorem rigidity_angular_trace_deriv {D : JordanInterior}
   exact hasDerivAt_of_tendstoUniformlyOnFilter (f := fun r y => tr.Φ (Z r y))
     (g := fun y => tr.Φ (hardyCirclePoint y)) hunif
     (hr.mono fun p hp => hderiv p.1 hp p.2) (Eventually.of_forall hlim)
-
-#print axioms rigidity_angular_trace_deriv
 
 /-- Lift a continuous boundary path to the original arc-length parameter.
 Any two parameters representing the same point differ by a whole period. -/
@@ -910,13 +903,3 @@ theorem rigidity_pressure_of_flux (b : BubbleSolution)
   linarith
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.rigidity_exterior_trace_exists
-#print axioms RigidityBubbles.rigidity_arc_coordinate_exists
-#print axioms RigidityBubbles.rigidity_arc_speed_mean
-#print axioms RigidityBubbles.rigidity_arc_ae
-#print axioms RigidityBubbles.rigidity_pullback_potential
-#print axioms RigidityBubbles.rigidity_pullback_normal_derivative
-#print axioms RigidityBubbles.rigidity_flux_change_of_variables
-#print axioms RigidityBubbles.rigidity_conformal_flux_mean
-#print axioms RigidityBubbles.rigidity_pressure_of_flux

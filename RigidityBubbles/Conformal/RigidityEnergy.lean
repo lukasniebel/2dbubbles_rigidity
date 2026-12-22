@@ -935,14 +935,3 @@ theorem rigidity_boundary_energy (b : BubbleSolution)
   ring
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.rigidity_logarithm_exists
-#print axioms RigidityBubbles.rigidity_phase_curvature
-#print axioms RigidityBubbles.rigidity_phase_jump
-#print axioms RigidityBubbles.rigidity_phase_slope_continuous
-#print axioms RigidityBubbles.rigidity_radial_phase_limit
-#print axioms RigidityBubbles.rigidity_square_root_series
-#print axioms RigidityBubbles.rigidity_boundary_parseval
-#print axioms RigidityBubbles.rigidity_perimeter_parseval
-#print axioms RigidityBubbles.rigidity_weighted_parseval
-#print axioms RigidityBubbles.rigidity_boundary_energy

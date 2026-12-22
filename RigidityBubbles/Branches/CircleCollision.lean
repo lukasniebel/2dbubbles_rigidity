@@ -319,12 +319,4 @@ theorem branch_pinch_equation_of_circle_collision (m : ℕ) (hm : 2 ≤ m) {b : 
       Complex.norm_exp_ofReal_mul_I ((m : ℝ) * φ)
   exact ⟨θ, hθ, branch_pinch_equation_of_unit_root hb hsmall ht hnum⟩
 
-
-#print axioms branch_unit_circle_pair_angles
-#print axioms branch_geom_sum_eq_chebyshev
-#print axioms branch_collision_numerator_on_circle
-#print axioms branch_pinch_equation_of_unit_root
-#print axioms branch_circle_exp_pair_ne
-#print axioms branch_mean_angle_of_pinch_equation
-
 end RigidityBubbles

@@ -105,6 +105,3 @@ theorem regular_parameter_local_sides {η : ℝ → Plane} {a b c : ℝ} {v : Pl
     · linarith
 
 end RigidityBubbles.Winding
-
-#print axioms RigidityBubbles.Winding.regular_simple_loop_normal_crosscut
-#print axioms RigidityBubbles.Winding.regular_parameter_local_sides

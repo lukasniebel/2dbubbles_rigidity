@@ -45,7 +45,3 @@ theorem compact_range_uniform_clearance {X : Type*} [TopologicalSpace X]
   exact (Metric.ball_subset_thickening (Set.mem_range_self x) ε).trans hεU
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.bounded_set_contains_region_of_unbounded_other
-
-#print axioms RigidityBubbles.compact_range_uniform_clearance

@@ -148,7 +148,4 @@ theorem crowdyWegmann_hasDerivAt_factor (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
 def branchClosedExteriorCollision (m : ℕ) (b : ℝ) : Prop :=
   ∃ z w : ℂ, 1 ≤ ‖z‖ ∧ 1 ≤ ‖w‖ ∧ z ≠ w ∧ crowdyWegmannMap m b z = crowdyWegmannMap m b w
 
-#print axioms crowdyWegmann_sub_eq_collision_numerator
-#print axioms crowdyWegmann_hasDerivAt_factor
-
 end RigidityBubbles

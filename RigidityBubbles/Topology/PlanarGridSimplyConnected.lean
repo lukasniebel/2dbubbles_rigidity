@@ -146,6 +146,4 @@ theorem simplyConnected_of_bounded_connected_complement_grid {U : Set ℂ}
       ring
   exact grid_contract_loop D p hQ hloop hpU hcomp.isPreconnected houtside
 
-#print axioms RigidityBubbles.simplyConnected_of_bounded_connected_complement_grid
-
 end RigidityBubbles

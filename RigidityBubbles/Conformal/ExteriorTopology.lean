@@ -258,6 +258,4 @@ theorem isSimplyConnected_of_bounded_connected_compl {U : Set ℂ} (ho : IsOpen 
     (hcompl : IsConnected Uᶜ) : IsSimplyConnected U := by
   exact simplyConnected_of_bounded_connected_complement_grid ho hU hbounded hcompl
 
-#print axioms isConnected_compl_inverted_exterior
-
 end RigidityBubbles

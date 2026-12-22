@@ -55,8 +55,6 @@ theorem rigidity_complex_partial_of_analytic_real_part
       Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
       zero_mul, mul_zero, one_mul, sub_zero, zero_sub, zero_add, neg_neg]
 
-#print axioms rigidity_complex_partial_of_analytic_real_part
-
 /-- Twice the conjugate of the planar Pohozaev field in complex coordinates. -/
 def pohozaevStress (b : BubbleSolution) (z : ℂ) : ℂ :=
   z * pohozaevComplexPartial b.ψ z ^ 2
@@ -198,7 +196,6 @@ theorem BubbleSolution.pohozaev_remainder_partial_bound (b : BubbleSolution)
   calc
     _ ≤ (2 * Real.exp 2) * M / (‖z‖ / 2) := h
     _ = ((4 * Real.exp 2) * M) / ‖z‖ := by ring
-
 
 /-- A uniform bound for the twice rescaled derivative is equivalent to the
 inverse-square estimate needed at infinity. -/
@@ -492,19 +489,5 @@ theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution)
     ‖z‖ * ‖z * pohozaevComplexPartial u z‖ ≤ ‖z‖ * (K / ‖z‖) :=
       mul_le_mul_of_nonneg_left h hn.le
     _ = K := mul_div_cancel₀ K hn.ne'
-
-#print axioms pohozaevComplexPartial_eq_zero_of_zero_on_disk
-#print axioms pohozaev_normalized_harmonic_primitive
-#print axioms pohozaev_harmonic_disk_partial_bound
-#print axioms BubbleSolution.pohozaev_remainder_partial_bound
-#print axioms pohozaev_circle_partial_im_eq_zero
-#print axioms pohozaev_rescaled_partial_im_eq_zero
-#print axioms BubbleSolution.pohozaev_remainder_partial_decay
-#print axioms pohozaev_complex_partial_hasDerivAt_comp
-#print axioms pohozaev_real_derivative_limit_eq_zero
-#print axioms pohozaev_rescaled_partial_re_eq_zero
-#print axioms pohozaev_inverted_rescaling_extension
-#print axioms pohozaev_rescaling_error_at_infinity
-#print axioms pohozaev_inverse_square_of_rescaled_bound
 
 end RigidityBubbles

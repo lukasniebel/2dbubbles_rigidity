@@ -162,12 +162,6 @@ theorem exists_radius_small_crosscut_energy {E : ℝ → ℝ≥0∞} {R ε : ℝ
     ENNReal.mul_top hc] at hbound
   exact not_lt_of_ge hbound henergy
 
-
-#print axioms lintegral_affine_polar
-#print axioms lintegral_diskCrosscutEnergy
-#print axioms lintegral_inv_radius_eq_top
-#print axioms exists_radius_small_crosscut_energy
-
 /-- The squared norm of an inward polar point, written in terms of its real angle. -/
 theorem diskCrosscutPoint_norm_sq {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (0 : ℂ) 1)
     (r t : ℝ) :
@@ -246,7 +240,6 @@ theorem diskCrosscutPoint_disk_angles {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (0 
     have hn := norm_nonneg (diskCrosscutPoint ζ r (diskCrosscutAngle r))
     simp only [hcos] at hsq
     nlinarith
-
 
 /-- The angular parametrisation is continuous, injective on the open arc,
 and covers the full circular crosscut. -/
@@ -376,8 +369,6 @@ theorem diskCrosscut_velocity_energy {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f
   rw [heq, ENNReal.ofReal_mul Real.two_pi_pos.le, mul_assoc]
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hlen) (mul_le_mul_right hle _)
 
-#print axioms diskCrosscut_velocity_energy
-
 /-- Cauchy–Schwarz bounds the total speed by the square root of the interval
 length times the squared speed integral. -/
 theorem integrableOn_speed_of_small_square {a b ε : ℝ} (_hab : a < b) (hε : 0 < ε)
@@ -414,8 +405,6 @@ theorem integrableOn_speed_of_small_square {a b ε : ℝ} (_hab : a < b) (hε : 
   refine ⟨hi, (ENNReal.ofReal_lt_ofReal_iff hε).mp ?_⟩
   rw [ofReal_integral_eq_lintegral_ofReal hi.norm (Eventually.of_forall fun t => norm_nonneg (v t))]
   exact hlt
-
-#print axioms integrableOn_speed_of_small_square
 
 /-- An integrable velocity on an open interval supplies the continuous closed
 trace by its primitive, with the usual increment formula also at the endpoints. -/
@@ -630,12 +619,5 @@ theorem rescale_crosscut_to_unitInterval {a b : ℝ} (hab : a < b) {η : ℝ →
   · rw [Set.image_comp, hclosed_image]
   · simp [φ]
   · simp [φ]
-
-#print axioms rescale_crosscut_to_unitInterval
-
-#print axioms diam_image_le_integral_velocity
-#print axioms continuous_extension_of_integrable_velocity
-#print axioms analytic_injOn_unitDisk_isOpenMap
-#print axioms disk_arc_endpoint_mem_frontier
 
 end RigidityBubbles

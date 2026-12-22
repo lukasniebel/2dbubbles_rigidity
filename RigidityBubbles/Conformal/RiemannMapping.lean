@@ -761,4 +761,3 @@ theorem riemann_mapping {U : Set ℂ} (hUo : IsOpen U) (hUc : IsSimplyConnected 
 end RigidityBubbles
 
 -- Development checkpoint for the complete port, independent of other open nodes.
-#print axioms RigidityBubbles.riemann_mapping

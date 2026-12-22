@@ -1,7 +1,7 @@
 module
 
 public import RigidityBubbles.Conformal.HardyBoundary
-public import RigidityBubbles.Conformal.HardyPoisson
+public import RigidityBubbles.Conformal.HardyReciprocal
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import RigidityBubbles.Conformal.ExteriorAreaLeaves
 public import RigidityBubbles.Analytic.Series
@@ -16,9 +16,11 @@ public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-! # Radial Hardy norm and boundary velocity
 
-The analytic part of Lemma 5.3 (`lem:perimeter-hardy`). Poisson smoothing
-with the exterior pole removed gives an upper bound on radial length.
-The analytic square root and Parseval then supply a strong boundary limit.
+The boundary part of Lemma 5.3 (`lem:perimeter-hardy`). Once `1 - q` is known to lie
+in `H¹`, its zero-free analytic square root lies in `H²`. Parseval's identity
+gives the strong boundary limit of the square root, and squaring gives the `L¹`
+limit of the angular velocities. The boundary parametrisation is therefore
+absolutely continuous, with speed integral `2π c ‖1 - q‖`.
 -/
 
 @[expose] public section
@@ -318,47 +320,6 @@ theorem diskSeries_radial_L2_limit {g : ℂ → ℂ} {a : ℕ → ℂ}
   rw [Lp.toLp_coeFn]
   exact hG
 
-/-- The variation bound and the square-root radial limit prove finiteness
-of the original radial Hardy norm. -/
-theorem exterior_hardy_of_boundary_variation {E : Set ℂ} (F : ExteriorMap E)
-    {Φ D g : ℂ → ℂ}
-    (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖})
-    (heq : Set.EqOn Φ F.φ exteriorDisk)
-    (hBV : eVariationOn (hardyExteriorCircle Φ 1) (Set.Icc 0 (2 * Real.pi)) < ⊤)
-    (hD : AnalyticOnNhd ℂ D unitDisk) (hg : AnalyticOnNhd ℂ g unitDisk)
-    (hsq : Set.EqOn (fun z => g z ^ 2) D unitDisk)
-    (hderiv : ∀ z ∈ exteriorDisk, deriv F.φ z = (F.c : ℂ) * D z⁻¹) :
-    MemHardyH1 D := by
-  let s : ℕ → ℝ := fun n => (exteriorLevelRadius n)⁻¹
-  have hs (n : ℕ) : 0 < s n ∧ s n < 1 :=
-    ⟨inv_pos.mpr (zero_lt_one.trans (exteriorLevelRadius_one_lt n)),
-      inv_lt_one_of_one_lt₀ (exteriorLevelRadius_one_lt n)⟩
-  have hr := exteriorLevelRadius_decreases.2
-  have hlim : Tendsto s atTop (𝓝 1) := by
-    simpa only [inv_one] using hr.inv₀ one_ne_zero
-  let L := (eVariationOn (hardyExteriorCircle Φ 1) (Set.Icc 0 (2 * Real.pi))).toReal
-  let K := 2 * Real.pi * F.c
-  have hK : 0 < K := mul_pos Real.two_pi_pos F.positive
-  let b : ℕ → ℝ := fun n =>
-    (L + K * (exteriorLevelRadius n - s n)) / (K * exteriorLevelRadius n)
-  have hb (n : ℕ) : radialMean 1 D (s n) ≤ ENNReal.ofReal (b n) := by
-    have hnr := exteriorLevelRadius_one_lt n
-    obtain ⟨he, hfin⟩ := exterior_circle_speed_eq_radialMean F hD hderiv hnr
-    have hle := exterior_circle_speed_le_boundary_variation F hΦ heq hBV hnr
-    rw [he] at hle
-    have hbn : (radialMean 1 D (s n)).toReal ≤ b n :=
-      (le_div_iff₀' (mul_pos hK (zero_lt_one.trans hnr))).mpr hle
-    exact (ENNReal.ofReal_toReal hfin.ne).symm.trans_le (ENNReal.ofReal_le_ofReal hbn)
-  have ht : Tendsto b atTop (𝓝 (L / K)) := by
-    have hnum := ((hr.sub hlim).const_mul K).const_add L
-    have hden := hr.const_mul K
-    simp only [sub_self, mul_zero, add_zero] at hnum
-    simp only [mul_one] at hden
-    exact hnum.div hden hK.ne'
-  have hrad := disk_square_radialMean_tendsto hg hsq hs hlim
-  exact ⟨hD, lt_of_le_of_lt (le_of_tendsto_of_tendsto hrad (ENNReal.tendsto_ofReal ht)
-    (Eventually.of_forall hb)) ENNReal.ofReal_lt_top⟩
-
 open scoped ComplexConjugate in
 /-- Reflection of the disk series conjugates its coefficients. Its strong
 radial limit therefore also gives the trace with the angular sign reversed. -/
@@ -650,21 +611,31 @@ theorem exterior_boundary_velocity {E : Set ℂ} (F : ExteriorMap E)
       intro t
       simp only [Pi.sub_apply, Real.norm_eq_abs]
       exact abs_norm_sub_norm_le _ _
-    apply (ENNReal.ofReal_le_iff_le_toReal hBV.ne).mpr
-    have hr := exteriorLevelRadius_decreases.2
-    have ht := ((hr.sub (hr.inv₀ one_ne_zero)).const_mul (2 * Real.pi * F.c)).const_add
-      (eVariationOn γ (Set.Icc 0 (2 * Real.pi))).toReal
-    simp only [inv_one, sub_self, mul_zero, add_zero] at ht
-    apply le_of_tendsto_of_tendsto hspeed ht
-    exact Eventually.of_forall (fun n => exterior_circle_speed_le_boundary_variation F hΦ heq
-      hBV (exteriorLevelRadius_one_lt n))
+    -- The variation of `p n` differs from that of `γ` by the `L¹` distance of the velocities.
+    have hvar (n : ℕ) : ENNReal.ofReal (∫ t, ‖deriv (p n) t‖ ∂hardyAngleMeasure) ≤
+        eVariationOn γ (Set.Icc 0 (2 * Real.pi)) +
+          ENNReal.ofReal (∫ t, ‖deriv (p n) t - v t‖ ∂hardyAngleMeasure) := by
+      have hsmooth : ContDiff ℝ 1 (p n) := contDiff_one_iff_deriv.mpr
+        ⟨fun y => (hardyExteriorCircle_hasDerivAt F (exteriorLevelRadius_one_lt n)
+          y).differentiableAt, hd n⟩
+      have hdi := (hd n).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+      have hdiff : ∀ x ∈ Set.uIcc 0 (2 * Real.pi), (p n - γ) x - (p n - γ) 0 =
+          ∫ t in (0 : ℝ)..x, (deriv (p n) t - v t) := by
+        intro x hx
+        have hsub := Set.uIcc_subset_uIcc (Set.left_mem_uIcc (b := 2 * Real.pi)) hx
+        rw [intervalIntegral.integral_sub (hdi.mono_set hsub) (hvi.mono_set hsub), ← hγ x hx,
+          intervalIntegral.integral_deriv_eq_sub
+            (fun y _ => (hsmooth.differentiable one_ne_zero) y) (hdi.mono_set hsub)]
+        simp only [Pi.sub_apply]
+        ring
+      have hrem := (hardy_primitive_variation Real.two_pi_pos.le (hdi.sub hvi) hdiff).2
+      rw [intervalIntegral.integral_of_le Real.two_pi_pos.le] at hrem
+      rw [← hardy_variation_smooth hsmooth]
+      calc
+        _ = eVariationOn (γ + (p n - γ)) (Set.Icc 0 (2 * Real.pi)) := by rw [add_sub_cancel]
+        _ ≤ _ := (eVariationOn.add_le _ _ _).trans (add_le_add le_rfl hrem)
+    refine le_of_tendsto_of_tendsto ((ENNReal.continuous_ofReal.tendsto _).comp hspeed) ?_
+      (Eventually.of_forall hvar)
+    simpa using tendsto_const_nhds.add ((ENNReal.continuous_ofReal.tendsto 0).comp hlim)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exterior_boundary_variation_finite
-#print axioms RigidityBubbles.exterior_circle_speed_eq_radialMean
-#print axioms RigidityBubbles.disk_square_radialMean_tendsto
-#print axioms RigidityBubbles.diskSeries_radial_L2_limit
-#print axioms RigidityBubbles.exterior_hardy_of_boundary_variation
-#print axioms RigidityBubbles.exterior_tangent_L1_limit
-#print axioms RigidityBubbles.exterior_boundary_velocity

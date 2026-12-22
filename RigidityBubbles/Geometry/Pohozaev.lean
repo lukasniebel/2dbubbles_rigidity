@@ -64,5 +64,3 @@ theorem pohozaev_identity (b : BubbleSolution) :
   exact tendsto_nhds_unique hboundary ((Filter.tendsto_congr' heq).2 hwinding)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.pohozaev_identity
