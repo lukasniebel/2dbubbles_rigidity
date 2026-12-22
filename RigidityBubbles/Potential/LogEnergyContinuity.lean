@@ -79,7 +79,6 @@ theorem measureLogEnergy_lowerSemicontinuous (K : Set ℂ) :
     (shiftedLogPairIntegral K μ μ : EReal) - (Real.log (energyScale K) : EReal))
   simpa only [sub_eq_add_neg] using h
 
-
 /-- A probability supported by a set remains supported by every larger set. -/
 theorem supportedProbabilities_mono {E K : Set ℂ} (hEK : E ⊆ K) :
     supportedProbabilities E ⊆ supportedProbabilities K := by
@@ -163,11 +162,3 @@ theorem logEnergy_iInter_of_isCompact (K : ℕ → Set ℂ) (hK : ∀ n, IsCompa
   · exact iSup_le fun n => logEnergy_antitone_of_compact_subset hI (hK n) (Set.iInter_subset K n)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.measureLogEnergy_lowerSemicontinuous
-#print axioms RigidityBubbles.logEnergy_iInter_of_isCompact
-
-#print axioms RigidityBubbles.shiftedLogTruncation_selfIntegral_continuous
-
-#print axioms RigidityBubbles.supportedProbabilities_iInter
-#print axioms RigidityBubbles.logEnergy_antitone_of_compact_subset

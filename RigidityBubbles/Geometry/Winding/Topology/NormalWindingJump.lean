@@ -12,8 +12,9 @@ public import RigidityBubbles.Geometry.Winding.Topology.RegularPoint
 # Winding source port: Isoperimetric/Topology/NormalWindingJump.lean
 
 Ported from kim-em/isoperimetric revision 919aa52aca02625e4525d67d688940261ab5d459, `Isoperimetric/Topology/NormalWindingJump.lean` (Git blob `e98841cd58fc60ab6dfeb26a5d59e6f18ff1358f`).
-Apache-2.0; upstream authors retain attribution. This module supplies upstream
-results, not the project JordanInterior orientation bridge.
+Apache-2.0; upstream authors retain attribution.
+Declarations that this project does not use have been removed. It belongs to the orientation of
+Jordan boundaries used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
@@ -158,63 +159,5 @@ theorem curveWinding_normal_jump {a b : ℝ} (hab : a < b)
       have hwpos : 0 < (w t).re := ht.2 hct
       exact mul_neg_of_pos_of_neg hVnorm (mul_neg_of_neg_of_pos
         (mul_neg_of_neg_of_pos (by norm_num) hα) hwpos)
-
-/-- Every permitted loop has two points off its arclength trace with winding
-values differing by exactly one. -/
-theorem RectifiableJordan.exists_winding_jump {γ : ℝ → Plane} (h : RectifiableJordan γ) :
-    ∃ p q : Plane,
-      p ∉ range (fun t : Icc (0 : ℝ) 1 ↦ arclengthParam γ t) ∧
-      q ∉ range (fun t : Icc (0 : ℝ) 1 ↦ arclengthParam γ t) ∧
-      RigidityBubbles.Green.curveWinding (by norm_num : (0 : ℝ) ≤ 1)
-        (fun t ↦ arclengthParam γ t) p -
-      RigidityBubbles.Green.curveWinding (by norm_num : (0 : ℝ) ≤ 1)
-        (fun t ↦ arclengthParam γ t) q = 1 := by
-  obtain ⟨t, ht, v, hv, _, ⟨δ, hδ, hsec⟩, β, hβ, hcross⟩ := h.exists_normal_crosscut
-  let x : Icc (0 : ℝ) 1 → Plane := fun s ↦ arclengthParam γ s
-  let c : Icc (0 : ℝ) 1 := ⟨t, ht.1.le, ht.2.le⟩
-  let α := β / 2
-  have hα : 0 < α := half_pos hβ
-  have hxcross : ∀ s : Icc (0 : ℝ) 1, ∀ u : ℝ, |u| ≤ α →
-      x s = x c + u • quarterTurn v → s = c ∧ u = 0 := by
-    intro s u hu heq
-    have huβ : |u| < β := lt_of_le_of_lt hu (by dsimp [α]; linarith)
-    obtain ⟨hst, hu0⟩ := hcross s s.property u huβ heq
-    exact ⟨Subtype.ext hst, hu0⟩
-  let p := x c + α • quarterTurn v
-  let q := x c - α • quarterTurn v
-  have hp : p ∉ range x := by
-    rintro ⟨s, hs⟩
-    have hu0 := (hxcross s α (by rw [abs_of_pos hα]) hs).2
-    exact hα.ne' hu0
-  have hq : q ∉ range x := by
-    rintro ⟨s, hs⟩
-    have heq : x s = x c + (-α) • quarterTurn v := by simpa [q, sub_eq_add_neg] using hs
-    have hu0 := (hxcross s (-α) (by rw [abs_neg, abs_of_pos hα]) heq).2
-    linarith
-  have hnear : ∀ᶠ s : Icc (0 : ℝ) 1 in 𝓝 c, |(s : ℝ) - t| < δ := by
-    have hcT : Tendsto (fun s : Icc (0 : ℝ) 1 ↦ (s : ℝ)) (𝓝 c) (𝓝 t) :=
-      continuous_subtype_val.continuousAt.tendsto
-    have he := hcT.eventually (Metric.ball_mem_nhds t hδ)
-    simpa only [Metric.mem_ball, Real.dist_eq] using he
-  have hside : ∀ᶠ s in 𝓝 c,
-      (s < c → (planeComplex (x s - x c) / planeComplex v).re < 0) ∧
-      (c < s → 0 < (planeComplex (x s - x c) / planeComplex v).re) := by
-    filter_upwards [hnear] with s hs
-    constructor
-    · intro hst
-      have hslt : (s : ℝ) < t := hst
-      have hpsec := hsec s hs hslt.ne
-      rcases div_pos_iff.mp hpsec with ⟨_, hden⟩ | ⟨hn, _⟩
-      · linarith
-      · exact hn
-    · intro hts
-      have hsgt : t < (s : ℝ) := hts
-      have hpsec := hsec s hs hsgt.ne'
-      exact (div_pos_iff_of_pos_right (sub_pos.mpr hsgt)).mp hpsec
-  refine ⟨p, q, hp, hq, ?_⟩
-  have hx : Continuous x := continuousOn_iff_continuous_domRestrict.mp
-    h.arclengthParam_isRectifiableJordan.continuousOn
-  exact curveWinding_normal_jump (by norm_num : (0 : ℝ) < 1) hx
-    h.arclengthParam_isRectifiableJordan.closed c ht v hv hα hxcross hside
 
 end RigidityBubbles.Winding

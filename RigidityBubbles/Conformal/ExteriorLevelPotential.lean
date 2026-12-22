@@ -22,7 +22,7 @@ def exteriorLevelCircleMeasure {E : Set ℂ} (F : ExteriorMap E) (r : ℝ) : Mea
   Measure.map (fun t : ℝ => F.φ ((circleMap 0 r⁻¹ t)⁻¹))
     (ENNReal.ofReal ((2 * Real.pi)⁻¹) • volume.restrict (Set.Ioc 0 (2 * Real.pi)))
 
-theorem exteriorLevelCircleMeasure_probability {E : Set ℂ} (hE : IsCompact E)
+theorem exteriorLevelCircleMeasure_probability {E : Set ℂ}
     (F : ExteriorMap E) {r : ℝ} (hr : 1 < r) :
     ∃ μ : ProbabilityMeasure ℂ, (μ : Measure ℂ) = exteriorLevelCircleMeasure F r ∧
       μ ∈ supportedProbabilities (exteriorLevel F r) := by
@@ -64,10 +64,10 @@ theorem exteriorLevelCircleMeasure_probability {E : Set ℂ} (hE : IsCompact E)
     isProbabilityMeasure_iff.mpr hm⟩
   refine ⟨μ, rfl, ?_⟩
   change (exteriorLevelCircleMeasure F r) (exteriorLevel F r) = 1
-  have hclosed : IsClosed (exteriorLevel F r) := (exteriorLevel_isCompact hE F hr).isClosed
+  have hclosed : IsClosed (exteriorLevel F r) := (exteriorLevel_isCompact F hr).isClosed
   have hin (t : ℝ) : f t ∈ exteriorLevel F r := by
     apply hclosed.frontier_subset
-    rw [exteriorLevel_frontier hE F hr]
+    rw [exteriorLevel_frontier F hr]
     refine ⟨a t, ?_, rfl⟩
     simpa [Metric.mem_sphere, dist_zero_right] using hanorm t
   change (Measure.map f ν) (exteriorLevel F r) = 1
@@ -360,15 +360,15 @@ theorem exteriorLevelCircleMeasure_log_average {E : Set ℂ} (F : ExteriorMap E)
   simpa [Real.circleAverage, intervalIntegral.integral_of_le Real.two_pi_pos.le,
     L, f, a, smul_eq_mul] using hmean
 
-theorem exteriorLevel_const_shiftedPotential {E : Set ℂ} (hE : IsCompact E)
+theorem exteriorLevel_const_shiftedPotential {E : Set ℂ}
     (F : ExteriorMap E) {r : ℝ} (hr : 1 < r) (μ : ProbabilityMeasure ℂ)
     (hμ : (μ : Measure ℂ) = exteriorLevelCircleMeasure F r) :
     F.c * r ≤ energyScale (exteriorLevel F r) ∧
       ∀ x ∈ exteriorLevel F r,
         (∫⁻ y, shiftedLogKernel (exteriorLevel F r) x y ∂(μ : Measure ℂ)) =
           ENNReal.ofReal (Real.log (energyScale (exteriorLevel F r) / (F.c * r))) := by
-  have hK : IsCompact (exteriorLevel F r) := exteriorLevel_isCompact hE F hr
-  obtain ⟨ν, hνeq, hνsupport⟩ := exteriorLevelCircleMeasure_probability hE F hr
+  have hK : IsCompact (exteriorLevel F r) := exteriorLevel_isCompact F hr
+  obtain ⟨ν, hνeq, hνsupport⟩ := exteriorLevelCircleMeasure_probability F hr
   have hsupport : μ ∈ supportedProbabilities (exteriorLevel F r) := by
     change (μ : Measure ℂ) (exteriorLevel F r) = 1
     rw [hμ, ← hνeq]
@@ -414,13 +414,4 @@ theorem iSup_neg_log_exteriorLevelRadius {c : ℝ} (hc : 0 < c) :
   · exact le_of_tendsto hereal (Filter.Eventually.of_forall fun n =>
       le_iSup (fun j : ℕ => ((-Real.log (c * exteriorLevelRadius j) : ℝ) : EReal)) n)
 
-#print axioms exteriorLevel_pole_removed_ne_zero
-#print axioms iSup_neg_log_exteriorLevelRadius
-#print axioms exteriorLevelCircleMeasure_singleton
-#print axioms exteriorLevelCircleMeasure_probability
-#print axioms exists_exteriorMap_pole_removed
-
 end RigidityBubbles
-#print axioms RigidityBubbles.exteriorLevel_circle_log_dist
-
-#print axioms RigidityBubbles.exteriorLevel_const_shiftedPotential

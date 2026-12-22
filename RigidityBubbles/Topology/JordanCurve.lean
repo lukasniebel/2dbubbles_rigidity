@@ -2662,5 +2662,3 @@ theorem jordan_curve
   exact jordan_curve_of_brouwer hbr r _hcont _hinj
 
 end JordanCurve
-
-#print axioms JordanCurve.jordan_curve

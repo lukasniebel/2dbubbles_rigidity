@@ -86,7 +86,3 @@ theorem gronwall_area_boundary_limit {k : ℝ} (hk : 0 < k) (b : ℕ → ℝ) (h
   ring
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.gronwall_area_boundary_limit
-
-#print axioms RigidityBubbles.gronwall_damped_sum_tendsto

@@ -9,8 +9,7 @@ public import Mathlib.Topology.Connected.Basic
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Curve/Jordan/Separation.lean (Git blob 0174f8bcdcbe2b730005146beaacee1155561e34). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
@@ -42,7 +41,8 @@ private theorem IsJordanCurve.exists_sphere_parametrization {Γ : Set Point}
   rw [Set.range_comp, hφs.range_eq, Set.image_univ, hfr]
 
 
-/-- Source-port declaration `jordan_separation`. -/
+/-- The Jordan curve theorem: the complement of `Γ` has exactly one bounded and one
+unbounded component, and each has frontier `Γ`. -/
 theorem jordan_separation {Γ : Set Point} (hΓ : IsJordanCurve Γ) :
     ∃ U V : Set Point,
       IsOpen U ∧ IsOpen V ∧ IsConnected U ∧ IsConnected V ∧

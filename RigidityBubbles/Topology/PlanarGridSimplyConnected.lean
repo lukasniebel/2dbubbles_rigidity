@@ -3,7 +3,9 @@ module
 public import RigidityBubbles.Topology.GridConstruction
 public import RigidityBubbles.Topology.GridTransport
 public import RigidityBubbles.Topology.GridCompactWitness
-public import RigidityBubbles.Topology.PlanarSimplyConnected
+public import RigidityBubbles.Topology.JordanSeparation
+public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Complex.Convex
 public import Mathlib.Topology.Connected.LocallyPathConnected
@@ -145,7 +147,5 @@ theorem simplyConnected_of_bounded_connected_complement_grid {U : Set ℂ}
     · apply Complex.ext <;> simp [h, translatedCoordinateHomeomorph]
       ring
   exact grid_contract_loop D p hQ hloop hpU hcomp.isPreconnected houtside
-
-#print axioms RigidityBubbles.simplyConnected_of_bounded_connected_complement_grid
 
 end RigidityBubbles

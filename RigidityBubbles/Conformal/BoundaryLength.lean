@@ -110,9 +110,10 @@ theorem exterior_perimeter_eq_hausdorffMeasure {E : Set ℂ} (hE : FilledRectifi
     analyticOnNhd_const.sub hq
   have hder := exteriorDerivative_eq_one_sub_coeff F hD hderiv
   have hH := exterior_hardy_of_boundary_variation F hΦ heq
-    (exterior_boundary_variation_finite hE hΦ hb) hA hg hsq hder
+    (exterior_extension_ne_zero hzero F heq hb)
+    (exterior_boundary_variation_finite hE hΦ hb) hA hder
   obtain ⟨v, hv, hlim, _⟩ := exterior_tangent_L1_limit F hH hg hsq hder
-  rw [exterior_perimeter_eq_boundary_speed hE.1 F hΦ heq hb hv hlim,
+  rw [exterior_perimeter_eq_boundary_speed F hΦ heq hb hv hlim,
     exterior_boundary_hausdorffMeasure hE hΦ hb,
     (exterior_boundary_velocity F hΦ heq hv hlim).2.2]
 
@@ -159,7 +160,3 @@ theorem FilledRectifiableJordanSet.deGiorgiPerimeter_lt_top {E : Set ℂ}
   exact hE.2.2.2.2
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exterior_perimeter_eq_hausdorffMeasure
-#print axioms RigidityBubbles.FilledRectifiableJordanSet.deGiorgiPerimeter_eq_hausdorffMeasure
-#print axioms RigidityBubbles.FilledRectifiableJordanSet.deGiorgiPerimeter_lt_top

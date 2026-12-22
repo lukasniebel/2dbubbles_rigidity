@@ -48,10 +48,6 @@ theorem JordanInterior.pohozaev_tangent_normal_orthogonal (D : JordanInterior) (
     Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
   ring
 
-#print axioms JordanInterior.pohozaev_normal_norm
-#print axioms JordanInterior.pohozaev_normal_lipschitz
-#print axioms JordanInterior.pohozaev_tangent_normal_orthogonal
-
 /-- The first-order tangent remainder has a uniform quadratic bound. -/
 theorem JordanInterior.pohozaev_curve_tangent_remainder (D : JordanInterior) :
     ∃ C : ℝ, 0 < C ∧ ∀ s t,
@@ -133,9 +129,6 @@ theorem JordanInterior.pohozaev_local_normal_chord_bound (D : JordanInterior) :
       have hsquare : a ^ 2 ≤ 4 * ‖d‖ ^ 2 := by nlinarith
       have hm := mul_le_mul_of_nonneg_left hsquare (le_of_lt hC)
       nlinarith
-
-#print axioms JordanInterior.pohozaev_curve_tangent_remainder
-#print axioms JordanInterior.pohozaev_local_normal_chord_bound
 
 /-- A positive gap strictly shorter than one period cannot close a chord. -/
 theorem JordanInterior.pohozaev_curve_ne_of_period_gap (D : JordanInterior) {t h : ℝ}
@@ -309,10 +302,5 @@ theorem JordanInterior.pohozaev_tangent_disks_avoid_frontier (D : JordanInterior
       simpa [Metric.mem_ball, dist_eq_norm] using hz
     have hsquare := (sq_lt_sq₀ (norm_nonneg _) (le_of_lt hρ)).2 hdist
     linarith [(havoid s t).2]
-
-#print axioms JordanInterior.pohozaev_curve_ne_of_period_gap
-#print axioms JordanInterior.pohozaev_nonlocal_chord_bound
-#print axioms JordanInterior.pohozaev_global_normal_chord_bound
-#print axioms JordanInterior.pohozaev_tangent_disks_avoid_frontier
 
 end RigidityBubbles

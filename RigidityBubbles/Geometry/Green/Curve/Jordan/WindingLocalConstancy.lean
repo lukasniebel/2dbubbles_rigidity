@@ -1,7 +1,10 @@
 module
 
 public import RigidityBubbles.Geometry.Green.Curve.Jordan.Winding
-public import RigidityBubbles.Geometry.Green.Geometry.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import RigidityBubbles.Geometry.Green.Geometry.Plane
+public import Mathlib.Analysis.Convex.Body
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
@@ -10,8 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Curve/Jordan/WindingLocalConstancy.lean (Git blob fa787638cabc516a2e271e97019e48a09dadfaa1). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

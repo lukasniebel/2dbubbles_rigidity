@@ -47,6 +47,4 @@ theorem one_le_capacity (E : Set ℂ) (hE : JordanAreaAdmissible E) :
   rw [hcap, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal hc
 
-#print axioms one_le_capacity
-
 end RigidityBubbles

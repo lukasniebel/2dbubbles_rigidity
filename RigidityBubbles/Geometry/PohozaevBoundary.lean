@@ -5,7 +5,6 @@ public import RigidityBubbles.Geometry.TangentDiskSides
 public import RigidityBubbles.Geometry.TangentDiskPoisson
 public import Mathlib.Analysis.Calculus.FDeriv.Extend
 public import Mathlib.Analysis.Complex.AbsMax
-public import Mathlib.Analysis.Complex.Schwarz
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
@@ -119,8 +118,6 @@ theorem pohozaev_harmonic_nonpos_of_frontier {U : Set ℂ} {u : ℂ → ℝ}
   have hx : x ∈ A := hall ▸ Set.mem_univ x
   exact hx.1
 
-#print axioms pohozaev_harmonic_nonpos_of_frontier
-
 /-- The exterior stream function extended by zero is continuous. -/
 theorem BubbleSolution.pohozaev_zero_extension_continuous (b : BubbleSolution) :
     Continuous (b.domain.exterior.indicator b.ψ) := by
@@ -157,8 +154,6 @@ theorem BubbleSolution.pohozaev_zero_extension_continuous (b : BubbleSolution) :
       have hye : y ∉ b.domain.exterior := fun h => hy (subset_closure h)
       exact (Set.indicator_of_notMem hye b.ψ).symm
 
-#print axioms BubbleSolution.pohozaev_zero_extension_continuous
-
 /-- The logarithmic barrier is harmonic away from its center. -/
 theorem pohozaev_log_tangent_harmonicAt {a w : ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hw : w ≠ a) :
     HarmonicAt (fun x : ℂ => 2 * Real.log (‖x - a‖ / ρ)) w := by
@@ -174,8 +169,6 @@ theorem pohozaev_log_tangent_harmonicAt {a w : ℂ} {ρ : ℝ} (hρ : 0 < ρ) (h
       Real.norm_eq_abs, abs_of_pos hρ]
   rw [← heq]
   with_unfolding_all exact hh
-
-#print axioms pohozaev_log_tangent_harmonicAt
 
 /-- The logarithmic barrier dominates both signs of the potential at large radius. -/
 theorem BubbleSolution.pohozaev_log_outer_bound (b : BubbleSolution) {a : ℂ} {ρ : ℝ}
@@ -217,8 +210,6 @@ theorem BubbleSolution.pohozaev_log_outer_bound (b : BubbleSolution) {a : ℂ} {
     Real.log_le_log (div_pos hrpos (by positivity)) hdiv
   rw [Real.log_div (ne_of_gt hrpos) (ne_of_gt (by positivity : 0 < 2 * ρ))] at hlogcomp
   linarith
-
-#print axioms BubbleSolution.pohozaev_log_outer_bound
 
 /-- A logarithmic barrier centered at the interior tangent disk bounds the
 potential linearly in the distance from that disk. -/
@@ -291,18 +282,12 @@ theorem BubbleSolution.pohozaev_log_barrier (b : BubbleSolution) {ρ : ℝ}
   have habs : |u z| ≤ v z := abs_le.mpr ⟨neg_le.mp (sub_nonpos.mp hneg), sub_nonpos.mp hpos⟩
   simpa only [u, Set.indicator_of_mem hz, v, a] using habs
 
-#print axioms BubbleSolution.pohozaev_log_barrier
-
 /-- The complex gradients on small outward offsets are uniformly bounded. -/
 theorem BubbleSolution.pohozaev_offset_partial_bound (b : BubbleSolution) {ρ : ℝ}
     (hout : ∀ t, Metric.ball (b.domain.curve t + (ρ : ℂ) * b.domain.normal t) ρ ⊆
       b.domain.exterior)
     (hbarrier : ∀ t z, z ∈ b.domain.exterior →
-      |b.ψ z| ≤ 2 * Real.log (‖z - (b.domain.curve t - (ρ : ℂ) * b.domain.normal t)‖ / ρ))
-    (hdisk : ∀ (u : ℂ → ℝ) {z : ℂ} {R M : ℝ},
-      0 < R → 0 ≤ M → HarmonicOnNhd u (Metric.ball z R) →
-      (∀ w ∈ Metric.ball z R, |u w| ≤ M) →
-      ‖pohozaevComplexPartial u z‖ ≤ (2 * Real.exp 2) * M / R) :
+      |b.ψ z| ≤ 2 * Real.log (‖z - (b.domain.curve t - (ρ : ℂ) * b.domain.normal t)‖ / ρ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t,
       ‖pohozaevComplexPartial b.ψ (b.domain.pohozaevOffset r t)‖ ≤ C := by
   by_cases hρ : 0 < ρ
@@ -370,7 +355,7 @@ theorem BubbleSolution.pohozaev_offset_partial_bound (b : BubbleSolution) {ρ : 
         linarith
     have hh : HarmonicOnNhd b.ψ (Metric.ball z (r / 2)) :=
       fun w hw => b.harmonicAt_exterior (hball hw)
-    have he := hdisk b.ψ (show 0 < r / 2 by positivity)
+    have he := pohozaev_harmonic_disk_partial_bound b.ψ (show 0 < r / 2 by positivity)
       (show 0 ≤ 3 * r / ρ by positivity) hh hψ
     have heq : (2 * Real.exp 2) * (3 * r / ρ) / (r / 2) =
         (2 * Real.exp 2) * 6 / ρ := by
@@ -381,241 +366,6 @@ theorem BubbleSolution.pohozaev_offset_partial_bound (b : BubbleSolution) {ρ : 
   · refine ⟨0, le_rfl, ?_⟩
     intro r hr t
     exact (hρ (lt_trans hr.1 hr.2)).elim
-
-#print axioms BubbleSolution.pohozaev_offset_partial_bound
-
-/-- A linear bound for the real part on the right half-plane has nonnegative coefficient. -/
-theorem pohozaev_halfPlane_bound_nonneg (F : ℂ → ℂ) {C : ℝ}
-    (hbound : ∀ w : ℂ, 0 < w.re → |(F w).re| ≤ C * w.re) : 0 ≤ C := by
-  have h := hbound 1 (by norm_num)
-  have h' : |(F 1).re| ≤ C := by simpa using h
-  exact (abs_nonneg _).trans h'
-
-#print axioms pohozaev_halfPlane_bound_nonneg
-
-/-- The two sharp half-plane derivative bounds determine a real derivative. -/
-theorem pohozaev_halfPlane_deriv_of_two_bounds (C a : ℝ) (d : ℂ)
-    (hp : ‖(C : ℂ) + d‖ ≤ C + a)
-    (hm : ‖(C : ℂ) - d‖ ≤ C - a) : d = (a : ℂ) := by
-  have hpre := Complex.re_le_norm ((C : ℂ) + d)
-  have hmre := Complex.re_le_norm ((C : ℂ) - d)
-  have hdre : d.re = a := by
-    simp only [Complex.add_re, Complex.sub_re, Complex.ofReal_re] at hpre hmre
-    linarith
-  have hnorm : ‖(C : ℂ) + d‖ = C + a := by
-    simp only [Complex.add_re, Complex.ofReal_re, hdre] at hpre
-    linarith
-  have hsq := Complex.sq_norm ((C : ℂ) + d)
-  rw [hnorm] at hsq
-  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_add, hdre] at hsq
-  have hdim : d.im = 0 := by nlinarith [sq_nonneg d.im]
-  apply Complex.ext <;> simp [hdre, hdim]
-
-#print axioms pohozaev_halfPlane_deriv_of_two_bounds
-
-/-- The Cayley transform based at a right half-plane point maps that half-plane
-into the closed unit disk. -/
-theorem pohozaev_halfPlane_cayley_norm (w a : ℂ) (hw : 0 ≤ w.re) (ha : 0 ≤ a.re) :
-    ‖w - a‖ ≤ ‖w + star a‖ := by
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
-  simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-    Complex.add_re, Complex.add_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
-  nlinarith [mul_nonneg hw ha]
-
-#print axioms pohozaev_halfPlane_cayley_norm
-
-/-- The inverse Cayley map sends the open unit disk into the right half-plane. -/
-theorem pohozaev_halfPlane_cayley_re_pos (z : ℂ) (hz : ‖z‖ < 1) :
-    0 < (((1 : ℂ) + z) / (1 - z)).re := by
-  have hn : (1 : ℂ) - z ≠ 0 := by
-    intro h
-    have h' : z = 1 := (sub_eq_zero.mp h).symm
-    subst z
-    norm_num at hz
-  have heq : (((1 : ℂ) + z) / (1 - z)).re =
-      (1 - ‖z‖ ^ 2) / ‖(1 : ℂ) - z‖ ^ 2 := by
-    rw [Complex.div_re, Complex.normSq_eq_norm_sq, ← add_div,
-      Complex.add_re, Complex.sub_re, Complex.add_im, Complex.sub_im]
-    calc
-      (((1 : ℂ).re + z.re) * ((1 : ℂ).re - z.re) +
-          ((1 : ℂ).im + z.im) * ((1 : ℂ).im - z.im)) / ‖(1 : ℂ) - z‖ ^ 2 =
-          (1 - (z.re * z.re + z.im * z.im)) / ‖(1 : ℂ) - z‖ ^ 2 := by
-            congr 1
-            simp
-            ring
-      _ = (1 - ‖z‖ ^ 2) / ‖(1 : ℂ) - z‖ ^ 2 := by
-        simp [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]
-  rw [heq]
-  apply div_pos
-  · nlinarith [norm_nonneg z]
-  · exact sq_pos_of_pos (norm_pos_iff.mpr hn)
-
-/-- A target Cayley transform maps the right half-plane into the closed unit disk. -/
-theorem pohozaev_halfPlane_cayley_disk (w a : ℂ) (hw : 0 ≤ w.re) (ha : 0 < a.re) :
-    ‖(w - a) / (w + star a)‖ ≤ 1 := by
-  rw [norm_div]
-  exact div_le_one_of_le₀ (pohozaev_halfPlane_cayley_norm w a hw ha.le)
-    (norm_nonneg _)
-
-/-- The inverse Cayley map has derivative two at the origin. -/
-theorem pohozaev_halfPlane_cayley_hasDerivAt :
-    HasDerivAt (fun z : ℂ => (1 + z) / (1 - z)) 2 0 := by
-  convert (((hasDerivAt_id' (0 : ℂ)).const_add 1).fun_div
-    ((hasDerivAt_id' (0 : ℂ)).const_sub 1) (by norm_num)) using 1
-  norm_num
-
-/-- Derivative at zero of the Cayley-conjugated holomorphic map. -/
-theorem pohozaev_halfPlane_cayley_composite_deriv (H : ℂ → ℂ) (d : ℂ)
-    (hH : HasDerivAt H d 1) (hn : H 1 + star (H 1) ≠ 0) :
-    HasDerivAt (fun z : ℂ =>
-      (H ((1 + z) / (1 - z)) - H 1) /
-        (H ((1 + z) / (1 - z)) + star (H 1)))
-      ((2 * d) / (H 1 + star (H 1))) 0 := by
-  have hg : HasDerivAt (fun z : ℂ => H ((1 + z) / (1 - z))) (d * 2) 0 := by
-    have hH' : HasDerivAt H d (((1 : ℂ) + 0) / (1 - 0)) := by simpa using hH
-    have h := hH'.comp 0 pohozaev_halfPlane_cayley_hasDerivAt
-    simpa [Function.comp_def] using h
-  convert ((hg.sub_const (H 1)).fun_div (hg.add_const (star (H 1))) (by simpa using hn)) using 1
-  simp
-  field_simp [hn]
-
-/-- Schwarz's lemma in a form suited to a normalized half-plane derivative. -/
-theorem pohozaev_halfPlane_schwarz_bound (G : ℂ → ℂ) (d : ℂ) (a : ℝ)
-    (ha : 0 < a) (hG : DifferentiableOn ℂ G (Metric.ball 0 1))
-    (hzero : G 0 = 0)
-    (hmap : Set.MapsTo G (Metric.ball 0 1) (Metric.closedBall 0 1))
-    (hder : HasDerivAt G (d / (a : ℂ)) 0) : ‖d‖ ≤ a := by
-  have hs : ‖deriv G 0‖ ≤ 1 :=
-    Complex.norm_deriv_le_one_of_mapsTo_ball hG (by simpa [hzero] using hmap) (by norm_num)
-  have hd : ‖d‖ / a ≤ 1 := by
-    simpa [hder.deriv, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha] using hs
-  exact (div_le_one ha).mp hd
-
-/-- The Cayley conjugate of a positive-real-part map is bounded by one on the disk. -/
-theorem pohozaev_halfPlane_cayley_composite_norm (H : ℂ → ℂ)
-    (hH : ∀ w : ℂ, 0 < w.re → 0 ≤ (H w).re) (hbase : 0 < (H 1).re)
-    (z : ℂ) (hz : ‖z‖ < 1) :
-    ‖(H ((1 + z) / (1 - z)) - H 1) /
-      (H ((1 + z) / (1 - z)) + star (H 1))‖ ≤ 1 :=
-  pohozaev_halfPlane_cayley_disk _ _ (hH _ (pohozaev_halfPlane_cayley_re_pos z hz)) hbase
-
-/-- The Cayley conjugate is differentiable throughout the unit disk. -/
-theorem pohozaev_halfPlane_cayley_composite_diff (H : ℂ → ℂ)
-    (hH : AnalyticOnNhd ℂ H {w : ℂ | 0 < w.re})
-    (hpos : ∀ w : ℂ, 0 < w.re → 0 ≤ (H w).re) (hbase : 0 < (H 1).re) :
-    DifferentiableOn ℂ (fun z : ℂ =>
-      (H ((1 + z) / (1 - z)) - H 1) /
-        (H ((1 + z) / (1 - z)) + star (H 1))) (Metric.ball 0 1) := by
-  intro z hz
-  have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
-  have hn : (1 : ℂ) - z ≠ 0 := by
-    intro h
-    have h' : z = 1 := (sub_eq_zero.mp h).symm
-    subst z
-    norm_num at hz'
-  have hc : DifferentiableAt ℂ (fun z : ℂ => (1 + z) / (1 - z)) z := by
-    fun_prop
-  have hw := pohozaev_halfPlane_cayley_re_pos z hz'
-  have hcomp := (hH _ hw).differentiableAt.comp z hc
-  have hd : H ((1 + z) / (1 - z)) + star (H 1) ≠ 0 := by
-    intro h
-    have hr := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.star_def, Complex.conj_re, Complex.zero_re] at hr
-    have hh := hpos _ hw
-    linarith
-  exact ((hcomp.sub_const (H 1)).div (hcomp.add_const (star (H 1))) hd).differentiableWithinAt
-
-/-- The sharp derivative estimate for maps with strictly positive real part. -/
-theorem pohozaev_halfPlane_positive_deriv (H : ℂ → ℂ)
-    (hH : AnalyticOnNhd ℂ H {w : ℂ | 0 < w.re})
-    (hpos : ∀ w : ℂ, 0 < w.re → 0 < (H w).re) :
-    ‖deriv H 1‖ ≤ (H 1).re := by
-  let G : ℂ → ℂ := fun z => (H ((1 + z) / (1 - z)) - H 1) /
-    (H ((1 + z) / (1 - z)) + star (H 1))
-  have hb : 0 < (H 1).re := hpos 1 (by norm_num)
-  have hp : ∀ w : ℂ, 0 < w.re → 0 ≤ (H w).re := fun w hw => (hpos w hw).le
-  have hn : H 1 + star (H 1) ≠ 0 := by
-    intro h
-    have hr := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.star_def, Complex.conj_re, Complex.zero_re] at hr
-    linarith
-  have hd : HasDerivAt G (deriv H 1 / ((H 1).re : ℂ)) 0 := by
-    have hc := pohozaev_halfPlane_cayley_composite_deriv H (deriv H 1)
-      ((hH 1 (by norm_num)).differentiableAt.hasDerivAt) hn
-    convert hc using 1
-    rw [Complex.star_def, Complex.add_conj, Complex.ofReal_mul, Complex.ofReal_ofNat]
-    have ha : ((H 1).re : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-    field_simp [ha]
-  apply pohozaev_halfPlane_schwarz_bound G (deriv H 1) (H 1).re hb
-  · exact pohozaev_halfPlane_cayley_composite_diff H hH hp hb
-  · simp [G]
-  · intro z hz
-    have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
-    simpa [G, Metric.mem_closedBall, dist_zero_right] using
-      pohozaev_halfPlane_cayley_composite_norm H hp hb z hz'
-  · exact hd
-
-/-- The sharp estimate extends to maps with nonnegative real part by regularization. -/
-theorem pohozaev_halfPlane_nonnegative_deriv (H : ℂ → ℂ)
-    (hH : AnalyticOnNhd ℂ H {w : ℂ | 0 < w.re})
-    (hpos : ∀ w : ℂ, 0 < w.re → 0 ≤ (H w).re) :
-    ‖deriv H 1‖ ≤ (H 1).re := by
-  apply le_of_forall_pos_le_add
-  intro ε hε
-  let Hε : ℂ → ℂ := fun z => H z + (ε : ℂ)
-  have ha : AnalyticOnNhd ℂ Hε {w : ℂ | 0 < w.re} := by
-    intro w hw
-    exact (hH w hw).add analyticAt_const
-  have hp : ∀ w : ℂ, 0 < w.re → 0 < (Hε w).re := by
-    intro w hw
-    have hh := hpos w hw
-    simp only [Hε, Complex.add_re, Complex.ofReal_re]
-    linarith
-  have hs := pohozaev_halfPlane_positive_deriv Hε ha hp
-  simpa [Hε, deriv_add_const, Complex.add_re, Complex.ofReal_re] using hs
-
-/-- An analytic function on the right half-plane whose real part is bounded by
-a multiple of the distance to the axis has constant, real derivative. -/
-theorem pohozaev_halfPlane_deriv (F : ℂ → ℂ) {C : ℝ}
-    (hF : AnalyticOnNhd ℂ F {w : ℂ | 0 < w.re})
-    (hbound : ∀ w : ℂ, 0 < w.re → |(F w).re| ≤ C * w.re) :
-    deriv F 1 = ((F 1).re : ℂ) := by
-  let Hp : ℂ → ℂ := fun z => (C : ℂ) * z + F z
-  let Hm : ℂ → ℂ := fun z => (C : ℂ) * z - F z
-  have hap : AnalyticOnNhd ℂ Hp {w : ℂ | 0 < w.re} := by
-    intro w hw
-    exact (analyticAt_const.mul analyticAt_id).add (hF w hw)
-  have ham : AnalyticOnNhd ℂ Hm {w : ℂ | 0 < w.re} := by
-    intro w hw
-    exact (analyticAt_const.mul analyticAt_id).sub (hF w hw)
-  have hpp : ∀ w : ℂ, 0 < w.re → 0 ≤ (Hp w).re := by
-    intro w hw
-    have h := (abs_le.mp (hbound w hw)).1
-    simp only [Hp, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero]
-    linarith
-  have hpm : ∀ w : ℂ, 0 < w.re → 0 ≤ (Hm w).re := by
-    intro w hw
-    have h := (abs_le.mp (hbound w hw)).2
-    simp only [Hm, Complex.sub_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero]
-    linarith
-  have hl : DifferentiableAt ℂ (fun z : ℂ => (C : ℂ) * z) 1 := by fun_prop
-  have hf : DifferentiableAt ℂ F 1 := (hF 1 (by norm_num)).differentiableAt
-  have hp : ‖(C : ℂ) + deriv F 1‖ ≤ C + (F 1).re := by
-    have hest := pohozaev_halfPlane_nonnegative_deriv Hp hap hpp
-    have hd : deriv Hp 1 = deriv (fun z : ℂ => (C : ℂ) * z) 1 + deriv F 1 := by
-      with_unfolding_all exact deriv_add hl hf
-    rw [hd, deriv_const_mul_id] at hest
-    simpa only [Hp, mul_one, Complex.add_re, Complex.ofReal_re] using hest
-  have hm : ‖(C : ℂ) - deriv F 1‖ ≤ C - (F 1).re := by
-    have hest := pohozaev_halfPlane_nonnegative_deriv Hm ham hpm
-    have hd : deriv Hm 1 = deriv (fun z : ℂ => (C : ℂ) * z) 1 - deriv F 1 := by
-      with_unfolding_all exact deriv_sub hl hf
-    rw [hd, deriv_const_mul_id] at hest
-    simpa only [Hm, mul_one, Complex.sub_re, Complex.ofReal_re] using hest
-  exact pohozaev_halfPlane_deriv_of_two_bounds C (F 1).re (deriv F 1) hp hm
 
 /-- When the complex gradient tends to a multiple of the conjugate normal,
 that multiple is the right derivative of the potential on the normal ray. -/
@@ -656,15 +406,10 @@ to the conjugate of the normal vector times the given normal derivative. -/
 theorem BubbleSolution.pohozaev_offset_partial_trace (b : BubbleSolution) {ρ : ℝ}
     (hρ : 0 < ρ)
     (hout : ∀ t, Metric.ball (b.domain.curve t + (ρ : ℂ) * b.domain.normal t) ρ ⊆
-      b.domain.exterior)
-    (_hbarrier : ∀ t z, z ∈ b.domain.exterior →
-      |b.ψ z| ≤ 2 * Real.log (‖z - (b.domain.curve t - (ρ : ℂ) * b.domain.normal t)‖ / ρ))
-    (_hhalf : ∀ (F : ℂ → ℂ) {C : ℝ}, AnalyticOnNhd ℂ F {w : ℂ | 0 < w.re} →
-      (∀ w : ℂ, 0 < w.re → |(F w).re| ≤ C * w.re) → deriv F 1 = ((F 1).re : ℂ)) :
+      b.domain.exterior) :
     ∀ᵐ t ∂(volume : Measure ℝ),
       Tendsto (fun r => pohozaevComplexPartial b.ψ (b.domain.pohozaevOffset r t))
         (𝓝[>] (0 : ℝ)) (𝓝 ((b.normalDerivative t : ℂ) * star (b.domain.normal t))) := by
-  clear _hbarrier _hhalf
   obtain ⟨T⟩ := rigidity_boundary_normal_on_frontier b.domain
   let u := b.domain.exterior.indicator b.ψ
   have hu : Continuous u := b.pohozaev_zero_extension_continuous
@@ -700,7 +445,7 @@ theorem BubbleSolution.pohozaev_offset_partial_trace (b : BubbleSolution) {ρ : 
       exact mul_nonneg (by norm_num)
         (Real.log_nonneg ((one_le_div₀ T.radius_pos).2 (hd hw)))
   obtain ⟨a, P, _, _, _, hP, _, hradial⟩ :=
-    rigidity_tangent_disk_gradient_trace b.domain T u hu hh hzero hlog
+    rigidity_tangent_disk_gradient_trace b.domain T u hu hh hlog
   filter_upwards [b.normal_trace_ae] with t ht
   have hp : b.domain.curve t ∈ range b.domain.curve := mem_range_self t
   have hext : ∀ r ∈ Ioo (0 : ℝ) ρ, b.domain.pohozaevOffset r t ∈ b.domain.exterior :=
@@ -735,11 +480,20 @@ theorem BubbleSolution.pohozaev_offset_partial_trace (b : BubbleSolution) {ρ : 
   filter_upwards [Ioo_mem_nhdsGT hρ] with r hr
   simp only [pohozaevComplexPartial, (hagree _ (hext r hr)).fderiv_eq (𝕜 := ℝ)]
 
-#print axioms BubbleSolution.pohozaev_offset_partial_trace
-
-#print axioms JordanInterior.pohozaev_tangent_disks
-#print axioms JordanInterior.pohozaev_offset_exterior
+/-- The data of the contour argument: exterior offsets of the boundary on which
+the complex gradient is bounded and has the trace `∂ₙψ n` (conjugated) almost
+everywhere. -/
+theorem BubbleSolution.pohozaev_offset_data (b : BubbleSolution) :
+    ∃ ρ : ℝ, 0 < ρ ∧
+      (∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t, b.domain.pohozaevOffset r t ∈ b.domain.exterior) ∧
+      (∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t,
+        ‖pohozaevComplexPartial b.ψ (b.domain.pohozaevOffset r t)‖ ≤ C) ∧
+      ∀ᵐ t ∂(volume : Measure ℝ),
+        Tendsto (fun r => pohozaevComplexPartial b.ψ (b.domain.pohozaevOffset r t))
+          (𝓝[>] (0 : ℝ)) (𝓝 ((b.normalDerivative t : ℂ) * star (b.domain.normal t))) := by
+  obtain ⟨ρ, hρ, hin, hout⟩ := b.domain.pohozaev_tangent_disks
+  exact ⟨ρ, hρ, b.domain.pohozaev_offset_exterior hout,
+    b.pohozaev_offset_partial_bound hout (b.pohozaev_log_barrier hρ hin),
+    b.pohozaev_offset_partial_trace hρ hout⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.pohozaev_halfPlane_deriv

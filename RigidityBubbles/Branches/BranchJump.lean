@@ -1,6 +1,6 @@
 module
 
-public import RigidityBubbles.Branches.BranchCurvature
+public import RigidityBubbles.Branches.BranchArea
 
 /-! # Explicit pressure in the Crowdy–Wegmann boundary law
 
@@ -35,6 +35,11 @@ def cwScale (m : ℕ) (b : ℝ) := (Real.sqrt (branchArea m b))⁻¹
 /-- The pressure is scaled inversely to the dilation. -/
 def cwPressure (m : ℕ) (b : ℝ) :=
   -((m : ℝ) - 1) * (1 - (cwB m b)^2) / (2 * (1 + cwA m b * cwB m b) * cwScale m b)
+
+/-- The scale is positive below the threshold. -/
+theorem cwScale_pos (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
+    (ht : b < branchThreshold m) : 0 < cwScale m b :=
+  inv_pos.mpr (Real.sqrt_pos.mpr (branchArea_pos m hm b hb ht))
 
 /-- Both factors are nonzero by the pre-pinch derivative formula. -/
 private theorem cw_factor_ne (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
@@ -72,7 +77,7 @@ theorem cw_deriv_near (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
     ∀ᶠ w in 𝓝 z, deriv (normalisedBranchMap m b) w =
       ↑(cwScale m b) * ((w ^ m - ↑(cwA m b)) / (w ^ m + ↑(cwB m b)))^2 := by
   have hd := (cw_factor_ne m hm b hb ht hz).2
-  have h₁ := (normalisedBranchMap_analytic m hm b hb ht z hz.ge).deriv
+  have h₁ := ((normalisedBranchMap_cwRegular m hm b hb ht).analytic z hz.ge).deriv
   have h₂ : AnalyticAt ℂ (fun w : ℂ =>
       ↑(cwScale m b) * ((w ^ m - ↑(cwA m b)) / (w ^ m + ↑(cwB m b)))^2) z := by
     apply AnalyticAt.fun_mul analyticAt_const
@@ -107,15 +112,13 @@ theorem cw_deriv_norm (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
 
 /-- Differentiate the squared factor logarithmically and split into simple fractions. -/
 theorem cw_log_deriv (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
-    (ht : b < branchThreshold m) (ha : 0 < branchArea m b) {z : ℂ} (hz : ‖z‖ = 1) :
+    (ht : b < branchThreshold m) {z : ℂ} (hz : ‖z‖ = 1) :
     z * deriv (deriv (normalisedBranchMap m b)) z / deriv (normalisedBranchMap m b) z =
       2 * m * (↑(cwA m b) / (z^m - ↑(cwA m b)) + ↑(cwB m b) / (z^m + ↑(cwB m b))) := by
   obtain ⟨hn, hd⟩ := cw_factor_ne m hm b hb ht hz
   have hnear := cw_deriv_near m hm b hb ht hz
-  have hscale : (cwScale m b : ℂ) ≠ 0 := by
-    apply Complex.ofReal_ne_zero.mpr
-    unfold cwScale
-    positivity
+  have hscale : (cwScale m b : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (cwScale_pos m hm b hb ht).ne'
   have hpow := hasDerivAt_pow m z
   have hquot := (hpow.sub_const (cwA m b : ℂ)).fun_div (hpow.add_const (cwB m b : ℂ)) hd
   have hdiff := ((hquot.fun_pow 2).const_mul (cwScale m b : ℂ)).congr_of_eventuallyEq
@@ -144,7 +147,7 @@ theorem cw_fraction_re (a : ℝ) {x : ℂ} (hx : ‖x‖ = 1) (hne : x - ↑a �
 
 /-- The real part of the logarithmic derivative gives the curvature in terms of `N,D`. -/
 theorem cw_curvature_formula (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
-    (ht : b < branchThreshold m) (ha : 0 < branchArea m b) {z : ℂ} (hz : ‖z‖ = 1) :
+    (ht : b < branchThreshold m) {z : ℂ} (hz : ‖z‖ = 1) :
     cwCurvature (normalisedBranchMap m b) z =
       (1 + m * ((1 - cwA m b ^ 2) / cwN m b z - (1 - cwB m b ^ 2) / cwD m b z)) /
         (cwScale m b * cwN m b z / cwD m b z) := by
@@ -158,7 +161,7 @@ theorem cw_curvature_formula (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
     unfold cwD
     linear_combination -h
   unfold cwCurvature cwTurn
-  rw [Complex.div_ofReal_re, cw_deriv_norm m hm b hb ht hz, cw_log_deriv m hm b hb ht ha hz]
+  rw [Complex.div_ofReal_re, cw_deriv_norm m hm b hb ht hz, cw_log_deriv m hm b hb ht hz]
   congr 1
   have hu (w : ℂ) : (2 * (m : ℂ) * w).re = 2 * (m : ℝ) * w.re := by
     simp [Complex.mul_re, Complex.mul_im]
@@ -185,10 +188,26 @@ theorem cw_weber_formula (m : ℕ) (b : ℝ) :
   simp only [div_eq_mul_inv]
   ring
 
+/-- The Weber number is positive for every parameter below the threshold. -/
+theorem branchWeber_pos (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
+    (ht : b < branchThreshold m) : 0 < branchWeber m b := by
+  have hx : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hA : cwA m b < 1 := by
+    have h := ht.trans (branchThreshold_bounds m hm).2
+    rw [lt_div_iff₀ (by positivity)] at h
+    unfold cwA
+    linarith
+  have hA0 : 0 ≤ cwA m b := by unfold cwA; positivity
+  have hB0 : 0 ≤ cwB m b := mul_nonneg (by linarith) hb
+  have h1 : 0 < 1 - cwA m b ^ 2 := by nlinarith
+  rw [cw_weber_formula]
+  have := cwScale_pos m hm b hb ht
+  positivity
+
 /-- The pointwise boundary jump law with an explicit constant, in the sign convention
 of the free-boundary model. -/
 theorem cw_jump (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
-    (ht : b < branchThreshold m) (ha : 0 < branchArea m b) {z : ℂ} (hz : ‖z‖ = 1) :
+    (ht : b < branchThreshold m) {z : ℂ} (hz : ‖z‖ = 1) :
     cwCurvature (normalisedBranchMap m b) z -
       branchWeber m b / 2 * (‖deriv (normalisedBranchMap m b) z‖⁻¹)^2 = cwPressure m b := by
   obtain ⟨hn, hd⟩ := cw_moduli_pos m hm b hb ht hz
@@ -197,11 +216,9 @@ theorem cw_jump (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
     have h₁ : 0 ≤ (m : ℝ) - 1 := by linarith
     unfold cwA cwB
     positivity
-  rw [cw_curvature_formula m hm b hb ht ha hz, cw_deriv_norm m hm b hb ht hz,
+  rw [cw_curvature_formula m hm b hb ht hz, cw_deriv_norm m hm b hb ht hz,
     cw_weber_formula]
-  exact cw_jump_real _ _ _ _ _ _ (by unfold cwScale; positivity) hn hd hk
+  exact cw_jump_real _ _ _ _ _ _ (cwScale_pos m hm b hb ht) hn hd hk
     (by unfold cwA cwB; ring) (cw_moduli_affine m b hz)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.cw_jump

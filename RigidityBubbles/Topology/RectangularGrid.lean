@@ -24,22 +24,6 @@ def rectangularGridCell (a δ : ℝ) {N : ℕ} (i : Fin N × Fin N) : Set ℂ :=
   {z | z.re ∈ Icc (a + δ * (i.1.val : ℝ)) (a + δ * ((i.1.val : ℝ) + 1)) ∧
        z.im ∈ Icc (a + δ * (i.2.val : ℝ)) (a + δ * ((i.2.val : ℝ) + 1))}
 
-/-- The grid vertices, including the outer boundary of the box. -/
-def rectangularGridVertices (a δ : ℝ) (N : ℕ) : Set ℂ :=
-  range (fun i : Fin (N + 1) × Fin (N + 1) =>
-    Complex.mk (a + δ * (i.1.val : ℝ)) (a + δ * (i.2.val : ℝ)))
-
-/-- Every cell is closed. -/
-theorem isClosed_rectangularGridCell (a δ : ℝ) {N : ℕ} (i : Fin N × Fin N) :
-    IsClosed (rectangularGridCell a δ i) := by
-  exact (isClosed_Icc.preimage Complex.continuous_re).inter
-    (isClosed_Icc.preimage Complex.continuous_im)
-
-/-- The vertex set is finite. -/
-theorem finite_rectangularGridVertices (a δ : ℝ) (N : ℕ) :
-    (rectangularGridVertices a δ N).Finite := by
-  exact Set.finite_range _
-
 /-- Two points in one cell are separated by at most twice the mesh width. -/
 theorem rectangularGridCell_dist_le (a δ : ℝ) (_hδ : 0 ≤ δ) {N : ℕ}
     (i : Fin N × Fin N) {z w : ℂ}

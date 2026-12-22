@@ -46,7 +46,6 @@ theorem exteriorMap_isOpenMap {E : Set ℂ} (F : ExteriorMap E) :
     exact Filter.image_mem_map hzS
   simpa [Set.image_image, Function.comp_def] using hi
 
-
 /-- The Laurent tail after the first inverse power is quadratically small at infinity. -/
 theorem exteriorMap_laurent_tail_bound {E : Set ℂ} (F : ExteriorMap E) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z : ℂ, 2 ≤ ‖z‖ →
@@ -86,7 +85,6 @@ theorem exteriorMap_laurent_tail_bound {E : Set ℂ} (F : ExteriorMap E) :
       rw [heq, norm_mul, norm_pow]
     _ ≤ ‖z⁻¹‖ ^ 2 * C := mul_le_mul_of_nonneg_left hvbound (sq_nonneg _)
     _ = C / ‖z‖ ^ 2 := by rw [norm_inv, inv_pow, div_eq_mul_inv, mul_comm]
-
 
 theorem exteriorMap_image_contains_exterior {E : Set ℂ} (F : ExteriorMap E)
     {r : ℝ} (hr : 1 < r) :
@@ -160,8 +158,7 @@ theorem exteriorMap_image_contains_exterior {E : Set ℂ} (F : ExteriorMap E)
     exact heq.symm.trans hwH
   exact ⟨w⁻¹, hwlarge, hout⟩
 
-
-theorem exteriorLevel_isCompact {E : Set ℂ} (_hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorLevel_isCompact {E : Set ℂ} (F : ExteriorMap E)
     {r : ℝ} (hr : 1 < r) : IsCompact (exteriorLevel F r) := by
   obtain ⟨R, hR⟩ := exteriorMap_image_contains_exterior F hr
   let S : Set exteriorDisk := {z | r < ‖(z : ℂ)‖}
@@ -186,7 +183,6 @@ theorem exteriorLevel_isCompact {E : Set ℂ} (_hE : IsCompact E) (F : ExteriorM
     exact hz (hR h)
   apply Metric.mem_closedBall.mpr
   simpa [dist_zero_right] using le_trans hle (le_max_left R 0)
-
 
 /-- Far from the origin, bounded exterior-map values have bounded preimages. -/
 theorem exteriorMap_large_preimage_bound {E : Set ℂ} (F : ExteriorMap E) :
@@ -214,8 +210,6 @@ theorem exteriorMap_large_preimage_bound {E : Set ℂ} (F : ExteriorMap E) :
     _ ≤ ‖F.φ z‖ / F.c + M := by
       rw [norm_div, Complex.norm_real, Real.norm_of_nonneg F.positive.le]
       exact add_le_add le_rfl (hM _ hw)
-
-#print axioms exteriorMap_large_preimage_bound
 
 /-- Boundary-radius images are limits of images from strictly larger radii. -/
 theorem exteriorMap_closed_radius_image_subset_closure {E : Set ℂ} (F : ExteriorMap E)
@@ -270,12 +264,11 @@ theorem exteriorMap_closure_exterior_image {E : Set ℂ} (F : ExteriorMap E)
     exact ⟨a, har, hax⟩
   · exact exteriorMap_closed_radius_image_subset_closure F hr
 
-
-theorem exteriorLevel_frontier {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorLevel_frontier {E : Set ℂ} (F : ExteriorMap E)
     {r : ℝ} (hr : 1 < r) :
     frontier (exteriorLevel F r) = F.φ '' Metric.sphere (0 : ℂ) r := by
   have hopen : IsOpen (F.φ '' {z | r < ‖z‖}) := by
-    have h := (exteriorLevel_isCompact hE F hr).isClosed.isOpen_compl
+    have h := (exteriorLevel_isCompact F hr).isClosed.isOpen_compl
     simpa [exteriorLevel] using h
   rw [exteriorLevel, frontier_compl, frontier, hopen.interior_eq,
     exteriorMap_closure_exterior_image F hr]
@@ -299,7 +292,6 @@ theorem exteriorLevel_frontier {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap
     change r < ‖w‖ at hw
     rw [hwz, hzr] at hw
     exact (lt_irrefl r) hw
-
 
 theorem exteriorLevelRadius_one_lt (n : ℕ) : 1 < exteriorLevelRadius n := by
   unfold exteriorLevelRadius
@@ -359,7 +351,7 @@ theorem exteriorLevel_area_tendsto {E : Set ℂ} (hE : IsCompact E) (F : Exterio
     Tendsto (fun n : ℕ => (volume (exteriorLevel F (exteriorLevelRadius n))).toReal)
       atTop (𝓝 (volume E).toReal) := by
   have hlevels : ∀ n : ℕ, IsCompact (exteriorLevel F (exteriorLevelRadius n)) :=
-    fun n => exteriorLevel_isCompact hE F (exteriorLevelRadius_one_lt n)
+    fun n => exteriorLevel_isCompact F (exteriorLevelRadius_one_lt n)
   have hlim : Tendsto (fun n : ℕ => volume (exteriorLevel F (exteriorLevelRadius n)))
       atTop (𝓝 (volume E)) := by
     have ht := tendsto_measure_iInter_atTop (μ := volume)
@@ -370,28 +362,4 @@ theorem exteriorLevel_area_tendsto {E : Set ℂ} (hE : IsCompact E) (F : Exterio
     simpa only [Function.comp_def, exteriorLevel_iInter_eq] using ht
   exact (ENNReal.tendsto_toReal (hE.measure_ne_top (μ := volume))).comp hlim
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLevelRadius_one_lt
-
-#print axioms RigidityBubbles.exteriorLevelRadius_decreases
-
-#print axioms RigidityBubbles.exteriorLevel_antitone_radius_sequence
-
-#print axioms RigidityBubbles.exteriorLevel_iInter_eq
-
-#print axioms RigidityBubbles.exteriorMap_image_contains_exterior
-
-#print axioms RigidityBubbles.exteriorMap_isOpenMap
-#print axioms RigidityBubbles.exteriorLevel_isCompact
-
-#print axioms RigidityBubbles.exteriorLevel_area_tendsto
-
-#print axioms RigidityBubbles.exteriorMap_laurent_tail_bound
-
-#print axioms RigidityBubbles.exteriorMap_closed_radius_image_subset_closure
-
-#print axioms RigidityBubbles.exteriorMap_closure_exterior_image
-
-#print axioms RigidityBubbles.exteriorLevel_frontier

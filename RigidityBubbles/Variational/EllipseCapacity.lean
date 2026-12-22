@@ -161,7 +161,4 @@ theorem logCapacity_ellipse (t : ℝ) :
   exact (exterior_area _ (ellipse_admissible t).toJordanAreaAdmissible.toFilledRectifiableJordanSet
     (ellipseExteriorMap t)).1
 
-#print axioms ellipseExteriorMap
-#print axioms logCapacity_ellipse
-
 end RigidityBubbles

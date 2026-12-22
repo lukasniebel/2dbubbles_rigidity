@@ -5,6 +5,8 @@ public import RigidityBubbles.Conformal.AffineExterior
 public import RigidityBubbles.Conformal.CapacityBound
 public import RigidityBubbles.Analytic.HardyBergman
 public import RigidityBubbles.Variational.Admissible
+public import RigidityBubbles.Geometry.Circle
+public import RigidityBubbles.Geometry.Rectifiable
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-! # Area-constrained perimeter–capacity estimate
@@ -14,7 +16,8 @@ real-valued formula. Translating the test fields proves perimeter invariance.
 Translating the exterior map changes only the constant Laurent coefficient,
 so Lemma 5.3 applies after moving an interior point to the origin.
 The Hardy–Bergman inequality and its equality case then give
-`perimeter_capacity_estimate`.
+`perimeter_capacity_estimate`. The values for unit disks, capacity one and
+perimeter `2π`, are read off the affine exterior map.
 -/
 
 @[expose] public section
@@ -63,6 +66,17 @@ private theorem jordanArea_add {E : Set ℂ} (hE : JordanAreaAdmissible E) (a : 
         (frontier E)) hlen
   · rw [Set.image_add_right, measure_preimage_add_right, hE.2.2]
 
+/-- Translated unit disks are admissible. -/
+theorem jordanAreaAdmissible_unit_disk (a : ℂ) :
+    JordanAreaAdmissible (Metric.closedBall a 1) := by
+  have h0 : JordanAreaAdmissible (Metric.closedBall (0 : ℂ) 1) := by
+    refine ⟨unit_disk_admissible.1, ?_, unit_disk_admissible.2.2⟩
+    rw [frontier_closedBall _ (by norm_num), ← frontier_ball _ (by norm_num)]
+    exact unitCircleDomain.frontier_rectifiable
+  have h := jordanArea_add h0 a
+  change JordanAreaAdmissible (IsometryEquiv.addRight a '' Metric.closedBall (0 : ℂ) 1) at h
+  rwa [IsometryEquiv.image_closedBall, IsometryEquiv.addRight_apply, zero_add] at h
+
 /-- The Hardy and Bergman identities after translating an interior point to zero. -/
 private theorem perimeter_hardy_translated {E : Set ℂ} (hE : JordanAreaAdmissible E)
     (F : ExteriorMap E) :
@@ -108,69 +122,69 @@ private theorem perimeter_hardy_translated {E : Set ℂ} (hE : JordanAreaAdmissi
   simp only [hq, hβ, hper] at hH hpfin hB hP
   exact ⟨hH, hpfin, hB, hP⟩
 
-/-- Scalar form of Lemma 5.4 after using the area and perimeter identities. -/
+/-- The scalar step in the proof of Proposition 5.1. Since `M ≥ 1`, the bound
+`η ≤ (M - 1) * (M + 3)` is equivalent to `M ≥ -1 + √(4 + η)`, and `η = 1 - c⁻²`
+turns `c * √(4 + η)` into `√(5 * c ^ 2 - 1)`. -/
 private theorem perimeter_capacity_scalar {c P M η : ℝ}
     (hc : 1 ≤ c) (hM : 1 ≤ M) (hP : P / (2 * Real.pi * c) = M)
-    (hη : c ^ 2 * η = c ^ 2 - 1) (hb : η ≤ (M - 1) * (M + 3)) :
+    (hη : η = 1 - (c ^ 2)⁻¹) (hb : η ≤ (M - 1) * (M + 3)) :
     P - 2 * Real.pi ≥ 2 * Real.pi * (Real.sqrt (5 * c ^ 2 - 1) - c - 1) ∧
     (P - 2 * Real.pi = 2 * Real.pi * (Real.sqrt (5 * c ^ 2 - 1) - c - 1) ↔
       η = (M - 1) * (M + 3)) := by
   have hc0 : 0 < c := by linarith
-  have hs : 0 ≤ 5 * c ^ 2 - 1 := by nlinarith
-  have hM0 : 0 ≤ c * (M + 1) := mul_nonneg hc0.le (by linarith)
-  have hdiff : (c * (M + 1)) ^ 2 - (5 * c ^ 2 - 1) =
-      c ^ 2 * ((M - 1) * (M + 3) - η) := by
-    linear_combination hη
-  have hsqrt : Real.sqrt (5 * c ^ 2 - 1) ≤ c * (M + 1) := by
-    apply Real.sqrt_le_iff.mpr
-    refine ⟨hM0, ?_⟩
-    linarith only [hdiff, mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hb)]
-  have heq : Real.sqrt (5 * c ^ 2 - 1) = c * (M + 1) ↔ η = (M - 1) * (M + 3) := by
-    rw [Real.sqrt_eq_iff_mul_self_eq hs hM0, ← pow_two]
-    constructor
-    · intro h
-      apply mul_left_cancel₀ (sq_pos_of_pos hc0).ne'
-      linarith only [h, hdiff]
-    · intro h
-      rw [h, sub_self, mul_zero] at hdiff
-      exact (sub_eq_zero.mp hdiff).symm
-  have hP' := (div_eq_iff (mul_pos Real.two_pi_pos hc0).ne').mp hP
+  have hη0 : 0 ≤ 4 + η := by
+    have hinv : (c ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hc)
+    linarith
+  have hM1 : 0 ≤ M + 1 := by linarith
+  have hsquare : (M + 1) ^ 2 = 4 + (M - 1) * (M + 3) := by ring
+  have hMbound : Real.sqrt (4 + η) ≤ M + 1 := by
+    rw [Real.sqrt_le_left hM1, hsquare]
+    linarith
+  have hMeq : Real.sqrt (4 + η) = M + 1 ↔ η = (M - 1) * (M + 3) := by
+    rw [Real.sqrt_eq_iff_eq_sq hη0 hM1, hsquare]
+    constructor <;> intro h <;> linarith
+  have hroot : Real.sqrt (5 * c ^ 2 - 1) = c * Real.sqrt (4 + η) := by
+    have heq : 5 * c ^ 2 - 1 = c ^ 2 * (4 + η) := by
+      rw [hη]
+      field_simp
+      ring
+    rw [heq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc0.le]
+  have hP' : P = 2 * Real.pi * (c * M) := by
+    rw [(div_eq_iff (mul_pos Real.two_pi_pos hc0).ne').mp hP]
+    ring
   refine ⟨?_, ?_⟩
-  · linarith only [hP', mul_le_mul_of_nonneg_left hsqrt Real.two_pi_pos.le]
-  · rw [← heq]
+  · rw [hroot, hP']
+    have h := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hMbound hc0.le)
+      Real.two_pi_pos.le
+    linarith
+  · rw [← hMeq, hroot, hP']
     constructor
     · intro h
-      apply mul_left_cancel₀ Real.two_pi_pos.ne'
-      linarith only [hP', h]
+      apply mul_left_cancel₀ (mul_pos Real.two_pi_pos hc0).ne'
+      linarith
     · intro h
-      rw [h, hP']
+      rw [h]
       ring
 
-/-- A translated unit disk has capacity one by its affine exterior map. -/
-private theorem capacity_one_of_unit_disk {a : ℂ}
-    (hE : JordanAreaAdmissible (Metric.closedBall a 1)) :
-    (logCapacity (Metric.closedBall a 1)).toReal = 1 := by
-  let F : ExteriorMap (Metric.closedBall a 1) :=
-    { φ := fun z => z + a
-      c := 1
-      β := Function.update (fun _ => (0 : ℂ)) 0 a
-      analytic := by fun_prop
-      bijective := by
-        refine ⟨?_, ?_, ?_⟩
-        · intro z hz
-          simpa [Metric.mem_closedBall, dist_eq_norm, not_le] using
-            (show 1 < ‖z‖ from hz)
-        · intro x hx y hy hxy
-          exact add_right_cancel hxy
-        · intro y hy
-          refine ⟨y - a, ?_, by simp⟩
-          simpa [exteriorDisk, Metric.mem_closedBall, dist_eq_norm, not_le] using hy
-      positive := by norm_num
-      laurent := by
-        intro z hz
-        simp [Function.update] }
-  have hcap := (exterior_area _ hE.toFilledRectifiableJordanSet F).1
-  simpa [F] using congrArg ENNReal.toReal hcap
+/-- The unit disk at any centre has logarithmic capacity one. -/
+theorem logCapacity_unit_disk (a : ℂ) : logCapacity (Metric.closedBall a 1) = 1 := by
+  have h := (exterior_area _ (jordanAreaAdmissible_unit_disk a).toFilledRectifiableJordanSet
+    (discExteriorMap a)).1
+  simpa [discExteriorMap] using h
+
+/-- The unit disk at any centre has perimeter `2π`. For the centred disk the
+coefficient function of Lemma 5.3 vanishes, and translation does the rest. -/
+theorem deGiorgiPerimeter_unit_disk (a : ℂ) :
+    deGiorgiPerimeter (Metric.closedBall a 1) = ENNReal.ofReal (2 * Real.pi) := by
+  have hq : exteriorCoefficientFunction (discExteriorMap a) = fun _ => 0 := by
+    funext z
+    simp [exteriorCoefficientFunction, discExteriorMap]
+  obtain ⟨_, hfin, _, hP⟩ := perimeter_hardy_translated (jordanAreaAdmissible_unit_disk a)
+    (discExteriorMap a)
+  rw [hq, (hardy_bergman_zero_values (fun _ => 0) (fun _ _ => rfl)).1] at hP
+  have hc : (discExteriorMap a).c = 1 := rfl
+  rw [hc, mul_one, ENNReal.toReal_one, div_eq_one_iff_eq Real.two_pi_pos.ne'] at hP
+  rw [← hP, ENNReal.ofReal_toReal hfin.ne]
 
 /-- A vanishing coefficient function forces all negative Laurent coefficients
 to vanish, so the omitted set is a translated unit disk. -/
@@ -179,8 +193,8 @@ private theorem exterior_coeff_zero_iff_disk {E : Set ℂ} (hE : JordanAreaAdmis
     (hs : Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2))
     (hB : (bergmanA2Sq (quadraticQuotient (exteriorCoefficientFunction F))).toReal =
       (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2))
-    (hη : F.c ^ 2 * (bergmanA2Sq (quadraticQuotient
-      (exteriorCoefficientFunction F))).toReal = F.c ^ 2 - 1) :
+    (hη : (bergmanA2Sq (quadraticQuotient
+      (exteriorCoefficientFunction F))).toReal = 1 - (F.c ^ 2)⁻¹) :
     (∀ z ∈ unitDisk, exteriorCoefficientFunction F z = 0) ↔
       ∃ a : ℂ, E = Metric.closedBall a 1 := by
   have hcoeff (hc1 : F.c = 1) : ∀ n, F.β (n + 1) = 0 := by
@@ -199,12 +213,12 @@ private theorem exterior_coeff_zero_iff_disk {E : Set ℂ} (hE : JordanAreaAdmis
     have hzero := (hardy_bergman_zero_values _ hq).2
     rw [hzero] at hη
     have hc1 : F.c = 1 := by
-      simp at hη
-      nlinarith [F.positive]
+      rw [ENNReal.toReal_zero, eq_comm, sub_eq_zero, eq_comm, inv_eq_one] at hη
+      exact (pow_eq_one_iff_of_nonneg F.positive.le two_ne_zero).mp hη
     refine ⟨(F.c : ℂ) * F.β 0, ?_⟩
     exact (F.closedBall_of_coeff_zero (hcoeff hc1)).trans (by rw [hc1])
   · rintro ⟨a, rfl⟩
-    have hc1 := hc.symm.trans (capacity_one_of_unit_disk hE)
+    have hc1 : F.c = 1 := by rw [← hc, logCapacity_unit_disk, ENNReal.toReal_one]
     intro z _
     simp [exteriorCoefficientFunction, hcoeff hc1]
 
@@ -231,18 +245,19 @@ theorem perimeter_capacity_estimate (E : Set ℂ) (hE : JordanAreaAdmissible E) 
   obtain ⟨D, hD, hd⟩ := exteriorDerivative_diskSeries F
   obtain ⟨hq, hq0, hq1, hz⟩ := exteriorCoefficientFunction_analytic_data F hD hd
   obtain ⟨_, hM, hb, heq⟩ := hardy_bergman_estimate _ hq hq0 hq1 hz hH
-  have hη : F.c ^ 2 * (bergmanA2Sq (quadraticQuotient
-      (exteriorCoefficientFunction F))).toReal = F.c ^ 2 - 1 := by
+  have hη : (bergmanA2Sq (quadraticQuotient
+      (exteriorCoefficientFunction F))).toReal = 1 - (F.c ^ 2)⁻¹ := by
     rw [hB]
     rw [hE.2.2, ENNReal.toReal_ofReal Real.pi_pos.le] at harea
-    apply mul_left_cancel₀ Real.pi_pos.ne'
-    linarith only [harea]
+    have hc0 := F.positive.ne'
+    have h := mul_left_cancel₀ Real.pi_pos.ne' (show Real.pi * 1 = Real.pi * (F.c ^ 2 *
+      (1 - ∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2)) by linarith only [harea])
+    field_simp
+    linarith only [h]
   obtain ⟨hbound, hsharp⟩ := perimeter_capacity_scalar hc1 hM hP hη hb
   refine ⟨hpos, hfin, hpfin, ?_⟩
   dsimp only
   rw [hc]
   exact ⟨hbound, hsharp.trans (heq.trans (exterior_coeff_zero_iff_disk hE F hc hs hB hη))⟩
-
-#print axioms perimeter_capacity_estimate
 
 end RigidityBubbles

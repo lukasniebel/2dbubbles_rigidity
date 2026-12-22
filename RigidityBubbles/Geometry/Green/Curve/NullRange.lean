@@ -8,8 +8,7 @@ public import RigidityBubbles.Geometry.Green.ForMathlib.MeasureTheory.Hausdorff.
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Curve/NullRange.lean (Git blob 0299d07bbd481b463cf1bd2a8f2706ccdfc3bcba). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

@@ -373,6 +373,4 @@ theorem StationaryBubbleFlow.toBubbleSolution (f : StationaryBubbleFlow)
     rw [hnd, hr, hα', hn]
     rfl
 
-#print axioms StationaryBubbleFlow.toBubbleSolution
-
 end RigidityBubbles

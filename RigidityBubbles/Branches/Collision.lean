@@ -144,11 +144,28 @@ theorem crowdyWegmann_hasDerivAt_factor (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
       (z ^ m + ((m : ℂ) - 1) * (b : ℂ)) hmne hzden rfl
       (by simpa [mul_comm] using hpz)
 
-/-- Two distinct points of the closed exterior have the same map value. -/
-def branchClosedExteriorCollision (m : ℕ) (b : ℝ) : Prop :=
-  ∃ z w : ℂ, 1 ≤ ‖z‖ ∧ 1 ≤ ‖w‖ ∧ z ≠ w ∧ crowdyWegmannMap m b z = crowdyWegmannMap m b w
-
-#print axioms crowdyWegmann_sub_eq_collision_numerator
-#print axioms crowdyWegmann_hasDerivAt_factor
+/-- The Crowdy–Wegmann map has no critical point in the closed exterior
+if `b < 1 / (m + 1)`. -/
+theorem crowdyWegmann_deriv_ne_zero_of_lt_reciprocal (m : ℕ) (hm : 2 ≤ m)
+    {b : ℝ} (hb : 0 ≤ b) (hsmall : b < 1 / ((m : ℝ) + 1))
+    {z : ℂ} (hz : 1 ≤ ‖z‖) : deriv (crowdyWegmannMap m b) z ≠ 0 := by
+  have hmp : 0 < (m : ℝ) + 1 := by positivity
+  have hmb : ((m : ℝ) + 1) * b < 1 := by simpa [mul_comm] using (lt_div_iff₀ hmp).mp hsmall
+  have hn : 0 ≤ ((m : ℝ) + 1) * b := mul_nonneg hmp.le hb
+  have hnorm : ‖((m : ℂ) + 1) * (b : ℂ)‖ = ((m : ℝ) + 1) * b := by
+    rw [← Complex.ofReal_natCast, ← Complex.ofReal_one, ← Complex.ofReal_add,
+      ← Complex.ofReal_mul, Complex.norm_real, Real.norm_of_nonneg hn]
+  have hnum : z ^ m - ((m : ℂ) + 1) * b ≠ 0 := by
+    intro he
+    have heq : z ^ m = ((m : ℂ) + 1) * b := sub_eq_zero.mp he
+    have hp : 1 ≤ ‖z ^ m‖ := by
+      rw [Complex.norm_pow]
+      exact one_le_pow₀ hz
+    rw [heq, hnorm] at hp
+    linarith
+  have hs := branch_small_of_lt_reciprocal m hb hsmall
+  have hden := crowdyWegmann_denominator_ne_zero m b hm hb hs z hz
+  rw [(crowdyWegmann_hasDerivAt_factor m hm b hb hs hz).deriv]
+  exact pow_ne_zero _ (div_ne_zero hnum hden)
 
 end RigidityBubbles

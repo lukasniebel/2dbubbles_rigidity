@@ -84,9 +84,9 @@ theorem exterior_area (E : Set ℂ) (hE : FilledRectifiableJordanSet E)
     Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2) ∧
     (volume E).toReal = Real.pi * F.c ^ 2 *
       (1 - ∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * ‖F.β (n + 1)‖ ^ 2) := by
-  exact exterior_area_of_decomposition E hE F
-
-#print axioms exteriorMap_exists
-#print axioms exterior_area
+  refine ⟨?_, exteriorMap_gronwall_area hE.1 F⟩
+  unfold logCapacity
+  rw [exteriorMap_logEnergy F, ← EReal.coe_neg, neg_neg, EReal.exp_coe,
+    Real.exp_log F.positive]
 
 end RigidityBubbles

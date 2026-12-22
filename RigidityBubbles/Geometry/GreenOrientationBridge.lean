@@ -170,8 +170,8 @@ theorem JordanInterior.green_winding_one_of_outward_jump (D : JordanInterior)
     D.greenPeriod_closed.1 D.greenPeriod_closed.2 hUc.isPreconnected hUavoid
     (hIntU hz) hpU).trans hpone
 
-/-- The previously established geometric path data package into a positively
-oriented parametrisation once winding one on the bounded component is proved. -/
+/-- The boundary of a Jordan domain is a positively oriented Jordan parametrisation
+as soon as its winding number is one on the bounded component. -/
 theorem JordanInterior.green_orientation_of_winding_one (D : JordanInterior)
     (hwind : ∀ p ∈ Green.jordanInterior (greenPlaneHomeomorph '' frontier D.interior),
       Green.curveWinding D.length_pos.le D.greenPeriod p = 1) :
@@ -223,9 +223,4 @@ theorem JordanInterior.green_positive_orientation (D : JordanInterior) :
   apply D.green_orientation_of_winding_one
   exact D.green_winding_one_of_outward_jump hp hqout.1 hqout.2 hjump
 
-#print axioms JordanInterior.green_positive_orientation
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.JordanInterior.outward_ray_avoids_frontier
-#print axioms RigidityBubbles.JordanInterior.green_outward_ray_avoids_jordanInterior

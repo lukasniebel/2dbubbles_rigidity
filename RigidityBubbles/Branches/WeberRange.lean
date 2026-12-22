@@ -1,13 +1,14 @@
 module
 
-public import RigidityBubbles.Branches.Basic
+public import RigidityBubbles.Branches.BranchArea
+public import RigidityBubbles.Branches.TestThreshold
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-! # The Weber number on the test interval in Proposition 4.2
 
-The upper endpoint is `1 / (3 * (m + 1))`. This module uses only the real
-rational formulas. The separate pinching estimate justifies the geometry.
+The upper endpoint is `1 / (3 * (m + 1))`. It lies below the threshold by
+`Branches.TestThreshold`.
 -/
 
 @[expose] public section
@@ -39,48 +40,19 @@ theorem branch_test_polynomial_pos (x : ℝ) (hx : 10 ≤ x) :
 theorem branchWeber_zero (m : ℕ) : branchWeber m 0 = (m : ℝ) + 1 := by
   simp [branchWeber, branchArea]
 
-/-- On the test interval the area factor stays strictly positive. -/
-theorem branchArea_pos_test (m : ℕ) (hm : 10 ≤ m) (b : ℝ)
-    (hb : b ∈ Set.Icc 0 (1 / (3 * ((m : ℝ) + 1)))) : 0 < branchArea m b := by
-  have hm' : (10:ℝ) ≤ m := by exact_mod_cast hm
-  obtain ⟨hb₀,hb⟩ := hb
-  have hmb := (le_div_iff₀ (by positivity : 0 < 3*((m:ℝ)+1))).mp hb
-  have h1 : (m:ℝ) * b ≤ 1/3 := by linarith
-  have h2 : ((m:ℝ)-1) * b ≤ 1/3 := by linarith
-  have h3 : b ≤ 1/3 := by nlinarith
-  have h4 : ((m:ℝ)-1) * b ^ 2 ≤ 1/9 := by
-    linarith [mul_le_mul h2 h3 hb₀ (by norm_num)]
+/-- The branch Weber number is continuous below the threshold. -/
+theorem branchWeber_continuousAt (m : ℕ) (hm : 2 ≤ m) {b : ℝ} (hb : 0 ≤ b)
+    (ht : b < branchThreshold m) : ContinuousAt (branchWeber m) b := by
+  have hm' : (2:ℝ) ≤ m := by exact_mod_cast hm
   have hp : (0:ℝ) < (m:ℝ)-1 := by linarith
-  have hd : 8/9 ≤ 1 - ((m:ℝ)-1)^2 * b^2 := by
-    nlinarith [sq_le_sq₀ (mul_nonneg hp.le hb₀) (by norm_num : (0:ℝ) ≤ 1/3) |>.mpr h2]
-  have hd' : 0 < 1 - ((m:ℝ)-1)^2 * b^2 := by linarith
-  have hn : 16 * (m:ℝ)^2 * b^2 / ((m:ℝ)-1) ≤ 1/4 := by
-    rw [div_le_iff₀ hp]
-    nlinarith [(sq_le_sq₀ (mul_nonneg (Nat.cast_nonneg m) hb₀)
-      (by norm_num : (0:ℝ) ≤ 1/3)).mpr h1]
-  have hi : (1+((m:ℝ)-1)*b^2)/(1-((m:ℝ)-1)^2*b^2)^2 ≤ 2 := by
-    rw [div_le_iff₀ (sq_pos_of_pos hd')]
-    nlinarith
-  unfold branchArea
-  exact sub_pos.mpr ((mul_le_mul hn hi (by positivity) (by norm_num)).trans_lt (by norm_num))
-
-/-- No denominator in the Weber formula vanishes on this interval. -/
-theorem branchWeber_continuous_test (m : ℕ) (hm : 10 ≤ m) :
-    ContinuousOn (branchWeber m) (Set.Icc 0 (1 / (3 * ((m : ℝ) + 1)))) := by
-  intro b hb
-  have hm' : (10:ℝ) ≤ m := by exact_mod_cast hm
-  have hp : (0:ℝ) < (m:ℝ)-1 := by linarith
-  have hmb := (le_div_iff₀ (by positivity : 0 < 3*((m:ℝ)+1))).mp hb.2
-  have hh : ((m:ℝ)-1) * b < 1 := by linarith [hb.1]
+  have hh := branch_small m hm b hb ht
   have hd : 0 < 1 - ((m:ℝ)-1)^2 * b^2 := by
-    nlinarith [mul_nonneg hp.le hb.1]
-  have ha := branchArea_pos_test m hm b hb
+    nlinarith [mul_nonneg hp.le hb]
   have hc : ContinuousAt (branchArea m) b := by
     unfold branchArea
     fun_prop (disch := positivity)
-  apply ContinuousAt.continuousWithinAt
   unfold branchWeber
-  apply ContinuousAt.div _ hc.sqrt (Real.sqrt_pos.mpr ha).ne'
+  apply ContinuousAt.div _ hc.sqrt (Real.sqrt_pos.mpr (branchArea_pos m hm b hb ht)).ne'
   fun_prop (disch := positivity)
 
 /-- The endpoint area after cancelling common factors. -/
@@ -104,7 +76,8 @@ theorem branchWeber_test_sq (m : ℕ) (hm : 10 ≤ m) :
       ((5 * (m : ℝ) + 4)^2 * (4 * (m : ℝ)^3 - (m : ℝ)^2 - 8 * m - 4)) := by
   have hm' : (10:ℝ) ≤ m := by exact_mod_cast hm
   have hp : (0:ℝ) < (m:ℝ)-1 := by linarith
-  have ha := branchArea_pos_test m hm _ (Set.right_mem_Icc.mpr (by positivity))
+  have ha := branchArea_pos m (by omega) _ (by positivity)
+    (branch_test_lt_threshold m (by omega))
   have hc : 0 < 4*(m:ℝ)^3-(m:ℝ)^2-8*m-4 := by
     nlinarith [mul_nonneg (show (0:ℝ) ≤ (m:ℝ)-10 by linarith) (sq_nonneg (m:ℝ))]
   unfold branchWeber
@@ -128,7 +101,9 @@ theorem branchWeber_on_interval (m : ℕ) (hm : 10 ≤ m) {We : ℝ}
     (hWe : We ∈ Set.Ico (m : ℝ) ((m : ℝ) + 1)) :
     ∃ b ∈ Set.Ioc 0 (1 / (3 * ((m : ℝ) + 1))), branchWeber m b = We := by
   have hp : (0 : ℝ) < 1 / (3 * ((m : ℝ) + 1)) := by positivity
-  obtain ⟨b, hb, he⟩ := intermediate_value_Icc' hp.le (branchWeber_continuous_test m hm)
+  obtain ⟨b, hb, he⟩ := intermediate_value_Icc' hp.le (fun b hb =>
+      (branchWeber_continuousAt m (by omega) hb.1
+        (hb.2.trans_lt (branch_test_lt_threshold m (by omega)))).continuousWithinAt)
     (show We ∈ Set.Icc (branchWeber m (1 / (3 * ((m : ℝ) + 1)))) (branchWeber m 0) from
       ⟨(branchWeber_test_lt m hm).le.trans hWe.1, by rw [branchWeber_zero]; exact hWe.2.le⟩)
   refine ⟨b, ⟨?_, hb.2⟩, he⟩

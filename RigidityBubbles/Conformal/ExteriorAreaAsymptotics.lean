@@ -57,7 +57,7 @@ private theorem compact_set_sandwiched_by_closedBalls {K : Set ℂ} (hK : IsComp
       exact h hzout hz
 
 /-- The compact exterior level lies between the two comparison ellipses eventually. -/
-theorem exteriorLevel_sandwiched_by_ellipses {E : Set ℂ} (hE : IsCompact E)
+theorem exteriorLevel_sandwiched_by_ellipses {E : Set ℂ}
     (F : ExteriorMap E) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ R : ℝ in atTop,
       exteriorLinearEllipse F R (R - C / R ^ 2) ⊆ exteriorLevel F R ∧
@@ -80,12 +80,12 @@ theorem exteriorLevel_sandwiched_by_ellipses {E : Set ℂ} (hE : IsCompact E)
   have hb : 0 ≤ R + D / R ^ 2 := add_nonneg hRpos.le (div_nonneg hD0 (sq_nonneg R))
   obtain ⟨A, hA⟩ := exteriorLinearEllipse_affine_homeomorph F R hq
   have hK : IsCompact (A ⁻¹' exteriorLevel F R) := A.isCompact_preimage.2
-    (exteriorLevel_isCompact hE F (by linarith))
+    (exteriorLevel_isCompact F (by linarith))
   have hzero : (0 : ℂ) ∈ A ⁻¹' exteriorLevel F R := by
     change A 0 ∈ exteriorLevel F R
     rw [hA]
     simpa using hc
-  have hfront := exteriorLevel_affine_frontier_annulus hE F hR2 hC hD hq htail A hA
+  have hfront := exteriorLevel_affine_frontier_annulus F hR2 hD hq htail A hA
   obtain ⟨hin, hout⟩ := compact_set_sandwiched_by_closedBalls hK hzero ha hb hfront
   have hellipse (r : ℝ) : exteriorLinearEllipse F R r = A '' Metric.closedBall 0 r := by
     rw [exteriorLinearEllipse, ← hA]
@@ -112,10 +112,10 @@ theorem ellipse_area_correction_tendsto_zero (b d : ℝ) :
   field_simp [hR0]
   ring
 
-theorem exteriorLevel_area_asymptotic {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap E) :
+theorem exteriorLevel_area_asymptotic {E : Set ℂ} (F : ExteriorMap E) :
     Tendsto (fun R : ℝ =>
       (volume (exteriorLevel F R)).toReal - Real.pi * F.c ^ 2 * R ^ 2) atTop (𝓝 0) := by
-  obtain ⟨C, hC, hsandwich⟩ := exteriorLevel_sandwiched_by_ellipses hE F
+  obtain ⟨C, hC, hsandwich⟩ := exteriorLevel_sandwiched_by_ellipses F
   let b : ℝ := ‖F.β 1‖ ^ 2
   let K : ℝ := Real.pi * F.c ^ 2
   have hlo : Tendsto (fun R : ℝ => K *
@@ -147,7 +147,7 @@ theorem exteriorLevel_area_asymptotic {E : Set ℂ} (hE : IsCompact E) (F : Exte
       rw [exteriorLinearEllipse, ← hA]
       exact (isCompact_closedBall (0 : ℂ) u).image A.continuous
     have hfinK : volume (exteriorLevel F R) ≠ ⊤ :=
-      (exteriorLevel_isCompact hE F (by linarith)).measure_lt_top.ne
+      (exteriorLevel_isCompact F (by linarith)).measure_lt_top.ne
     have hfinO : volume (exteriorLinearEllipse F R (R + C / R ^ 2)) ≠ ⊤ :=
       (hcompact _).measure_lt_top.ne
     have hl := ENNReal.toReal_mono hfinK (measure_mono hS.1)
@@ -164,7 +164,3 @@ theorem exteriorLevel_area_asymptotic {E : Set ℂ} (hE : IsCompact E) (F : Exte
     (hbound.mono fun R h => h.1) (hbound.mono fun R h => h.2)
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLevel_sandwiched_by_ellipses
-#print axioms RigidityBubbles.exteriorLevel_area_asymptotic
-#print axioms RigidityBubbles.ellipse_area_correction_tendsto_zero

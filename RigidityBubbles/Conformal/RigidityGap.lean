@@ -3,6 +3,8 @@ module
 public import RigidityBubbles.Conformal.RigidityEnergy
 public import RigidityBubbles.Analytic.Convolution
 public import RigidityBubbles.Conformal.AffineExterior
+public import RigidityBubbles.Conformal.ExteriorEllipseTopology
+public import RigidityBubbles.Conformal.ExteriorUniqueness
 public import RigidityBubbles.Analytic.Series
 public import RigidityBubbles.Geometry.JordanFill
 public import RigidityBubbles.Main
@@ -35,11 +37,6 @@ theorem rigidity_filled_area (b : BubbleSolution) :
   rw [measure_closure_of_null_frontier hzero]
   simpa [planarArea, ENNReal.toReal_ofReal Real.pi_pos.le] using
     congrArg ENNReal.toReal b.area
-
-/-- The difference between the squared-speed mean and the normalized area. -/
-def rigiditySquaredSpeedGap {D : JordanInterior} {F : ExteriorMap (closure D.interior)}
-    (tr : RigidityExteriorTrace D F) : ℝ :=
-  rigidityAngleMean (fun t => (rigidityBoundarySpeed tr t)^2) - 1
 
 /-- The summand in the squared-speed gap in terms of a Laurent coefficient. -/
 def rigidityLaurentGapTerm {E : Set ℂ} (F : ExteriorMap E) (n : ℕ) : ℝ :=
@@ -81,105 +78,197 @@ theorem rigidity_gap_laurent_sum {D : JordanInterior}
   · simp only [rigiditySquaredSpeedGap]
     ring
 
+section GapZero
 
-/-- A noncircular boundary has at least one nonzero negative Laurent
-coefficient, so its squared-speed gap is positive. -/
-theorem rigidity_gap_positive {D : JordanInterior}
-    {F : ExteriorMap (closure D.interior)} {tr : RigidityExteriorTrace D F}
-    (hnc : ¬ IsCircle (range D.curve))
+variable {D : JordanInterior} {F : ExteriorMap (closure D.interior)}
+  {tr : RigidityExteriorTrace D F}
+
+private theorem laurentGapTerm_nonneg {E : Set ℂ} (F : ExteriorMap E) (n : ℕ) :
+    0 ≤ rigidityLaurentGapTerm F n := by
+  unfold rigidityLaurentGapTerm
+  positivity
+
+/-- The gap vanishes if and only if all negative Laurent coefficients vanish. -/
+private theorem gap_eq_zero_iff_coeff
+    (hgap : HasSum (rigidityLaurentGapTerm F) (rigiditySquaredSpeedGap tr)) :
+    rigiditySquaredSpeedGap tr = 0 ↔ ∀ n, F.β (n + 1) = 0 := by
+  constructor
+  · intro h0 n
+    rw [h0, hasSum_zero_iff_of_nonneg (laurentGapTerm_nonneg F)] at hgap
+    have hp : ((n + 1 : ℕ) : ℝ) * ((n + 2 : ℕ) : ℝ) * F.c ^ 2 ≠ 0 := by
+      have := F.positive
+      positivity
+    have h := congrFun hgap n
+    simp only [rigidityLaurentGapTerm, Pi.zero_apply] at h
+    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 ((mul_eq_zero.1 h).resolve_left hp))
+  · intro hβ
+    refine hgap.unique ?_
+    rw [show rigidityLaurentGapTerm F = fun _ => 0 from funext fun n => by
+      simp [rigidityLaurentGapTerm, hβ]]
+    exact hasSum_zero
+
+/-- `D_Φ` vanishes if and only if `Φ'` is constant. -/
+theorem rigidity_gap_eq_zero_iff_const
+    (hgap : HasSum (rigidityLaurentGapTerm F) (rigiditySquaredSpeedGap tr)) :
+    rigiditySquaredSpeedGap tr = 0 ↔ ∃ w : ℂ, ∀ ζ ∈ exteriorDisk, deriv F.φ ζ = w := by
+  have hG := rigidity_exterior_derivative_series tr
+  have hin {ζ : ℂ} (hζ : ζ ∈ exteriorDisk) : ζ⁻¹ ∈ unitDisk := by
+    change ‖ζ⁻¹‖ < 1
+    rw [norm_inv]
+    exact inv_lt_one_of_one_lt₀ hζ
+  have hconst (w : ℂ) : DiskSeries (fun _ => w) (fun n => if n = 0 then w else 0) :=
+    fun z _ => (hasSum_ite_eq 0 w).congr_fun fun n => by by_cases hn : n = 0 <;> simp [hn]
+  rw [gap_eq_zero_iff_coeff hgap]
+  constructor
+  · intro hβ
+    refine ⟨F.c, fun ζ hζ => ?_⟩
+    rw [← tr.G_eq ζ hζ]
+    refine (hG _ (hin hζ)).unique ((hconst F.c _ (hin hζ)).congr_fun fun n => ?_)
+    match n with
+    | 0 => simp [exteriorDerivativeCoeff]
+    | 1 => simp [exteriorDerivativeCoeff]
+    | n + 2 => simp [exteriorDerivativeCoeff, hβ n]
+  · rintro ⟨w, hw⟩ n
+    have hGw : EqOn tr.G (fun _ => w) unitDisk := by
+      have hne : ∀ z ∈ unitDisk, z ≠ 0 → tr.G z = w := by
+        intro z hz hz0
+        have hζ : z⁻¹ ∈ exteriorDisk := by
+          change 1 < ‖z⁻¹‖
+          rw [norm_inv]
+          exact (one_lt_inv₀ (norm_pos_iff.2 hz0)).2 hz
+        rw [← inv_inv z, tr.G_eq _ hζ, hw _ hζ]
+      intro z hz
+      by_cases hz0 : z = 0
+      · subst hz0
+        have hball : unitDisk ∈ 𝓝 (0 : ℂ) :=
+          (isOpen_lt continuous_norm continuous_const).mem_nhds hz
+        refine tendsto_nhds_unique ((tr.G_analytic 0 hz).continuousAt.tendsto.mono_left
+          (nhdsWithin_le_nhds (s := {0}ᶜ))) (tendsto_const_nhds.congr' ?_)
+        filter_upwards [nhdsWithin_le_nhds hball, self_mem_nhdsWithin] with x hx hx0 using
+          (hne x hx hx0).symm
+      · exact hne z hz hz0
+    have h := diskSeries_unique hG
+      (fun z hz => by rw [hGw hz]; exact hconst w z hz) (n + 2)
+    have hc : (F.c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 F.positive.ne'
+    simp only [exteriorDerivativeCoeff, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false,
+      ite_false] at h
+    have hn : -((n + 1 : ℕ) : ℂ) ≠ 0 := neg_ne_zero.2 (Nat.cast_ne_zero.2 n.succ_ne_zero)
+    exact (mul_eq_zero.1 ((mul_eq_zero.1 h).resolve_left hc)).resolve_left hn
+
+/-- A Jordan interior bounded by a circle is the disk. -/
+private theorem interior_eq_ball {a : ℂ} (h : range D.curve = Metric.sphere a 1) :
+    closure D.interior = Metric.closedBall a 1 := by
+  have hf : frontier D.interior = Metric.sphere a 1 := D.boundary_eq.trans h
+  have hdis (T : Set ℂ) (hT : IsPreconnected T) (hTs : T ∩ Metric.sphere a 1 = ∅)
+      (hne : (T ∩ D.interior).Nonempty) : T ⊆ D.interior := by
+    refine hT.subset_of_closure_inter_subset D.interior_open hne fun x hx => ?_
+    by_contra hxn
+    have hxf : x ∈ frontier D.interior := by
+      rw [D.interior_open.frontier_eq]
+      exact ⟨hx.1, hxn⟩
+    rw [hf] at hxf
+    exact notMem_empty x (hTs ▸ ⟨hx.2, hxf⟩)
+  have hout : D.interior ⊆ Metric.ball a 1 := by
+    intro x hx
+    by_contra hxb
+    have hxs : x ∉ Metric.sphere a 1 := by
+      rw [← hf, D.interior_open.frontier_eq]
+      exact fun hh => hh.2 hx
+    -- The complement of the closed disk is connected and unbounded.
+    let T := {z : ℂ | 1 < ‖z - a‖}
+    have hT : IsPreconnected T := by
+      have h1 := (complex_isPreconnected_compl_closedBall zero_le_one).image
+        (fun z : ℂ => z + a) (by fun_prop)
+      convert h1 using 1
+      ext z
+      simp only [T, mem_ofPred_eq, mem_image]
+      exact ⟨fun hz => ⟨z - a, by simpa using hz, by ring⟩, by
+        rintro ⟨y, hy, rfl⟩
+        simpa using hy⟩
+    have hTs : T ∩ Metric.sphere a 1 = ∅ := by
+      ext z
+      simp only [T, mem_inter_iff, mem_ofPred_eq, mem_sphere_iff_norm, mem_empty_iff_false,
+        iff_false, not_and]
+      exact fun h1 h2 => h1.ne' h2
+    have hxT : x ∈ T := by
+      rw [Metric.mem_ball, dist_eq_norm, not_lt] at hxb
+      exact lt_of_le_of_ne hxb fun hh => hxs (mem_sphere_iff_norm.2 hh.symm)
+    have hsub := hdis T hT hTs ⟨x, hxT, hx⟩
+    obtain ⟨R, hR⟩ := D.interior_bounded
+    have hfar : a + ((|R| + ‖a‖ + 2 : ℝ) : ℂ) ∈ T := by
+      simp only [T, mem_ofPred_eq, add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs]
+      rw [abs_of_pos (by positivity)]
+      linarith [abs_nonneg R, norm_nonneg a]
+    have h1 := hR _ (hsub hfar)
+    have h2 := norm_sub_norm_le ((|R| + ‖a‖ + 2 : ℝ) : ℂ) (-a)
+    rw [sub_neg_eq_add, add_comm _ a, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by positivity)] at h2
+    linarith [le_abs_self R]
+  obtain ⟨x, hx⟩ := D.interior_connected.nonempty
+  have hin : Metric.ball a 1 ⊆ D.interior :=
+    hdis _ (convex_ball a 1).isPreconnected Metric.sphere_disjoint_ball.symm.inter_eq
+      ⟨x, hout hx, hx⟩
+  rw [hout.antisymm hin, closure_ball a one_ne_zero]
+
+/-- With the area normalisation, `D_Φ` vanishes if and only if the boundary is a unit
+circle. -/
+theorem rigidity_gap_eq_zero_iff_circle
+    (harea : (volume (closure D.interior)).toReal = Real.pi)
+    (hgap : HasSum (rigidityLaurentGapTerm F) (rigiditySquaredSpeedGap tr)) :
+    rigiditySquaredSpeedGap tr = 0 ↔ ∃ a : ℂ, range D.curve = Metric.sphere a 1 := by
+  rw [gap_eq_zero_iff_coeff hgap]
+  constructor
+  · intro hβ
+    have hfilled := F.closedBall_of_coeff_zero hβ
+    have hc : F.c = 1 := by
+      rw [hfilled, Complex.volume_closedBall, ENNReal.toReal_mul, ENNReal.toReal_pow,
+        ENNReal.toReal_ofReal F.positive.le] at harea
+      have h2 : F.c ^ 2 = 1 := by
+        refine mul_right_cancel₀ Real.pi_ne_zero ?_
+        rw [one_mul]
+        simpa using harea
+      exact (pow_eq_one_iff_of_nonneg F.positive.le two_ne_zero).1 h2
+    have hfront : frontier (closure D.interior) = frontier D.interior := by
+      change closure (closure D.interior) \ _root_.interior (closure D.interior) =
+        closure D.interior \ _root_.interior D.interior
+      rw [closure_closure, D.interior_closure_eq, D.interior_open.interior_eq]
+    refine ⟨(F.c : ℂ) * F.β 0, ?_⟩
+    rw [← D.boundary_eq, ← hfront]
+    refine (congrArg frontier hfilled).trans ?_
+    rw [hc, frontier_closedBall _ one_ne_zero]
+  · rintro ⟨a, ha⟩ n
+    have key {E : Set ℂ} (G : ExteriorMap E) (hE : E = Metric.closedBall a 1) :
+        G.β (n + 1) = 0 := by
+      subst hE
+      rw [(exteriorMap_unique G (discExteriorMap a)).2.2]
+      simp [discExteriorMap]
+    exact key F (interior_eq_ball ha)
+
+/-- `D_Φ` is positive if the boundary is not a circle. -/
+theorem rigidity_gap_positive (hnc : ¬ IsCircle (range D.curve))
+    (harea : (volume (closure D.interior)).toReal = Real.pi)
     (hgap : HasSum (rigidityLaurentGapTerm F) (rigiditySquaredSpeedGap tr)) :
     0 < rigiditySquaredSpeedGap tr := by
-  have hnonneg : ∀ n, 0 ≤ rigidityLaurentGapTerm F n := by
-    intro n
-    unfold rigidityLaurentGapTerm
-    positivity
-  have hgap_nonneg : 0 ≤ rigiditySquaredSpeedGap tr := hgap.nonneg hnonneg
-  by_contra hnpos
-  have hgap_zero : rigiditySquaredSpeedGap tr = 0 := by linarith
-  have hterm : ∀ n, rigidityLaurentGapTerm F n = 0 := by
-    intro n
-    have hle := hgap.summable.le_tsum n (fun j _ => hnonneg j)
-    rw [hgap.tsum_eq, hgap_zero] at hle
-    exact le_antisymm hle (hnonneg n)
-  have hβ : ∀ n, F.β (n + 1) = 0 := by
-    intro n
-    have hc := F.positive
-    have hp : 0 < ((n + 1 : ℕ) : ℝ) * ((n + 2 : ℕ) : ℝ) * F.c ^ 2 := by
-      positivity
-    have hz : ‖F.β (n + 1)‖ ^ 2 = 0 := by
-      have ht := hterm n
-      unfold rigidityLaurentGapTerm at ht
-      exact (mul_eq_zero.mp ht).resolve_left hp.ne'
-    have hn : ‖F.β (n + 1)‖ = 0 := by nlinarith [norm_nonneg (F.β (n + 1))]
-    exact norm_eq_zero.mp hn
-  have hfilled := F.closedBall_of_coeff_zero hβ
-  have hfront : frontier (closure D.interior) = frontier D.interior := by
-    change closure (closure D.interior) \ _root_.interior (closure D.interior) =
-      closure D.interior \ _root_.interior D.interior
-    rw [closure_closure, D.interior_closure_eq, D.interior_open.interior_eq]
-  have hcircle : IsCircle (range D.curve) := by
-    refine ⟨(F.c : ℂ) * F.β 0, F.c, F.positive, ?_⟩
-    rw [← D.boundary_eq, ← hfront]
-    exact (congrArg frontier hfilled).trans (frontier_closedBall _ F.positive.ne')
-  exact hnc hcircle
+  refine lt_of_le_of_ne (hgap.nonneg (laurentGapTerm_nonneg F)) fun h => hnc ?_
+  obtain ⟨a, ha⟩ := (rigidity_gap_eq_zero_iff_circle harea hgap).1 h.symm
+  exact ⟨a, 1, one_pos, ha⟩
+
+end GapZero
 
 /-- The gap summand at degree `n + 2` in terms of the square-root coefficients. -/
 def rigidityConvolutionGapTerm (a : ℕ → ℂ) (n : ℕ) : ℝ :=
   ((n + 2 : ℕ) : ℝ) / ((n + 1 : ℕ) : ℝ) * ‖diskConvolution a a (n + 2)‖ ^ 2
 
-/-- A disk series has unique coefficients. -/
-theorem rigidity_diskSeries_unique {f : ℂ → ℂ} {a b : ℕ → ℂ}
-    (ha : DiskSeries f a) (hb : DiskSeries f b) : ∀ n, a n = b n := by
-  intro n
-  induction n generalizing f a b with
-  | zero =>
-      have h0 : (0 : ℂ) ∈ unitDisk := by simp [unitDisk]
-      have hsa : HasSum (fun k : ℕ => a k * (0 : ℂ) ^ k) (a 0) := by
-        convert hasSum_single 0 (fun k hk => ?_) using 1
-        · simp
-        · simp [zero_pow hk]
-      have hsb : HasSum (fun k : ℕ => b k * (0 : ℂ) ^ k) (b 0) := by
-        convert hasSum_single 0 (fun k hk => ?_) using 1
-        · simp
-        · simp [zero_pow hk]
-      exact ((ha 0 h0).unique hsa).symm.trans ((hb 0 h0).unique hsb)
-  | succ n ih =>
-      have he := ih (diskSeries_deriv ha) (diskSeries_deriv hb)
-      have hn : (((n + 1 : ℕ) : ℂ)) ≠ 0 := by
-        exact_mod_cast (Nat.ne_of_gt (Nat.zero_lt_succ n))
-      exact mul_left_cancel₀ hn he
-
-/-- Comparing the Cauchy product of the analytic square root to the
-reciprocal derivative identifies each gap summand. -/
-theorem rigidity_gap_term_eq_convolution {D : JordanInterior}
-    {F : ExteriorMap (closure D.interior)} (tr : RigidityExteriorTrace D F)
-    {L : ℂ → ℂ} {a : ℕ → ℂ}
-    (hG : DiskSeries tr.G (fun n => (F.c : ℂ) * exteriorDerivativeCoeff F n))
-    (ha : DiskSeries (fun z => Complex.exp (L z / 2)) a)
-    (hexp : EqOn (fun z => Complex.exp (L z)) tr.G (Metric.closedBall (0 : ℂ) 1))
-    (n : ℕ) :
+/-- The coefficients of `F² = G` identify each summand of the gap. -/
+theorem rigidity_gap_term_eq_convolution {E : Set ℂ} {F : ExteriorMap E} {a : ℕ → ℂ}
+    (ha : ∀ n, diskConvolution a a n = (F.c : ℂ) * exteriorDerivativeCoeff F n) (n : ℕ) :
     rigidityLaurentGapTerm F n = rigidityConvolutionGapTerm a n := by
-  have hneg : DiskSeries (fun z => -tr.G z) (fun k => -diskConvolution a a k) := by
-    apply diskSeries_neg_product ha ha
-    intro z hz
-    have hz' : z ∈ Metric.closedBall (0 : ℂ) 1 := by
-      change ‖z‖ < 1 at hz
-      simpa [Metric.mem_closedBall, dist_zero_right] using le_of_lt hz
-    dsimp only
-    rw [← hexp hz', ← Complex.exp_add]
-    congr 2
-    ring_nf
-  have hprod : DiskSeries tr.G (diskConvolution a a) := by
-    intro z hz
-    simpa using (hneg z hz).neg
-  have hcoeff := rigidity_diskSeries_unique hprod hG (n + 2)
   unfold rigidityLaurentGapTerm rigidityConvolutionGapTerm
-  rw [hcoeff]
+  rw [ha]
   simp only [exteriorDerivativeCoeff, norm_mul, norm_neg, Complex.norm_natCast,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos F.positive, mul_pow]
   have hn : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
   field_simp
-
 
 /-- The doubled degree-weighted squared products on the antidiagonal of
 degree `n + 2`. -/
@@ -286,13 +375,4 @@ theorem rigidity_gap_majorant_sum {a : ℕ → ℂ} {p W : ℝ} (ha1 : a 1 = 0)
   funext n
   simp [rigidityGapMajorant, d, q, Nat.add_assoc]
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.rigidity_filled_area
-#print axioms RigidityBubbles.rigidity_exterior_derivative_series
-#print axioms RigidityBubbles.rigidity_gap_laurent_sum
-#print axioms RigidityBubbles.rigidity_gap_positive
-#print axioms RigidityBubbles.rigidity_gap_term_eq_convolution
-#print axioms RigidityBubbles.rigidity_gap_term_le
-#print axioms RigidityBubbles.rigidity_gap_majorant_sum

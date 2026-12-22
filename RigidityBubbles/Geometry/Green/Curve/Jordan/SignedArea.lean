@@ -1,7 +1,8 @@
 module
 
-public import RigidityBubbles.Geometry.Green.Curve.Jordan.Area
-public import RigidityBubbles.Geometry.Green.Curve.Jordan.Interior
+public import RigidityBubbles.Geometry.Green.Curve.Area
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Separation
+public import RigidityBubbles.Geometry.Green.Curve.Jordan.Orientation
 public import RigidityBubbles.Geometry.Green.Curve.Jordan.WindingKernel
 public import RigidityBubbles.Geometry.Green.Curve.Jordan.WindingLifts
 public import RigidityBubbles.Geometry.Green.Curve.NullRange
@@ -16,8 +17,7 @@ public import Mathlib.MeasureTheory.VectorMeasure.Prod
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Curve/Jordan/SignedArea.lean (Git blob 319279e2b142e6b9e9dfa44ee7be6b3482ac91e5). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
@@ -28,7 +28,7 @@ open MeasureTheory
 
 namespace RigidityBubbles.Green
 
-/-- Source-port declaration `windingKernel_disk_integral`. -/
+/-- The winding kernel is integrable over a disc centred at the origin, and its integral is `π z`. -/
 theorem windingKernel_disk_integral (R : ℝ) (hR : 0 < R) (z : Point) (hz : ‖z‖ < R) :
     Integrable (windingKernel z) (volume.restrict (Metric.ball 0 R)) ∧
     (∀ i : Fin 2, Integrable (fun p ↦ windingKernel z p i)
@@ -41,7 +41,8 @@ theorem windingKernel_disk_integral (R : ℝ) (hR : 0 < R) (z : Point) (hz : ‖
     setIntegral_norm_windingKernel_ball_le R hR z hz,
     setIntegral_windingKernel_ball R z hz⟩
 
-/-- Source-port declaration `jordanBV_winding_integral`. -/
+/-- The winding number of a closed simple curve of bounded variation as a Stieltjes
+integral of the winding kernel, together with the facts needed to integrate it over the plane. -/
 theorem jordanBV_winding_integral (a b : ℝ) (hab : a < b) (x : ContinuousBVPaths a b)
     (hclosed : x.val ⟨a, le_rfl, hab.le⟩ = x.val ⟨b, hab.le, le_rfl⟩)
     (hinj : Set.InjOn x.val {t | (t : ℝ) < b}) :
@@ -272,7 +273,8 @@ private theorem setIntegral_ball_stieltjes_windingKernel {a b : ℝ} (x : Contin
     (μ := intervalStieltjesMeasure (continuousBVCoordinate x j))
     (B := ContinuousLinearMap.mul ℝ ℝ) Real.pi (fun t ↦ x.val t i)
 
-/-- Source-port declaration `curveArea_eq_jordanInterior_area`. -/
+/-- Green's theorem for a positively oriented Jordan curve of bounded variation: the
+signed area integral is the area of the bounded component. -/
 theorem curveArea_eq_jordanInterior_area (a b : ℝ) (hab : a ≤ b)
     (Γ : Set Point) (x : ContinuousBVPaths a b)
     (hx : IsOrientedJordanParametrization hab Γ true x.val) :
@@ -368,5 +370,3 @@ theorem curveArea_eq_jordanInterior_area (a b : ℝ) (hab : a ≤ b)
   rw [← hFunctional, hArea]
 
 end RigidityBubbles.Green
-
-#print axioms RigidityBubbles.Green.curveArea_eq_jordanInterior_area

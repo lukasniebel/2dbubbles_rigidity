@@ -1,9 +1,8 @@
 module
 
-public import RigidityBubbles.Conformal.ExteriorLevelSets
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Conformal.ExteriorAreaProof
 public import RigidityBubbles.Conformal.AnalyticInverse
-public import RigidityBubbles.Conformal.RigidityGap
 public import Mathlib.Analysis.Complex.Schwarz
 public import Mathlib.Analysis.Complex.RemovableSingularity
 
@@ -283,8 +282,6 @@ theorem exteriorMap_unique {E : Set ℂ} (F G : ExteriorMap E) :
     · rw [hpunct w hw hw0]
       exact hRGs w hw
   funext n
-  exact rigidity_diskSeries_unique hRFs hs n
-
-#print axioms exteriorMap_unique
+  exact diskSeries_unique hRFs hs n
 
 end RigidityBubbles

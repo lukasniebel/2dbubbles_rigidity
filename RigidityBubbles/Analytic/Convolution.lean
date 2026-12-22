@@ -15,7 +15,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
-
 /-! Coefficient infrastructure for the Hardy–Bergman estimate. -/
 
 @[expose] public section
@@ -85,7 +84,7 @@ theorem complex_sum_squares_bound (x : ℕ → ℂ) (n : ℕ) :
     · exact real_sum_squares_eq_imp_constant (fun i => (x i).re) n her j k hj hk
     · exact real_sum_squares_eq_imp_constant (fun i => (x i).im) n hei j k hj hk
 
-/-- Finite Cauchy–Schwarz with the equality implication needed for one coefficient. -/
+/-- Cauchy–Schwarz on one antidiagonal, with its equality case. -/
 theorem convolution_degree_bound (a b : ℕ → ℂ) (n : ℕ) :
     ENNReal.ofReal (‖diskConvolution a b n‖ ^ 2 / ((n : ℝ) + 1)) ≤
       convolutionDegreeMass a b n ∧
@@ -117,7 +116,6 @@ theorem convolution_degree_bound (a b : ℕ → ℂ) (n : ℕ) :
       have := (div_eq_iff (ne_of_gt hc)).1 hre
       simpa [diskConvolution, x, mul_comm] using this
     exact hb.2 hsq j k hj hk
-
 
 /-- Regroup the product of the two coefficient energies by total degree. -/
 theorem tsum_convolutionDegreeMass (a b : ℕ → ℂ) :
@@ -172,28 +170,72 @@ theorem eq_terms_of_tsum_eq_of_le {u v : ℕ → ENNReal}
   intro n
   exact le_antisymm (hle n) (tsub_eq_zero_iff_le.mp (tsum_eq_zero_iff.mp hzero n))
 
-
-/-- The first three coefficients force the second factor to vanish when every
-degree has equal products along its antidiagonal. -/
-theorem zero_coeff_of_const_antidiagonal {a b : ℕ → ℂ}
-    (ha0 : a 0 = 2) (ha1 : a 1 = 0) (ha2 : a 2 = b 0)
+/-- Two nonzero sequences whose products are constant along every antidiagonal are
+geometric with a common ratio and nonzero first terms. -/
+theorem geometric_of_const_antidiagonal {a b : ℕ → ℂ}
+    (ha : ∃ n, a n ≠ 0) (hb : ∃ n, b n ≠ 0)
     (hdiag : ∀ n j k : ℕ, j ≤ n → k ≤ n → a j * b (n - j) = a k * b (n - k)) :
-    ∀ n, b n = 0 := by
-  have hsq : b 0 * b 0 = 0 := by
-    simpa [ha1, ha2] using hdiag 2 2 1 (by decide) (by decide)
-  have hb0 : b 0 = 0 := mul_self_eq_zero.mp hsq
-  intro n
-  have hn := hdiag n 0 n (Nat.zero_le n) (le_refl n)
-  simpa [ha0, hb0] using hn
+    a 0 ≠ 0 ∧ b 0 ≠ 0 ∧
+      ∃ r : ℂ, (∀ n, a n = a 0 * r ^ n) ∧ ∀ n, b n = b 0 * r ^ n := by
+  obtain ⟨p, hp⟩ := ha
+  obtain ⟨q, hq⟩ := hb
+  have hpq : a p * b q ≠ 0 := mul_ne_zero hp hq
+  have h0 : a 0 * b (p + q) ≠ 0 := by
+    have h := hdiag (p + q) p 0 (Nat.le_add_right p q) (Nat.zero_le _)
+    rw [Nat.add_sub_cancel_left, Nat.sub_zero] at h
+    rwa [← h]
+  have h1 : a (p + q) * b 0 ≠ 0 := by
+    have h := hdiag (p + q) p (p + q) (Nat.le_add_right p q) le_rfl
+    rw [Nat.add_sub_cancel_left, Nat.sub_self] at h
+    rwa [← h]
+  have ha0 : a 0 ≠ 0 := left_ne_zero_of_mul h0
+  have hb0 : b 0 ≠ 0 := right_ne_zero_of_mul h1
+  have hratio : a 0 * b 1 = a 1 * b 0 := by
+    simpa using hdiag 1 0 1 (Nat.zero_le 1) le_rfl
+  refine ⟨ha0, hb0, a 1 / a 0, ?_, ?_⟩
+  · intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        have h := hdiag (n + 1) (n + 1) n le_rfl (Nat.le_succ n)
+        rw [Nat.sub_self, Nat.add_sub_cancel_left] at h
+        apply mul_right_cancel₀ hb0
+        rw [h, ih, pow_succ]
+        field_simp
+        linear_combination (a 1 / a 0) ^ n * hratio
+  · intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        have h := hdiag (n + 1) 0 1 (Nat.zero_le _) (Nat.succ_le_succ (Nat.zero_le n))
+        rw [Nat.sub_zero, Nat.add_sub_cancel] at h
+        apply mul_left_cancel₀ ha0
+        rw [h, ih, pow_succ]
+        field_simp
 
+/-- A geometric sequence with nonzero first term and finite energy has ratio of
+modulus below one. -/
+theorem norm_lt_one_of_geometric_coeffSqSum {a : ℕ → ℂ} {r : ℂ} (ha0 : a 0 ≠ 0)
+    (har : ∀ n, a n = a 0 * r ^ n) (ha : coeffSqSum a < ⊤) : ‖r‖ < 1 := by
+  by_contra hr
+  have hr1 : 1 ≤ ‖r‖ := not_lt.mp hr
+  have hc : 0 < ENNReal.ofReal (‖a 0‖ ^ 2) :=
+    ENNReal.ofReal_pos.mpr (pow_pos (norm_pos_iff.mpr ha0) 2)
+  have hle : (∑' _ : ℕ, ENNReal.ofReal (‖a 0‖ ^ 2)) ≤ coeffSqSum a := by
+    refine tsum_le_tsum fun n => ENNReal.ofReal_le_ofReal ?_
+    rw [har n, norm_mul, norm_pow, mul_pow]
+    exact le_mul_of_one_le_right (sq_nonneg _) (one_le_pow₀ (one_le_pow₀ hr1))
+  rw [ENNReal.tsum_const_eq_top_of_ne_zero hc.ne'] at hle
+  exact absurd (hle.trans_lt ha) (lt_irrefl _)
 
-/-- Equality in the product estimate forces the quadratic tail to vanish. -/
-theorem weightedCoeffSqSum_convolution_eq_forces_zero {a b : ℕ → ℂ}
-    (ha0 : a 0 = 2) (ha1 : a 1 = 0) (ha2 : a 2 = b 0)
+/-- Equality in the product estimate for two nonzero sequences of finite energy
+makes both geometric with a common ratio in the open unit disk. -/
+theorem weightedCoeffSqSum_convolution_eq_geometric {a b : ℕ → ℂ}
+    (ha0 : ∃ n, a n ≠ 0) (hb0 : ∃ n, b n ≠ 0)
     (ha : coeffSqSum a < ⊤) (hb : coeffSqSum b < ⊤)
     (heq : weightedCoeffSqSum (diskConvolution a b) = coeffSqSum a * coeffSqSum b) :
-    ∀ n, b n = 0 := by
-  apply zero_coeff_of_const_antidiagonal ha0 ha1 ha2
+    a 0 ≠ 0 ∧ b 0 ≠ 0 ∧
+      ∃ r : ℂ, ‖r‖ < 1 ∧ (∀ n, a n = a 0 * r ^ n) ∧ ∀ n, b n = b 0 * r ^ n := by
   have hm : (∑' n, convolutionDegreeMass a b n) < ⊤ := by
     rw [tsum_convolutionDegreeMass]
     exact ENNReal.mul_lt_top ha hb
@@ -202,9 +244,8 @@ theorem weightedCoeffSqSum_convolution_eq_forces_zero {a b : ℕ → ℂ}
     rwa [tsum_convolutionDegreeMass]
   have hterms := eq_terms_of_tsum_eq_of_le
     (fun n => (convolution_degree_bound a b n).1) hm hs
-  exact fun n => (convolution_degree_bound a b n).2 (hterms n)
+  obtain ⟨ha', hb', r, har, hbr⟩ := geometric_of_const_antidiagonal ha0 hb0
+    (fun n => (convolution_degree_bound a b n).2 (hterms n))
+  exact ⟨ha', hb', r, norm_lt_one_of_geometric_coeffSqSum ha' har ha, har, hbr⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.weightedCoeffSqSum_convolution_le
-#print axioms RigidityBubbles.weightedCoeffSqSum_convolution_eq_forces_zero

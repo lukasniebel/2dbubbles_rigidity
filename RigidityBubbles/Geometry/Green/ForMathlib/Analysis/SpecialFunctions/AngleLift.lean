@@ -8,8 +8,7 @@ public import Mathlib.Topology.Separation.CompletelyRegular
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/ForMathlib/Analysis/SpecialFunctions/AngleLift.lean (Git blob e11f4a789831294e9bf0233ae17a6335b44c4585). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

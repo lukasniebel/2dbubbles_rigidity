@@ -2,7 +2,7 @@ module
 
 public import RigidityBubbles.Conformal.ExteriorTopology
 public import RigidityBubbles.Conformal.ExteriorAnalytic
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Conformal.JordanInjection
 public import RigidityBubbles.Analytic.Basic
 public import Mathlib.Topology.ExtendFrom
@@ -97,7 +97,7 @@ theorem conformal_short_crosscut {U : Set ℂ} (hU : IsOpen U)
     rw [himage] at hm
     exact hm.1
   obtain ⟨v, hderiv, hvc, hvsq⟩ := diskCrosscut_velocity_energy hf hζ hr.1 hr₂
-  obtain ⟨hv, hlength⟩ := integrableOn_speed_of_small_square hab hε hvc
+  obtain ⟨hv, hlength⟩ := integrableOn_speed_of_small_square hε hvc
     (hvsq.trans_lt hsmall)
   obtain ⟨η, hη, heq, hinc⟩ := continuous_extension_of_integrable_velocity hab hderiv hv
   have hηinj : Set.InjOn η (Set.Ioo a b) := (hb.injOn.comp hγinj hγmap).congr heq.symm
@@ -166,7 +166,7 @@ theorem conformal_jordan_small_cap {U : Set ℂ} (hU : IsOpen U)
 /-- Small cap images give a continuous extension, and properness and compactness
 identify its sphere image as the entire target frontier. -/
 theorem conformal_extension_of_small_caps {U : Set ℂ} (hU : IsOpen U)
-    (_hbounded : Bornology.IsBounded U) {f : ℂ → ℂ}
+    {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f unitDisk) (hb : Set.BijOn f unitDisk U)
     (hcaps : ∀ ζ ∈ Metric.sphere (0 : ℂ) 1, ∀ ε > 0,
       ∃ δ > 0, ∀ z ∈ unitDisk, ∀ w ∈ unitDisk,
@@ -254,7 +254,7 @@ theorem conformal_jordan_extension {U : Set ℂ} (hU : IsOpen U)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f unitDisk) (hb : Set.BijOn f unitDisk U) :
     ∃ G : ℂ → ℂ, ContinuousOn G (Metric.closedBall (0 : ℂ) 1) ∧
       Set.EqOn G f unitDisk ∧ Set.BijOn G (Metric.sphere (0 : ℂ) 1) (frontier U) := by
-  obtain ⟨G, hG, heq, hImage⟩ := conformal_extension_of_small_caps hU hbounded hf hb
+  obtain ⟨G, hG, heq, hImage⟩ := conformal_extension_of_small_caps hU hf hb
     (fun ζ hζ ε hε => conformal_jordan_small_cap hU hbounded hJ hf hb hζ hε)
   refine ⟨G, hG, heq, ?_⟩
   refine ⟨?_, conformal_jordan_extension_injOn hU hbounded hJ hf hb hG heq hImage, ?_⟩
@@ -450,10 +450,19 @@ theorem exterior_jordan_extension {E : Set ℂ} (hE : FilledRectifiableJordanSet
   intro z hz
   exact (congrArg Inv.inv (hext z hz)).trans (inv_inv _)
 
-end RigidityBubbles
+/-- If the origin lies inside the omitted set, the boundary extension of the exterior
+map has no zeros. -/
+theorem exterior_extension_ne_zero {E : Set ℂ} (hzero : (0 : ℂ) ∈ interior E)
+    (F : ExteriorMap E) {Φ : ℂ → ℂ} (heq : Set.EqOn Φ F.φ exteriorDisk)
+    (hb : Set.BijOn Φ (Metric.sphere (0 : ℂ) 1) (frontier E)) :
+    ∀ z : ℂ, 1 ≤ ‖z‖ → Φ z ≠ 0 := by
+  intro z hz h0
+  rcases lt_or_eq_of_le hz with hlt | hnorm
+  · have h := F.bijective.mapsTo (show z ∈ exteriorDisk from hlt)
+    rw [← heq (show z ∈ exteriorDisk from hlt), h0] at h
+    exact h (interior_subset hzero)
+  · have h := hb.mapsTo (mem_sphere_zero_iff_norm.mpr hnorm.symm)
+    rw [h0] at h
+    exact h.2 hzero
 
-#print axioms RigidityBubbles.conformal_short_crosscut
-#print axioms RigidityBubbles.conformal_jordan_small_cap
-#print axioms RigidityBubbles.conformal_extension_of_small_caps
-#print axioms RigidityBubbles.conformal_jordan_extension_injOn
-#print axioms RigidityBubbles.exterior_jordan_extension
+end RigidityBubbles

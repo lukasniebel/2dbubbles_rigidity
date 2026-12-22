@@ -94,7 +94,7 @@ private theorem rigidity_herglotz_average_eq_cauchy (v : ℂ → ℝ)
 
 /-- Conversion of the differentiated Cauchy integral into an angular average. -/
 private theorem rigidity_cauchy_derivative_eq_average (v : ℂ → ℝ)
-    (w : ℂ) (_hw : w ∈ Metric.ball 0 1) :
+    (w : ℂ) :
     (Real.pi * Complex.I)⁻¹ *
         circleIntegral (fun ζ : ℂ => (ζ - w) ^ (-2 : ℤ) * (v ζ : ℂ)) 0 1 =
       Real.circleAverage (fun ζ : ℂ => 2 * ζ * (v ζ : ℂ) / (ζ - w)^2) 0 1 := by
@@ -177,7 +177,7 @@ theorem rigidity_disk_poisson_complex_partial (v : ℂ → ℝ)
   have hd := Complex.hasDerivAt_circleIntegral_sub_inv_smul hf hnot
   have hA : HasDerivAt A
       (Real.circleAverage (fun ζ : ℂ => 2 * ζ * (v ζ : ℂ) / (ζ - ξ)^2) 0 1) ξ := by
-    have hc := rigidity_cauchy_derivative_eq_average v ξ hξ
+    have hc := rigidity_cauchy_derivative_eq_average v ξ
     rw [← hc]
     simpa only [A, smul_eq_mul] using
       ((hd.const_mul (Real.pi * Complex.I)⁻¹).sub_const
@@ -188,9 +188,6 @@ theorem rigidity_disk_poisson_complex_partial (v : ℂ → ℝ)
       rigidity_herglotz_average_eq_cauchy v hcont w hw]
   rw [rigidity_complex_partial_of_analytic_real_part v A ξ hA.differentiableAt he,
     hA.deriv]
-
-
-#print axioms rigidity_disk_poisson_complex_partial
 
 /-- Squared distance from a point on the unit circle to a radial point. -/
 private theorem rigidity_unit_circle_radial_norm (ζ : ℂ) (r : ℝ) (hζ : ‖ζ‖ = 1) :
@@ -351,11 +348,6 @@ theorem rigidity_quadratic_circle_kernel_trace
         (f := fun ζ : ℂ => ((b p ζ / ‖ζ - 1‖^2 : ℝ) : ℂ)) (c := 0) (R := 1)).symm
   rw [heq]
   with_unfolding_all exact hscale
-
-#print axioms rigidity_unit_circle_radial_norm
-#print axioms rigidity_quadratic_kernel_bound
-#print axioms rigidity_unit_circle_kernel_endpoint
-#print axioms rigidity_quadratic_circle_kernel_trace
 
 end RigidityBubbles
 
@@ -553,8 +545,6 @@ theorem rigidity_boundary_normal_on_frontier (D : JordanInterior) :
     · simpa [abs_of_pos hrpos] using hdist
   exact ⟨⟨ρ, hρ, n, hncont, hunit, hncurve, hinner, houter, hnearest⟩⟩
 
-#print axioms rigidity_boundary_normal_on_frontier
-
 /-- Quadratic estimate on each exterior tangent circle for signed data in
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_tangent_circle_quadratic (D : JordanInterior)
@@ -613,8 +603,6 @@ theorem rigidity_exterior_tangent_circle_quadratic (D : JordanInterior)
   have hb := hu p hp _ hclosed
   rw [hratio] at hb
   exact le_trans hb hlog
-
-#print axioms rigidity_exterior_tangent_circle_quadratic
 
 open scoped Classical in
 /-- A joint radial limit gives an unrestricted continuous extension by passing
@@ -702,7 +690,6 @@ private theorem rigidity_tangent_disk_trace_continuous (D : JordanInterior)
 theorem rigidity_tangent_disk_gradient_trace (D : JordanInterior)
     (T : RigidityTangentGeometry D) (u : ℂ → ℝ)
     (hcont : Continuous u) (hharm : HarmonicOnNhd u D.exterior)
-    (_hzero : ∀ p ∈ range D.curve, u p = 0)
     (hbarrier : ∀ p ∈ range D.curve, ∀ w ∈ closure D.exterior,
       |u w| ≤ 2 * Real.log
         (‖w - (p - (T.radius : ℂ) * T.normal p)‖ / T.radius)) :
@@ -974,8 +961,6 @@ theorem rigidity_tangent_disk_gradient_trace (D : JordanInterior)
       exact hext (frontier_subset_closure hfront)
     simpa [P, hnot] using hradial p hp
 
-#print axioms rigidity_tangent_disk_gradient_trace
-
 /-- Strict positivity of the signed trace under strict interior positivity,
 for `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_tangent_disk_gradient_positive (D : JordanInterior)
@@ -1041,7 +1026,5 @@ theorem rigidity_tangent_disk_gradient_positive (D : JordanInterior)
   exact mul_pos (div_pos (by norm_num) T.radius_pos)
     (mul_pos (inv_pos.mpr Real.two_pi_pos)
       (intervalIntegral.intervalIntegral_pos_of_pos_on hint hstrict Real.two_pi_pos))
-
-#print axioms rigidity_tangent_disk_gradient_positive
 
 end RigidityBubbles

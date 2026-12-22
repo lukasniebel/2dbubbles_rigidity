@@ -70,8 +70,6 @@ theorem exteriorDerivative_from_regular_part {E : Set ℂ} (F : ExteriorMap E)
   field_simp [hz0]
   ring
 
-#print axioms exteriorDerivative_from_regular_part
-
 /-- Termwise differentiation of a convergent scalar disk series. -/
 theorem diskSeries_deriv {f : ℂ → ℂ} {a : ℕ → ℂ} (h : DiskSeries f a) :
     DiskSeries (deriv f) (fun n => ((n + 1 : ℕ) : ℂ) * a (n + 1)) := by
@@ -107,6 +105,28 @@ theorem diskSeries_deriv {f : ℂ → ℂ} {a : ℕ → ℂ} (h : DiskSeries f a
     simp [Nat.cast_add, mul_assoc, mul_comm, mul_left_comm]
   · simp
 
+/-- A disk series has unique coefficients. -/
+theorem diskSeries_unique {f : ℂ → ℂ} {a b : ℕ → ℂ}
+    (ha : DiskSeries f a) (hb : DiskSeries f b) : ∀ n, a n = b n := by
+  intro n
+  induction n generalizing f a b with
+  | zero =>
+      have h0 : (0 : ℂ) ∈ unitDisk := by simp [unitDisk]
+      have hsa : HasSum (fun k : ℕ => a k * (0 : ℂ) ^ k) (a 0) := by
+        convert hasSum_single 0 (fun k hk => ?_) using 1
+        · simp
+        · simp [zero_pow hk]
+      have hsb : HasSum (fun k : ℕ => b k * (0 : ℂ) ^ k) (b 0) := by
+        convert hasSum_single 0 (fun k hk => ?_) using 1
+        · simp
+        · simp [zero_pow hk]
+      exact ((ha 0 h0).unique hsa).symm.trans ((hb 0 h0).unique hsb)
+  | succ n ih =>
+      have he := ih (diskSeries_deriv ha) (diskSeries_deriv hb)
+      have hn : (((n + 1 : ℕ) : ℂ)) ≠ 0 := by
+        exact_mod_cast (Nat.ne_of_gt (Nat.zero_lt_succ n))
+      exact mul_left_cancel₀ hn he
+
 theorem exteriorDerivative_diskSeries {E : Set ℂ} (F : ExteriorMap E) :
     ∃ D : ℂ → ℂ, DiskSeries D (exteriorDerivativeCoeff F) ∧
       ∀ z ∈ exteriorDisk, deriv F.φ z = (F.c : ℂ) * D z⁻¹ := by
@@ -123,8 +143,6 @@ theorem exteriorDerivative_diskSeries {E : Set ℂ} (F : ExteriorMap E) :
     · simp [D, exteriorDerivativeCoeff, Finset.sum_range_succ]
   · intro z hz
     simpa [D] using exteriorDerivative_from_regular_part F R hR hregular hz
-
-#print axioms exteriorDerivative_diskSeries
 
 /-- On a smaller disk the squared coefficient terms form a summable real series. -/
 theorem diskSeries_squared_summable {f : ℂ → ℂ} {a : ℕ → ℂ}
@@ -302,9 +320,6 @@ theorem complex_hasDerivAt_real_det {f : ℂ → ℂ} {z d : ℂ}
   rw [h.complexToReal_fderiv.fderiv]
   exact complex_mul_real_det d
 
-#print axioms complex_mul_real_det
-#print axioms complex_hasDerivAt_real_det
-
 /-- The difference of two exterior levels is exactly the image of the
 half-open annulus. No boundary-null assumption is needed for this identity. -/
 theorem exteriorLevel_sdiff_eq_image_annulus {E : Set ℂ} (F : ExteriorMap E)
@@ -334,9 +349,7 @@ theorem exteriorLevel_sdiff_eq_image_annulus {E : Set ℂ} (F : ExteriorMap E)
       apply h
       exact ⟨z, hzr, rfl⟩
 
-#print axioms exteriorLevel_sdiff_eq_image_annulus
-
-theorem exteriorAnnulus_jacobian {E : Set ℂ} (hE : IsCompact E) (F : ExteriorMap E)
+theorem exteriorAnnulus_jacobian {E : Set ℂ} (F : ExteriorMap E)
     {r R : ℝ} (hr : 1 < r) (hrR : r < R) :
     (volume (exteriorLevel F R)).toReal - (volume (exteriorLevel F r)).toReal =
       (∫⁻ z in {z : ℂ | r < ‖z‖ ∧ ‖z‖ ≤ R},
@@ -373,18 +386,16 @@ theorem exteriorAnnulus_jacobian {E : Set ℂ} (hE : IsCompact E) (F : ExteriorM
     obtain ⟨w, hw, rfl⟩ := hzR
     exact ⟨w, lt_trans hrR hw, rfl⟩
   have hfinR : volume (exteriorLevel F R) ≠ ⊤ :=
-    ne_of_lt ((exteriorLevel_isCompact hE F (lt_trans hr hrR)).measure_lt_top)
+    ne_of_lt ((exteriorLevel_isCompact F (lt_trans hr hrR)).measure_lt_top)
   have hfinr : volume (exteriorLevel F r) ≠ ⊤ :=
-    ne_of_lt ((exteriorLevel_isCompact hE F hr).measure_lt_top)
+    ne_of_lt ((exteriorLevel_isCompact F hr).measure_lt_top)
   have hdiff : volume (exteriorLevel F R \ exteriorLevel F r) =
       volume (exteriorLevel F R) - volume (exteriorLevel F r) :=
-    measure_sdiff hsub (exteriorLevel_isCompact hE F hr).isClosed.measurableSet.nullMeasurableSet hfinr
+    measure_sdiff hsub (exteriorLevel_isCompact F hr).isClosed.measurableSet.nullMeasurableSet hfinr
   have hreal := congrArg ENNReal.toReal hdiff
   rw [ENNReal.toReal_sub_of_le (measure_mono hsub) hfinR] at hreal
   rw [exteriorLevel_sdiff_eq_image_annulus F hr hrR, hJ] at hreal
   exact hreal.symm
-
-#print axioms exteriorAnnulus_jacobian
 
 /-- The derivative-square density is continuous throughout the exterior disk. -/
 theorem exteriorDerivative_normSq_continuousOn {E : Set ℂ} (F : ExteriorMap E) :
@@ -420,23 +431,6 @@ theorem exteriorDerivative_normSq_lintegral_toReal {E : Set ℂ} (F : ExteriorMa
   apply integral_eq_lintegral_of_nonneg_ae
   · exact Filter.Eventually.of_forall (fun z => sq_nonneg _)
   · exact (exteriorDerivative_normSq_integrableOn_annulus F hr).aestronglyMeasurable
-
-/-- The radial circle-average integrand is continuous on a compact exterior interval. -/
-theorem exteriorDerivative_circleAverage_continuousOn {E : Set ℂ} (F : ExteriorMap E)
-    {r R : ℝ} (hr : 1 < r) :
-    ContinuousOn (fun s : ℝ => s * Real.circleAverage
-      (fun z : ℂ => ‖deriv F.φ z‖ ^ 2) 0 s) (Set.Icc r R) := by
-  have hc : ContinuousOn (fun z : ℂ => ‖deriv F.φ z‖ ^ 2)
-      {z : ℂ | ‖z - 0‖ ∈ Set.Icc r R} := by
-    apply (exteriorDerivative_normSq_continuousOn F).mono
-    intro z hz
-    change 1 < ‖z‖
-    exact lt_of_lt_of_le hr (by simpa using hz.1)
-  have hmean := Real.ContinuousOn.circleAverage hc (c := (0 : ℂ)) (fun s hs => le_trans (by linarith) hs.1)
-  exact continuousOn_id.mul hmean
-
-#print axioms exteriorDerivative_normSq_lintegral_toReal
-#print axioms exteriorDerivative_circleAverage_continuousOn
 
 /-- Polar change of variables for a measurable planar set. -/
 theorem setIntegral_eq_polar (A : Set ℂ) (hA : MeasurableSet A) (f : ℂ → ℝ) :
@@ -747,23 +741,4 @@ theorem exteriorDampedCoeff_tsum_tendsto_zero {E : Set ℂ} (F : ExteriorMap E) 
     exact div_le_div_of_nonneg_left hw hp hpow
   simpa using (tendsto_tsum_of_dominated_convergence hs hpoint hbound)
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.diskSeries_squared_summable
-#print axioms RigidityBubbles.circleAverage_inv_reciprocal
-#print axioms RigidityBubbles.exteriorDerivative_circleAverage_reciprocal
-#print axioms RigidityBubbles.exteriorDerivative_circleAverage
-#print axioms RigidityBubbles.exteriorDampedCoeff_summable
-#print axioms RigidityBubbles.exteriorDampedCoeff_tsum_tendsto_zero
-#print axioms RigidityBubbles.setIntegral_eq_polar
-#print axioms RigidityBubbles.polar_angle_eq_circleAverage
-#print axioms RigidityBubbles.exteriorAnnulus_polar_real
-#print axioms RigidityBubbles.exteriorAnnulus_polar
-#print axioms RigidityBubbles.exteriorDerivative_coeffSeries_summable
-#print axioms RigidityBubbles.exteriorAnnulus_coefficient_bound
-#print axioms RigidityBubbles.exteriorAnnulus_single_coefficient
-#print axioms RigidityBubbles.intervalIntegrable_tsum_of_summable_bound
-#print axioms RigidityBubbles.intervalIntegral_tsum_of_summable_bound
-#print axioms RigidityBubbles.exteriorAnnulus_coeffSeries_integral
-#print axioms RigidityBubbles.exteriorAnnulus_integrate_coeffs

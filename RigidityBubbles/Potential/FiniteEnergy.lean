@@ -60,7 +60,4 @@ theorem bubbleFunctional_eq_real_of_finite (E : Set ℂ) (We : ℝ)
     congr 1
     ring
 
-#print axioms logEnergy_finite_of_capacity
-#print axioms bubbleFunctional_eq_real_of_finite
-
 end RigidityBubbles

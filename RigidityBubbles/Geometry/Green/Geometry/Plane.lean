@@ -7,15 +7,15 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Geometry/Plane.lean (Git blob ed360a81cef159559f55b74f12fad0d359237b1a). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+Declarations that this project does not use have been removed.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
 
 namespace RigidityBubbles.Green
 
-/-- Source-port declaration `Point`. -/
+/-- The Euclidean plane in coordinates. -/
 abbrev Point := EuclideanSpace ℝ (Fin 2)
 
 /-- The squared norm of a planar point in coordinates. -/
@@ -31,11 +31,5 @@ theorem Point.abs_inner_coords_le (w d : Point) :
     ring
   rw [← hinner]
   exact abs_real_inner_le_norm w d
-
-
-/-- Each coordinate of a planar point is bounded by its norm. -/
-theorem Point.abs_apply_le_norm (z : Point) (i : Fin 2) : |z i| ≤ ‖z‖ := by
-  simpa [PiLp.norm_single, EuclideanSpace.inner_single_right] using
-    abs_real_inner_le_norm z (EuclideanSpace.single i (1 : ℝ))
 
 end RigidityBubbles.Green

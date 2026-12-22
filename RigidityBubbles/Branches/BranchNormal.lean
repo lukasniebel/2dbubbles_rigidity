@@ -47,7 +47,7 @@ theorem cw_normal_lift {f : ℂ → ℂ} {z : ℂ} (ha : AnalyticAt ℂ f z)
     exact ht.eventually (ha.hasStrictDerivAt.eventually_right_inverse hd)
 
 /-- The logarithm of the radius has derivative the radial speed at a unit point. -/
-theorem cw_log_radius_derivative {q : ℝ → ℂ} {a : ℝ} (_ha : 0 < a)
+theorem cw_log_radius_derivative {q : ℝ → ℂ} {a : ℝ}
     (hz : ‖q 0‖ = 1) (hd : HasDerivAt q (q 0 / ↑a) 0) :
     HasDerivAt (fun r => Real.log ‖q r‖) a⁻¹ 0 := by
   have hinner : inner ℝ (q 0) (q 0 / ↑a) = a⁻¹ := by
@@ -88,7 +88,7 @@ theorem CWRegular.normal_approach {f : ℂ → ℂ} (hf : CWRegular f)
   obtain ⟨q, hq, hq', he⟩ := cw_normal_lift (hf.analytic z hz.ge) hd
   have h0 : ‖q 0‖ = 1 := by rw [hq, hz]
   have hs := cw_log_radius_outside (inv_pos.mpr hp) h0
-    (cw_log_radius_derivative hp h0 (by rw [hq]; exact hq')) ε hε
+    (cw_log_radius_derivative h0 (by rw [hq]; exact hq')) ε hε
   obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp (he.and hs)
   refine ⟨δ, hδ, fun r hr hrδ => ?_⟩
   obtain ⟨h1, h2⟩ := h (y := r) (by simpa [Real.dist_eq, abs_of_pos hr] using hrδ)

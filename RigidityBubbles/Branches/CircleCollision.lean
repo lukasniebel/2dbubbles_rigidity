@@ -15,7 +15,7 @@ rewrites the divided-difference numerator as a quadratic, and relates its
 unit-modulus roots to the real pinching equation. Main declarations are
 `branch_unit_circle_pair_angles`, `branch_geom_sum_eq_chebyshev`,
 `branch_pinch_equation_of_unit_root`, and the two collision implications.
-These identities support the verified collision and continuation proof of Lemma 4.1.
+They are used in the proof of Lemma 4.1.
 -/
 
 @[expose] public section
@@ -318,13 +318,5 @@ theorem branch_pinch_equation_of_circle_collision (m : ℕ) (hm : 2 ≤ m) {b : 
     simpa only [Complex.ofReal_mul, Complex.ofReal_natCast] using
       Complex.norm_exp_ofReal_mul_I ((m : ℝ) * φ)
   exact ⟨θ, hθ, branch_pinch_equation_of_unit_root hb hsmall ht hnum⟩
-
-
-#print axioms branch_unit_circle_pair_angles
-#print axioms branch_geom_sum_eq_chebyshev
-#print axioms branch_collision_numerator_on_circle
-#print axioms branch_pinch_equation_of_unit_root
-#print axioms branch_circle_exp_pair_ne
-#print axioms branch_mean_angle_of_pinch_equation
 
 end RigidityBubbles

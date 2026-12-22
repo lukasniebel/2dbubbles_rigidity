@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Analysis.Normed.Group.Bounded
 
-/-! Gaussian approximation and compactness for the frozen logarithmic energy. -/
+/-! Gaussian approximation and compactness for the logarithmic energy. -/
 
 @[expose] public section
 
@@ -24,7 +24,7 @@ open scoped Topology
 
 namespace RigidityBubbles
 
-/-- Mixed integral of the frozen shifted kernel. -/
+/-- Mixed integral of the shifted logarithmic kernel. -/
 def shiftedLogPairIntegral (E : Set ℂ) (μ ν : ProbabilityMeasure ℂ) : ENNReal :=
   ∫⁻ x, ∫⁻ y, shiftedLogKernel E x y ∂(ν : Measure ℂ) ∂(μ : Measure ℂ)
 
@@ -109,36 +109,6 @@ theorem gaussian_kernel_convolution {t : ℝ} (ht : 0 < t) (x y : ℂ) :
         (integral_add_right_eq_self (μ := (volume : Measure ℂ))
           (fun w : ℂ => Real.exp (-(4 * t) * ‖w‖ ^ 2)) (-m))
     _ = _ := by rw [planar_gaussian_integral (by positivity : 0 < 4 * t)]
-
-/-- Every fixed Gaussian section is integrable against a finite measure. -/
-theorem gaussian_section_integrable {t : ℝ} (ht : 0 ≤ t) (w : ℂ)
-    (μ : Measure ℂ) [IsFiniteMeasure μ] :
-    Integrable (fun x : ℂ => Real.exp (-(2 * t) * dist x w ^ 2)) μ := by
-  have hc : Continuous (fun x : ℂ => Real.exp (-(2 * t) * dist x w ^ 2)) := by
-    fun_prop
-  refine Integrable.of_bound hc.aestronglyMeasurable 1 ?_
-  apply Filter.Eventually.of_forall
-  intro x
-  rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
-  apply Real.exp_le_one_iff.mpr
-  have hsq : 0 ≤ dist x w ^ 2 := sq_nonneg _
-  nlinarith
-
-/-- Gaussian averages of a probability measure lie between zero and one. -/
-theorem gaussian_section_average_bounds {t : ℝ} (ht : 0 ≤ t) (w : ℂ)
-    (μ : ProbabilityMeasure ℂ) :
-    0 ≤ (∫ x, Real.exp (-(2 * t) * dist x w ^ 2) ∂(μ : Measure ℂ)) ∧
-      (∫ x, Real.exp (-(2 * t) * dist x w ^ 2) ∂(μ : Measure ℂ)) ≤ 1 := by
-  constructor
-  · exact integral_nonneg fun x => (Real.exp_pos _).le
-  · calc
-      _ ≤ ∫ _ : ℂ, (1 : ℝ) ∂(μ : Measure ℂ) := by
-        apply integral_mono (gaussian_section_integrable ht w _) (integrable_const 1)
-        intro x
-        apply Real.exp_le_one_iff.mpr
-        have hs := sq_nonneg (dist x w)
-        nlinarith
-      _ = 1 := by simp
 
 /-- The integrated square difference controls the mixed integral whenever
 all three products are integrable. -/
@@ -520,8 +490,6 @@ theorem gaussianPairIntegral_weighted_comparison {t D : ℝ} (ht : 0 < t)
   have hd := div_le_div_of_nonneg_right hn (show 0 ≤ 2 * t by positivity)
   convert hd using 1 <;> ring
 
-#print axioms gaussianPairIntegral_weighted_comparison
-
 /-- The finite truncation is nonnegative on a compact support. -/
 theorem shiftedLogTruncation_nonneg_on_compact {E : Set ℂ} (hE : IsCompact E)
     (n : ℕ) {x y : ℂ} (hx : x ∈ E) (hy : y ∈ E) :
@@ -537,8 +505,6 @@ theorem shiftedLogTruncation_nonneg_on_compact {E : Set ℂ} (hE : IsCompact E)
   intro t ht
   exact shiftedLog_integrand_nonneg (dist_le_energyScale_of_isCompact hE hx hy)
     (le_trans ha.le ht.1)
-
-#print axioms shiftedLogTruncation_nonneg_on_compact
 
 /-- A probability measure supported on a compact set belongs to that set almost everywhere. -/
 theorem supportedProbability_ae_mem {E : Set ℂ} (hE : IsCompact E)
@@ -577,57 +543,6 @@ theorem shiftedLogTruncation_lintegral_eq_ofReal {E : Set ℂ} (hE : IsCompact E
   apply lintegral_congr_ae
   filter_upwards [hnonneg] with x hx'
   exact (ofReal_integral_eq_lintegral_ofReal (hsec x) hx').symm
-
-/-- A single integral against a finite measure commutes with the truncated
-positive-time integral. -/
-theorem shiftedLogTruncation_integral_swap (E : Set ℂ) (n : ℕ)
-    (μ : Measure ℂ) [IsFiniteMeasure μ] (x : ℂ) :
-    (∫ y, shiftedLogTruncation E n x y ∂μ) =
-      ∫ t in (1 / ((n : ℝ) + 1))..((n : ℝ) + 1),
-        ∫ y, (Real.exp (-t * dist x y ^ 2) - Real.exp (-t * energyScale E ^ 2)) / (2 * t) ∂μ := by
-  let N : ℝ := (n : ℝ) + 1
-  let l : ℝ := 1 / N
-  let F : ℝ → ℂ → ℝ := fun t y =>
-    (Real.exp (-t * dist x y ^ 2) - Real.exp (-t * energyScale E ^ 2)) / (2 * t)
-  have hN : 1 ≤ N := by dsimp [N]; have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith
-  have hNpos : 0 < N := by linarith
-  have hlpos : 0 < l := by dsimp [l]; positivity
-  have hlN : l ≤ N := by
-    dsimp [l]
-    apply (div_le_iff₀ hNpos).2
-    nlinarith
-  have hbound : ∀ t ∈ Set.uIoc l N, ∀ y, ‖F t y‖ ≤ N := by
-    intro t ht y
-    rw [Set.uIoc_of_le hlN] at ht
-    have htpos : 0 < t := lt_trans hlpos ht.1
-    have htN : 1 ≤ N * t := by
-      have hh := (div_le_iff₀ hNpos).1 (le_of_lt ht.1)
-      nlinarith
-    have hA0 : 0 ≤ Real.exp (-t * dist x y ^ 2) := (Real.exp_pos _).le
-    have hB0 : 0 ≤ Real.exp (-t * energyScale E ^ 2) := (Real.exp_pos _).le
-    have hA1 : Real.exp (-t * dist x y ^ 2) ≤ 1 := by
-      apply Real.exp_le_one_iff.mpr
-      nlinarith [sq_nonneg (dist x y)]
-    have hB1 : Real.exp (-t * energyScale E ^ 2) ≤ 1 := by
-      apply Real.exp_le_one_iff.mpr
-      nlinarith [sq_nonneg (energyScale E)]
-    dsimp [F]
-    rw [abs_div, abs_of_pos (show 0 < 2 * t by positivity)]
-    apply (div_le_iff₀ (show 0 < 2 * t by positivity)).2
-    have hnum : |Real.exp (-t * dist x y ^ 2) - Real.exp (-t * energyScale E ^ 2)| ≤ 1 := by
-      apply abs_le.mpr
-      constructor <;> linarith
-    nlinarith
-  have hm : Measurable (Function.uncurry F) := by dsimp [F, Function.uncurry]; fun_prop
-  have : IsFiniteMeasure (volume.restrict (Set.uIoc l N)) := by
-    rw [Set.uIoc_of_le hlN]
-    infer_instance
-  have hf : Integrable (Function.uncurry F) ((volume.restrict (Set.uIoc l N)).prod μ) := by
-    apply Integrable.of_bound (C := N) hm.aestronglyMeasurable
-    apply (Measure.ae_prod_iff_ae_ae (measurableSet_le hm.norm measurable_const)).2
-    filter_upwards [ae_restrict_mem measurableSet_uIoc] with t ht
-    exact Filter.Eventually.of_forall (hbound t ht)
-  simpa [shiftedLogTruncation, F, l, N] using (intervalIntegral_integral_swap hf).symm
 
 /-- The shifted Gaussian is jointly integrable over the truncation interval and a finite measure on pairs. -/
 theorem shiftedLogIntegrand_integrable_time_prod (E : Set ℂ) (n : ℕ)
@@ -681,7 +596,6 @@ theorem shiftedLogIntegrand_integrable_time_prod (E : Set ℂ) (n : ℕ)
     exact Filter.Eventually.of_forall (hbound t ht)
   exact hf
 
-
 /-- Averaging the shifted Gaussian over a product probability preserves its reference term. -/
 theorem shiftedLogIntegrand_integral_prod_eq_weighted (E : Set ℂ) {t : ℝ} (ht : 0 ≤ t)
     (μ ν : ProbabilityMeasure ℂ) :
@@ -706,7 +620,6 @@ theorem shiftedLogIntegrand_integral_prod_eq_weighted (E : Set ℂ) {t : ℝ} (h
     simpa [ρ, G, gaussianPairIntegral] using (integral_prod G hG)
   rw [hGP]
   simp [ρ, integral_const]
-
 
 /-- The real double integral of a truncation is an interval integral of weighted Gaussian averages. -/
 theorem shiftedLogTruncation_integral_eq_weighted_gaussian (E : Set ℂ) (n : ℕ)
@@ -955,7 +868,7 @@ theorem energyScale_le_of_subset_compact {E K : Set ℂ} (hK : IsCompact K)
 /-- On the smaller compact support, changing scale adds one nonnegative
 constant to the extended logarithmic kernel. -/
 theorem shiftedLogKernel_scale_shift {E K : Set ℂ} (hE : IsCompact E)
-    (_hEK : E ⊆ K) (hscale : energyScale E ≤ energyScale K)
+    (hscale : energyScale E ≤ energyScale K)
     {x y : ℂ} (hx : x ∈ E) (hy : y ∈ E) :
     shiftedLogKernel K x y = shiftedLogKernel E x y +
       ENNReal.ofReal (Real.log (energyScale K) - Real.log (energyScale E)) := by
@@ -996,7 +909,7 @@ theorem measureLogEnergy_restrict_scale {E K : Set ℂ} (hE : IsCompact E)
         filter_upwards [hae] with x hx
         apply lintegral_congr_ae
         filter_upwards [hae] with y hy
-        exact shiftedLogKernel_scale_shift hE hEK hscale hx hy
+        exact shiftedLogKernel_scale_shift hE hscale hx hy
       _ = ∫⁻ x, ((∫⁻ y, shiftedLogKernel E x y ∂(μ : Measure ℂ)) + k) ∂(μ : Measure ℂ) := by
         apply lintegral_congr
         intro x
@@ -1015,34 +928,4 @@ theorem measureLogEnergy_restrict_scale {E K : Set ℂ} (hE : IsCompact E)
   cases h : (shiftedLogPairIntegral E μ μ : EReal) <;> simp [← EReal.coe_sub, ← EReal.coe_add]
   ring
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.gaussian_kernel_convolution
-#print axioms RigidityBubbles.gaussian_section_integrable
-#print axioms RigidityBubbles.gaussian_section_average_bounds
-#print axioms RigidityBubbles.gaussian_smoothed_square_inequality
-#print axioms RigidityBubbles.gaussian_smoothed_product_integral
-#print axioms RigidityBubbles.gaussianPairIntegral_comparison
-#print axioms RigidityBubbles.shiftedLogTruncation_ofReal_eq_zero_of_scale_le
-#print axioms RigidityBubbles.shiftedLogTruncation_ofReal_monotone
-#print axioms RigidityBubbles.shiftedLogTruncation_tendsto_off_diagonal
-#print axioms RigidityBubbles.shiftedLogTruncation_tendsto_diagonal
-#print axioms RigidityBubbles.shiftedLogKernel_iSup_truncations
-
-#print axioms RigidityBubbles.shiftedLogTruncation_continuous_bounded
-
-#print axioms RigidityBubbles.dist_le_energyScale_of_isCompact
-
-#print axioms RigidityBubbles.shiftedLogTruncation_pair_comparison
-#print axioms RigidityBubbles.shiftedLogIntegrand_integrable_time_prod
-#print axioms RigidityBubbles.shiftedLogIntegrand_integral_prod_eq_weighted
-#print axioms RigidityBubbles.shiftedLogTruncation_integral_eq_weighted_gaussian
-#print axioms RigidityBubbles.weightedGaussianPair_intervalIntegrable
-#print axioms RigidityBubbles.weightedGaussianPair_interval_comparison
-
-#print axioms RigidityBubbles.shiftedLogPairIntegral_comparison
-
-#print axioms RigidityBubbles.logEnergy_eq_of_constant_shiftedPotential
-
-#print axioms RigidityBubbles.measureLogEnergy_restrict_scale

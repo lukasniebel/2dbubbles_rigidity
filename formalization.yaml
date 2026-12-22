@@ -57,7 +57,7 @@ related_formalizations:
 status:
   scope: >-
     All fifteen numbered theorems, propositions and lemmas of Sections 1–5,
-    including Proposition 2.1 by the manuscript's argument. In addition: the
+    with proofs along the manuscript's arguments. In addition: the
     sharpness of Theorem 1.1 (noncircular solutions for every Weber number in
     an interval (3, 3 + δ)), the expansion of the branch Weber number and the
     initial branch directions, uniqueness of the normalised exterior map, and
@@ -77,7 +77,7 @@ automation:
       tool_setup: >-
         Lean and Mathlib v4.36.0 with Lake, a local pinned build, custom
         Codex agents for proving, auditing and documentation, and GitHub
-        Actions on a self-hosted runner.
+        Actions, during the development on a self-hosted runner.
       cost:
         wall_time: "not recorded"
         spend_usd: "not recorded"
@@ -86,13 +86,15 @@ automation:
       models: ["Claude (Anthropic)"]
       framework: "Claude Code"
       tool_setup: >-
-        Cloud session with a local Lean toolchain and Mathlib cache, and the
-        same GitHub Actions runner for the reference build.
+        Cloud sessions with a local Lean toolchain and Mathlib cache.
+        The published workflow runs on GitHub-hosted runners.
       prompting_notes: >-
         Audit of statements and proof strategies against the manuscript,
         followed by the formalisation of Proposition 2.1 by the manuscript's
         argument, the sharpness at three, the branch expansion, uniqueness of
         the exterior map, the Euler derivation, and the release preparation.
+        A second audit replaced proofs which departed from the manuscript by
+        proofs along its arguments and removed unused declarations.
       cost:
         wall_time: "not recorded"
         spend_usd: "not recorded"
@@ -114,10 +116,13 @@ fidelity:
     one-sided normal difference quotient. The variational model uses the
     extended logarithmic energy and the De Giorgi perimeter. Lemma 3.1
     retains the filled-domain context of the exterior map. The auxiliary
-    converse of Section 4 uses an analytic map injective on the closed
-    exterior. Several auxiliary arguments follow different routes from the
-    manuscript, each with its reason. The Euler model imposes the far field
-    on the velocity. See DEVIATIONS.md.
+    converse of Section 4 is stated for maps which are analytic across the
+    unit circle. The proofs follow the manuscript. Theorems which it cites and
+    which are not in Mathlib are proved in the form that is needed. For the
+    regularity of the conformal map up to the boundary and for the total
+    curvature of the free boundary these proofs differ from those in the
+    literature. The Euler model imposes the far field on the velocity.
+    DEVIATIONS.md records every entry.
 review:
   status: "author-verified"
   reviewers:

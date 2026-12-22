@@ -37,5 +37,3 @@ theorem minkowski_identities (b : BubbleSolution) :
   · exact minkowski_curvature_identity b
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.minkowski_identities

@@ -78,5 +78,3 @@ theorem iSup_radial_coeffSqSum (a : ℕ → ℂ) :
         ∑' n, ENNReal.ofReal (‖a n‖ ^ 2 * r.1 ^ (2 * n))) ⟨R k, hR k⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.iSup_radial_coeffSqSum

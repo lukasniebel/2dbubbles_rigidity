@@ -86,8 +86,6 @@ theorem rigidity_boundary_gradient_collar_bounds (D : JordanInterior)
   have hd' := abs_lt.mp hd
   constructor <;> linarith
 
-#print axioms rigidity_boundary_gradient_collar_bounds
-
 /-- Extend the inverse map to the closed exterior using bounded normal-path
 derivatives, for `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_inverse_position_extension (D : JordanInterior)
@@ -227,17 +225,10 @@ theorem rigidity_exterior_inverse_position_extension (D : JordanInterior)
     exact D.frontier_not_mem_interior_closure (D.boundary_eq ▸ hp)
   simpa only [hzero p hp, Real.exp_zero] using hclosed hpcl
 
-#print axioms rigidity_exterior_inverse_position_extension
-
 /-- Source points near the unit circle map into any prescribed exterior
 boundary collar, for `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_map_source_collar (D : JordanInterior)
-    (F : ExteriorMap (closure D.interior)) (u : ℂ → ℝ)
-    (_hcont : Continuous u)
-    (_hpos : ∀ w ∈ D.exterior, 0 < u w)
-    (_hzero : ∀ p ∈ range D.curve, u p = 0)
-    (_hmap : ∀ z ∈ exteriorDisk, u (F.φ z) = Real.log ‖z‖)
-    (ε : ℝ) (hε : 0 < ε) :
+    (F : ExteriorMap (closure D.interior)) (ε : ℝ) (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℂ, 1 < ‖z‖ → ‖z‖ < 1 + δ →
       ∃ p ∈ range D.curve, dist (F.φ z) p < ε := by
   let V : Set ℂ := ⋃ p ∈ range D.curve, Metric.ball p ε
@@ -262,7 +253,7 @@ theorem rigidity_exterior_map_source_collar (D : JordanInterior)
   let K : ℕ → Set ℂ := fun n => exteriorLevel F (exteriorLevelRadius n) ∩ Uᶜ
   have hKclosed : ∀ n, IsClosed (K n) := by
     intro n
-    exact (exteriorLevel_isCompact hEcompact F (exteriorLevelRadius_one_lt n)).isClosed.inter
+    exact (exteriorLevel_isCompact F (exteriorLevelRadius_one_lt n)).isClosed.inter
       hUopen.isClosed_compl
   have hKmono : ∀ n, K (n + 1) ⊆ K n := by
     intro n x hx
@@ -277,7 +268,7 @@ theorem rigidity_exterior_map_source_collar (D : JordanInterior)
       obtain ⟨x, hx, hxU⟩ := Set.not_subset.mp hnot
       exact ⟨x, hx, hxU⟩
     have hk0 : IsCompact (K 0) :=
-      (exteriorLevel_isCompact hEcompact F (exteriorLevelRadius_one_lt 0)).inter_right
+      (exteriorLevel_isCompact F (exteriorLevelRadius_one_lt 0)).inter_right
         hUopen.isClosed_compl
     obtain ⟨x, hx⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
       K hKmono hn hk0 hKclosed
@@ -305,15 +296,10 @@ theorem rigidity_exterior_map_source_collar (D : JordanInterior)
     obtain ⟨hpcurve, hpball⟩ := mem_iUnion.mp hp
     exact ⟨p, hpcurve, by simpa [Metric.mem_ball] using hpball⟩
 
-#print axioms rigidity_exterior_map_source_collar
-
 /-- The exterior map derivative is bounded in a source collar, for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_map_source_collar_derivative_bound (D : JordanInterior)
-    (F : ExteriorMap (closure D.interior)) (P : ℂ → ℂ) (u : ℂ → ℝ)
-    (hu : Continuous u) (hpos : ∀ w ∈ D.exterior, 0 < u w)
-    (hzero : ∀ p ∈ range D.curve, u p = 0)
-    (hmap : ∀ z ∈ exteriorDisk, u (F.φ z) = Real.log ‖z‖)
+    (F : ExteriorMap (closure D.interior)) (P : ℂ → ℂ)
     (hP : ContinuousOn P (closure D.exterior))
     (hne : ∀ p ∈ range D.curve, P p ≠ 0)
     (hproduct : ∀ z ∈ exteriorDisk, P (F.φ z) * z * deriv F.φ z = 1) :
@@ -322,7 +308,7 @@ theorem rigidity_exterior_map_source_collar_derivative_bound (D : JordanInterior
   obtain ⟨η, m, M, hη, hm, hbounds⟩ :=
     rigidity_boundary_gradient_collar_bounds D P hP hne
   obtain ⟨δ, hδ, hsource⟩ :=
-    rigidity_exterior_map_source_collar D F u hu hpos hzero hmap η hη
+    rigidity_exterior_map_source_collar D F η hη
   refine ⟨δ, 1 / m, hδ, ?_⟩
   intro z hz1 hzδ
   have hzext : z ∈ exteriorDisk := hz1
@@ -345,8 +331,6 @@ theorem rigidity_exterior_map_source_collar_derivative_bound (D : JordanInterior
       _ = 1 := hnorm
   apply (le_div_iff₀ hm).2
   simpa only [mul_comm] using hmul
-
-#print axioms rigidity_exterior_map_source_collar_derivative_bound
 
 /-- Construct the position trace in `thm:globalWe3` (Theorem 1.1) by taking
 uniform limits along rays and projecting onto the unit circle. -/
@@ -442,15 +426,12 @@ private theorem rigidity_radial_position_extension {E : Set ℂ} (F : ExteriorMa
 /-- Extend the position and both inverse identities to the boundaries, for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_position_boundary_bijection (D : JordanInterior)
-    (F : ExteriorMap (closure D.interior)) (J Jbar : ℂ → ℂ) (u : ℂ → ℝ)
+    (F : ExteriorMap (closure D.interior)) (J Jbar : ℂ → ℂ)
     (hJ : ∀ z ∈ exteriorDisk, J (F.φ z) = z)
     (hJinv : ∀ w ∈ D.exterior, F.φ (J w) = w ∧ J w ∈ exteriorDisk)
     (hJbar : ContinuousOn Jbar (closure D.exterior))
     (hJbareq : EqOn Jbar J D.exterior)
     (hJbarunit : ∀ p ∈ range D.curve, ‖Jbar p‖ = 1)
-    (_hu : Continuous u) (_hpos : ∀ w ∈ D.exterior, 0 < u w)
-    (_hzero : ∀ p ∈ range D.curve, u p = 0)
-    (_hmap : ∀ z ∈ exteriorDisk, u (F.φ z) = Real.log ‖z‖)
     (hbound : ∃ δ M : ℝ, 0 < δ ∧ ∀ z : ℂ,
       1 < ‖z‖ → ‖z‖ < 1 + δ → ‖deriv F.φ z‖ ≤ M) :
     ∃ Φ : ℂ → ℂ,
@@ -515,8 +496,6 @@ theorem rigidity_exterior_position_boundary_bijection (D : JordanInterior)
     ⟨fun _ hz => hleft (hs hz), fun _ hz => hright (hp hz)⟩
   exact ⟨Φ, hc, heq, hinv.bijOn hbd (fun p h => mem_sphere_zero_iff_norm.mpr
     (hJbarunit p h)), fun _ hz => hinv.1 hz, fun _ hz => hinv.2 hz⟩
-
-#print axioms rigidity_exterior_position_boundary_bijection
 
 /-- Extend the reciprocal derivative from the boundary gradient, for
 `thm:globalWe3` (Theorem 1.1). -/
@@ -589,7 +568,5 @@ theorem rigidity_reciprocal_boundary_gradient_assembly (D : JordanInterior)
     have hzK : z ∈ K := ⟨mem_closedBall_zero_iff.mpr hn.le, hz0⟩
     simp only [G, ite_eq_right hz0]
     exact inv_ne_zero (hfactor z hzK)
-
-#print axioms rigidity_reciprocal_boundary_gradient_assembly
 
 end RigidityBubbles

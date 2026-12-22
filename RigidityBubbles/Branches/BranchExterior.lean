@@ -4,7 +4,7 @@ public import RigidityBubbles.Branches.Univalence
 public import RigidityBubbles.Conformal.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 
-/-! # Exterior map of a normalised Crowdy–Wegmann branch
+/-! # The Crowdy–Wegmann map as an exterior map
 
 The Laurent tail is supported at powers `z^(-(m*(k+1)-1))`. We first
 construct the exterior map for the complement of its open image. The
@@ -26,51 +26,31 @@ structure CWRegular (f : ℂ → ℂ) : Prop where
   /-- Exterior points and boundary points have distinct images. -/
   injective : Set.InjOn f {z | 1 ≤ ‖z‖}
 
-/-- Analyticity of the rational expression at closed exterior points. -/
-theorem normalisedBranchMap_analytic (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (z : ℂ) (hz : 1 ≤ ‖z‖) :
-    AnalyticAt ℂ (normalisedBranchMap m b) z := by
-  have hden : ((m : ℂ) - 1) * (z ^ m + ((m : ℂ) - 1) * b) ≠ 0 := by
-    refine mul_ne_zero ?_ (crowdyWegmann_denominator_ne_zero m b hm hb
-      (branch_small m hm b hb ht) z hz)
-    have hm' : (1 : ℝ) < m := by exact_mod_cast (show 1 < m by omega)
-    exact_mod_cast (sub_ne_zero.mpr (ne_of_gt hm'))
-  have hf : AnalyticAt ℂ (crowdyWegmannMap m b) z := by
+/-- A nonzero dilation preserves the three conditions. -/
+theorem CWRegular.const_smul {f : ℂ → ℂ} (hf : CWRegular f) {r : ℝ} (hr : r ≠ 0) :
+    CWRegular (r • f) where
+  analytic := fun z hz => (hf.analytic z hz).const_smul
+  regular := fun z hz => by
+    rw [deriv_const_smul _ (hf.analytic z hz).differentiableAt]
+    exact smul_ne_zero hr (hf.regular z hz)
+  injective := fun _ hz _ hw h => hf.injective hz hw (smul_right_injective ℂ hr h)
+
+/-- Before the threshold the Crowdy–Wegmann map is analytic and has no critical point on
+the closed exterior, and it is injective there. -/
+theorem crowdyWegmann_cwRegular (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
+    (hb : 0 ≤ b) (ht : b < branchThreshold m) : CWRegular (crowdyWegmannMap m b) where
+  analytic := by
+    intro z hz
+    have hden : ((m : ℂ) - 1) * (z ^ m + ((m : ℂ) - 1) * b) ≠ 0 := by
+      refine mul_ne_zero ?_ (crowdyWegmann_denominator_ne_zero m b hm hb
+        (branch_small m hm b hb ht) z hz)
+      have hm' : (1 : ℝ) < m := by exact_mod_cast (show 1 < m by omega)
+      exact_mod_cast (sub_ne_zero.mpr (ne_of_gt hm'))
     unfold crowdyWegmannMap
-    apply AnalyticAt.fun_add analyticAt_id
-    apply AnalyticAt.fun_div
-    · fun_prop
-    · fun_prop
-    · exact hden
-  exact hf.const_smul (c := (Real.sqrt (branchArea m b))⁻¹)
-
-/-- Scaling by a positive constant preserves the noncritical derivative. -/
-theorem normalisedBranchMap_regular (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (ha : 0 < branchArea m b)
-    (z : ℂ) (hz : 1 ≤ ‖z‖) : deriv (normalisedBranchMap m b) z ≠ 0 := by
-  have h := crowdyWegmann_deriv_ne_zero_of_lt_reciprocal m hm hb
+    exact analyticAt_id.fun_add (AnalyticAt.fun_div (by fun_prop) (by fun_prop) hden)
+  regular := fun _ hz => crowdyWegmann_deriv_ne_zero_of_lt_reciprocal m hm hb
     (ht.trans (branchThreshold_bounds m hm).2) hz
-  change deriv ((Real.sqrt (branchArea m b))⁻¹ • crowdyWegmannMap m b) z ≠ 0
-  rw [deriv_const_smul _ (differentiableAt_of_deriv_ne_zero h)]
-  exact smul_ne_zero (by positivity) h
-
-/-- The closed-exterior form of Lemma 4.1 survives area normalisation. -/
-theorem normalisedBranchMap_injOn (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (ha : 0 < branchArea m b) :
-    Set.InjOn (normalisedBranchMap m b) {z | 1 ≤ ‖z‖} := by
-  have hc := crowdyWegmann_closedExterior_inj_of_circle_inj m hm hb
-    (ht.trans (branchThreshold_bounds m hm).2) (fun b' hb' =>
-      crowdyWegmann_circle_inj_of_lt_threshold m hm hb'.1 (hb'.2.trans_lt ht))
-  intro z hz w hw heq
-  have hn : (Real.sqrt (branchArea m b))⁻¹ ≠ 0 := by positivity
-  exact hc hz hw (smul_right_injective ℂ hn heq)
-
-/-- The normalised branch fulfils all three closed-exterior conditions. -/
-theorem normalisedBranchMap_cwRegular (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (ha : 0 < branchArea m b) :
-    CWRegular (normalisedBranchMap m b) :=
-  ⟨normalisedBranchMap_analytic m hm b hb ht, normalisedBranchMap_regular m hm b hb ht ha,
-    normalisedBranchMap_injOn m hm b hb ht ha⟩
+  injective := crowdyWegmann_injOn_closed_exterior m hm hb ht
 
 /-- Index of the `k`-th potentially nonzero term in the tail starting with the inverse power. -/
 def cwIndex (m k : ℕ) := m * (k + 1) - 2
@@ -153,40 +133,33 @@ theorem cwCoefficient_laurent (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
   simp only [div_eq_mul_inv, mul_pow]
   ring
 
-/-- Inserting the zero coefficients and cancelling the positive scale gives the required tail. -/
+/-- Inserting the zero coefficients gives the full tail. -/
 theorem cwBeta_laurent (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (ha : 0 < branchArea m b)
-    (z : ℂ) (hz : z ∈ exteriorDisk) :
+    (hb : 0 ≤ b) (ht : b < branchThreshold m) (z : ℂ) (hz : z ∈ exteriorDisk) :
     HasSum (fun n => cwBeta m b (n + 1) * z⁻¹ ^ (n + 1))
-      (normalisedBranchMap m b z / ↑(Real.sqrt (branchArea m b))⁻¹ - z - cwBeta m b 0) := by
-  have hsum := (cwBeta_hasSum_iff m hm b (fun n w => w * z⁻¹ ^ (n + 1))
+      (crowdyWegmannMap m b z - z - cwBeta m b 0) := by
+  rw [cwBeta, sub_zero]
+  exact (cwBeta_hasSum_iff m hm b (fun n w => w * z⁻¹ ^ (n + 1))
     (by simp) _).mpr (cwCoefficient_laurent m hm b hb ht z hz)
-  have hn : ((Real.sqrt (branchArea m b))⁻¹ : ℂ) ≠ 0 :=
-    inv_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr ha).ne')
-  rw [normalisedBranchMap, Complex.real_smul, cwBeta, sub_zero, Complex.ofReal_inv,
-    mul_comm, mul_div_cancel_right₀ _ hn]
-  exact hsum
 
 /-- The closed set cut out by the open exterior image. -/
 def cwFilled (f : ℂ → ℂ) : Set ℂ := (f '' exteriorDisk)ᶜ
 
-/-- Construct the exterior map before identifying its omitted set with a closed Jordan domain. -/
-def cwExteriorMap (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
-    (hb : 0 ≤ b) (ht : b < branchThreshold m) (ha : 0 < branchArea m b) :
-    ExteriorMap (cwFilled (normalisedBranchMap m b)) where
-  φ := normalisedBranchMap m b
-  c := (Real.sqrt (branchArea m b))⁻¹
+/-- The Crowdy–Wegmann map as the normalised exterior map of the set which it omits. This
+set is identified with a closed Jordan domain in `Branches.BranchRegion`. -/
+def crowdyWegmannExteriorMap (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
+    (hb : 0 ≤ b) (ht : b < branchThreshold m) :
+    ExteriorMap (cwFilled (crowdyWegmannMap m b)) where
+  φ := crowdyWegmannMap m b
+  c := 1
   β := cwBeta m b
-  analytic := fun z hz => normalisedBranchMap_analytic m hm b hb ht z (le_of_lt hz)
+  analytic := fun z hz => (crowdyWegmann_cwRegular m hm b hb ht).analytic z (le_of_lt hz)
   bijective := by
     rw [cwFilled, compl_compl]
-    exact ⟨fun _ hz => Set.mem_image_of_mem _ hz,
-      (normalisedBranchMap_injOn m hm b hb ht ha).mono
-        (fun z hz => show 1 ≤ ‖z‖ from le_of_lt hz), fun _ hz => hz⟩
-  positive := by positivity
-  laurent := cwBeta_laurent m hm b hb ht ha
+    exact ((crowdyWegmann_injOn_closed_exterior m hm hb ht).mono
+      fun z hz => show 1 ≤ ‖z‖ from le_of_lt hz).bijOn_image
+  positive := one_pos
+  laurent := fun z hz => by
+    simpa using cwBeta_laurent m hm b hb ht z hz
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.cwExteriorMap
-#print axioms RigidityBubbles.normalisedBranchMap_cwRegular

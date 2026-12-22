@@ -133,6 +133,4 @@ theorem rigidity_bounded_collar_paths_have_continuous_limits
   have ht := dist_triangle (V q.1 q.2) (V₀ q.1) (V₀ p)
   linarith
 
-#print axioms rigidity_bounded_collar_paths_have_continuous_limits
-
 end RigidityBubbles

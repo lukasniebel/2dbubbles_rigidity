@@ -185,8 +185,6 @@ theorem rigidity_exterior_inverse_log_potential (D : JordanInterior)
   · intro w hw
     simp [u, hw]
 
-#print axioms rigidity_exterior_inverse_log_potential
-
 /-- Logarithmic complex partial and inverse derivative identity for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_inverse_log_complex_partial (D : JordanInterior)
@@ -248,8 +246,6 @@ theorem rigidity_inverse_log_complex_partial (D : JordanInterior)
   field_simp
   exact hderiv
 
-#print axioms rigidity_inverse_log_complex_partial
-
 /-- Upper logarithmic barrier from an interior tangent disk for
 `thm:globalWe3` (Theorem 1.1). -/
 theorem rigidity_exterior_inner_disk_log_barrier (D : JordanInterior)
@@ -257,7 +253,6 @@ theorem rigidity_exterior_inner_disk_log_barrier (D : JordanInterior)
     (hρ : 0 < ρ)
     (hball : Metric.ball (D.curve t - (ρ : ℂ) * D.normal t) ρ ⊆ D.interior)
     (hcont : Continuous u) (hharm : HarmonicOnNhd u D.exterior)
-    (_hnonneg : ∀ w ∈ D.exterior, 0 ≤ u w)
     (hzero : ∀ w ∈ range D.curve, u w = 0)
     (hinfty : ∃ C R : ℝ, ∀ w ∈ D.exterior, R ≤ ‖w‖ →
       |u w - Real.log ‖w‖| ≤ C) :
@@ -372,7 +367,5 @@ theorem rigidity_exterior_inner_disk_log_barrier (D : JordanInterior)
   intro w hw
   exact le_on_closure hmain hcont.continuousOn
     (fun x hx => (hvAt x hx).1.continuousAt.continuousWithinAt) hw
-
-#print axioms rigidity_exterior_inner_disk_log_barrier
 
 end RigidityBubbles

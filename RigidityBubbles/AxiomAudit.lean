@@ -80,7 +80,6 @@ run_cmd do
 #print axioms RigidityBubbles.unit_disk_admissible
 #print axioms RigidityBubbles.JordanInterior.area_le_length_sq
 #print axioms RigidityBubbles.JordanInterior.circle_of_area_equality
-#print axioms RigidityBubbles.BubbleSolution.normalized_perimeter_gt_one
 
 -- Exterior maps and boundary values
 #print axioms RigidityBubbles.RectifiableJordanBoundary
@@ -125,7 +124,6 @@ run_cmd do
 #print axioms RigidityBubbles.PositiveExteriorGradient
 #print axioms RigidityBubbles.rigidityBoundarySpeed
 #print axioms RigidityBubbles.RigidityArcCoordinate
-#print axioms RigidityBubbles.rigidityBoundaryFluxWeight
 #print axioms RigidityBubbles.rigidityBoundaryPhase
 #print axioms RigidityBubbles.rigidityPhaseSlope
 #print axioms RigidityBubbles.rigiditySquaredSpeedGap
@@ -136,7 +134,6 @@ run_cmd do
 #print axioms RigidityBubbles.rigidity_arc_coordinate_exists
 #print axioms RigidityBubbles.rigidity_pullback_potential
 #print axioms RigidityBubbles.rigidity_pullback_normal_derivative
-#print axioms RigidityBubbles.rigidity_pressure_of_flux
 #print axioms RigidityBubbles.rigidity_boundary_energy
 #print axioms RigidityBubbles.rigidity_square_root_series
 #print axioms RigidityBubbles.rigidity_perimeter_parseval
@@ -227,17 +224,14 @@ run_cmd do
 
 -- Intermediate statements in the paper correspondence
 #print axioms RigidityBubbles.pohozaev_harmonic_disk_partial_bound
-#print axioms RigidityBubbles.BubbleSolution.pohozaev_remainder_partial_bound
 #print axioms RigidityBubbles.BubbleSolution.pohozaev_remainder_partial_decay
 #print axioms RigidityBubbles.pohozaevComplexPartial
 #print axioms RigidityBubbles.pohozaevStress
-#print axioms RigidityBubbles.rigidity_flux_change_of_variables
 #print axioms RigidityBubbles.rigidity_arc_speed_mean
 #print axioms RigidityBubbles.rigidity_reciprocal_derivative_interior
 #print axioms RigidityBubbles.rigidity_logarithm_exists
 #print axioms RigidityBubbles.rigidity_phase_curvature
 #print axioms RigidityBubbles.rigidity_phase_jump
-#print axioms RigidityBubbles.rigidity_radial_phase_limit
 #print axioms RigidityBubbles.rigidity_gap_term_eq_convolution
 #print axioms RigidityBubbles.rigidity_gap_term_le
 #print axioms RigidityBubbles.CWRegular
@@ -261,8 +255,6 @@ run_cmd do
 #print axioms RigidityBubbles.branchD_stationary_sq
 #print axioms RigidityBubbles.branch_test_polynomial_pos
 #print axioms RigidityBubbles.branchWeber_test_sq
-#print axioms RigidityBubbles.branchArea_pos_test
-#print axioms RigidityBubbles.branchWeber_continuous_test
 #print axioms RigidityBubbles.branchWeber_on_interval
 #print axioms RigidityBubbles.exterior_hardy_of_boundary_variation
 #print axioms RigidityBubbles.exterior_tangent_L1_limit
@@ -275,7 +267,6 @@ run_cmd do
 #print axioms RigidityBubbles.JordanInterior.greenInterior_eq
 #print axioms RigidityBubbles.JordanInterior.green_positive_orientation
 #print axioms RigidityBubbles.measureLogEnergy_eq_top_of_atom
-#print axioms RigidityBubbles.crowdyWegmann_closedExterior_inj_of_circle_inj
 #print axioms RigidityBubbles.normalisedBranchMap_cwRegular
 #print axioms RigidityBubbles.cwBeta_laurent
 #print axioms RigidityBubbles.cwExteriorMap
@@ -288,7 +279,18 @@ run_cmd do
 #print axioms RigidityBubbles.hardyH2Sq_eq_coeffSqSum
 #print axioms RigidityBubbles.bergmanA2Sq_eq_weightedCoeffSqSum
 #print axioms RigidityBubbles.weightedCoeffSqSum_convolution_le
-#print axioms RigidityBubbles.weightedCoeffSqSum_convolution_eq_forces_zero
+#print axioms RigidityBubbles.weightedCoeffSqSum_convolution_eq_geometric
+#print axioms RigidityBubbles.burbea_product_le
+#print axioms RigidityBubbles.burbea_product_eq
+#print axioms RigidityBubbles.memHardyH1_deriv_of_boundedVariation
+#print axioms RigidityBubbles.exterior_reciprocal_factor
+#print axioms RigidityBubbles.deGiorgiPerimeter_ellipse
+#print axioms RigidityBubbles.ellipse_perimeter_expansion
+#print axioms RigidityBubbles.log_cosh_expansion
+#print axioms RigidityBubbles.ellipse_energy_expansion
+#print axioms RigidityBubbles.deriv_logCapacityDefect_eq
+#print axioms RigidityBubbles.logCapacity_unit_disk
+#print axioms RigidityBubbles.deGiorgiPerimeter_unit_disk
 #print axioms RigidityBubbles.riemann_mapping
 #print axioms RigidityBubbles.exists_disk_bijOn_positive_deriv
 #print axioms RigidityBubbles.exists_analytic_exterior_regular_part
@@ -313,17 +315,80 @@ run_cmd do
 #print axioms RigidityBubbles.rigidity_tangent_disk_gradient_trace
 #print axioms RigidityBubbles.rigidity_tangent_disk_gradient_positive
 #print axioms RigidityBubbles.BubbleSolution.pohozaev_offset_partial_trace
-#print axioms RigidityBubbles.BubbleSolution.pohozaev_stress_primitive
+
+-- The paper's intermediate steps, Section 2
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_offset_stress_limit
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_partial_far_field
+#print axioms RigidityBubbles.JordanInterior.pohozaev_offset_flux_limit
+#print axioms RigidityBubbles.JordanInterior.pohozaev_primitive_sub_pole
+#print axioms RigidityBubbles.mul_partial_sq_eq_star_pohozaevField
+#print axioms RigidityBubbles.pohozaevField
+#print axioms RigidityBubbles.vectorDivergence
+#print axioms RigidityBubbles.pohozaev_field_divergence_eq_zero
+#print axioms RigidityBubbles.pohozaev_field_divergence
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_field_divergence_eq_zero
+#print axioms RigidityBubbles.pohozaev_field_normal_flux
+#print axioms RigidityBubbles.BubbleSolution.pohozaev_flux
+#print axioms RigidityBubbles.BubbleSolution.far_field_derivatives
+#print axioms RigidityBubbles.BubbleSolution.two_pi_lt_length
+#print axioms RigidityBubbles.JordanInterior.isCircle_of_constant_curvature
+#print axioms RigidityBubbles.BubbleSolution.isCircle_of_weber_eq_zero
+
+-- The paper's intermediate steps, Section 3
+#print axioms RigidityBubbles.RigidityExteriorTrace.G_zero
+#print axioms RigidityBubbles.RigidityLogarithm.lambda_log_speed
+#print axioms RigidityBubbles.RigidityLogarithm.second_derivative_curve
+#print axioms RigidityBubbles.RigidityLogarithm.second_derivative_tendsto
+#print axioms RigidityBubbles.fourierLambda_re_series
+#print axioms RigidityBubbles.rigidity_curvature_parametrisation
+#print axioms RigidityBubbles.harmonic_removable_singularity
+#print axioms RigidityBubbles.fourierLambda
+#print axioms RigidityBubbles.fourierLambda_angleMode
+#print axioms RigidityBubbles.rigidity_summable_degree
+#print axioms RigidityBubbles.RigidityLogarithm
+#print axioms RigidityBubbles.rigidity_logarithm_data
+#print axioms RigidityBubbles.rigidity_curvature_formula
+#print axioms RigidityBubbles.rigidity_jump_conformal
+#print axioms RigidityBubbles.rigidity_speed_eq_square
+#print axioms RigidityBubbles.rigidity_gap_eq_zero_iff_const
+#print axioms RigidityBubbles.rigidity_gap_eq_zero_iff_circle
+
+-- The paper's intermediate steps, Section 4
+#print axioms RigidityBubbles.branchD_quadratic_pos
+#print axioms RigidityBubbles.crowdyWegmann_circle_collision_at_threshold
+#print axioms RigidityBubbles.crowdyWegmann_cwRegular
+#print axioms RigidityBubbles.argument_principle
+#print axioms RigidityBubbles.no_zeros_of_integral_logDeriv_eq_zero
+#print axioms RigidityBubbles.existsUnique_zero_of_integral_logDeriv_eq
+#print axioms RigidityBubbles.jordan_curve_bounded_unbounded
+#print axioms RigidityBubbles.exterior_univalent_of_boundary
+#print axioms RigidityBubbles.closed_exterior_injOn_of_boundary
+#print axioms RigidityBubbles.branchThreshold_le
+#print axioms RigidityBubbles.branchThreshold_ge
+#print axioms RigidityBubbles.crowdyWegmannMap_ne_zero_of_lt_threshold
+#print axioms RigidityBubbles.crowdyWegmann_bijOn_unbounded_component
+#print axioms RigidityBubbles.crowdyWegmann_injOn_closed_exterior
+#print axioms RigidityBubbles.crowdyWegmannExteriorMap
+#print axioms RigidityBubbles.crowdyWegmann_area
+#print axioms RigidityBubbles.branchArea_pos
+#print axioms RigidityBubbles.branchWeber_pos
+#print axioms RigidityBubbles.branchD_trig
+#print axioms RigidityBubbles.branchD_stationary
+#print axioms RigidityBubbles.branchWeber_continuousAt
+#print axioms RigidityBubbles.branchWeber_eq_sq
+#print axioms RigidityBubbles.branchWeberSq_analyticAt
+#print axioms RigidityBubbles.branchWeberSq_hasDerivAt
+
+-- The paper's intermediate steps, Section 5
+#print axioms RigidityBubbles.bubbleFunctional_unit_disk
+#print axioms RigidityBubbles.logCapacityCubic_pos
 
 -- Additional declarations cited by the blueprint
 #print axioms RigidityBubbles.crowdyWegmann_circle_inj_of_lt_threshold
 #print axioms RigidityBubbles.rigidity_boundary_parseval
-#print axioms RigidityBubbles.rigidity_conformal_flux_mean
 #print axioms RigidityBubbles.rigidity_filled_area
 
--- Section 2 route, sharpness, branch expansion, uniqueness and the Euler derivation
-#print axioms RigidityBubbles.preliminary_global_rigidity_direct
-#print axioms RigidityBubbles.preliminary_global_rigidity_of_global
+-- Proposition 2.1, sharpness, branch expansion, uniqueness and the Euler derivation
 #print axioms RigidityBubbles.BubbleSolution.normal_flux
 #print axioms RigidityBubbles.BubbleSolution.normal_flux_sq_integrable
 #print axioms RigidityBubbles.BubbleSolution.total_curvature
@@ -340,7 +405,6 @@ run_cmd do
 #print axioms RigidityBubbles.branchWeber_initially_increases
 #print axioms RigidityBubbles.branchWeber_initially_decreases
 #print axioms RigidityBubbles.branchThreshold_two
-#print axioms RigidityBubbles.three_lt_branchWeber_two
 #print axioms RigidityBubbles.noncircular_solutions_near_three
 #print axioms RigidityBubbles.noncircular_solution_weber_near_three
 #print axioms RigidityBubbles.noncircular_weber_isGLB

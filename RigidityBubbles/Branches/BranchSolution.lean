@@ -39,8 +39,9 @@ theorem cw_potential {E : Set ℂ} (F : ExteriorMap E) (D : JordanInterior)
 theorem cw_solution_of_jump {E : Set ℂ} (F : ExteriorMap E) (hf : CWRegular F.φ)
     (We p : ℝ) (hw : 0 ≤ We) (ha : planarArea (interior E) = ENNReal.ofReal Real.pi)
     (hj : ∀ z : ℂ, ‖z‖ = 1 → cwCurvature F.φ z - We / 2 * (‖deriv F.φ z‖⁻¹)^2 = p) :
-    ∃ sol : BubbleSolution, sol.weber = We ∧
-      Set.range sol.domain.curve = F.φ '' Metric.sphere (0 : ℂ) 1 := by
+    ∃ sol : BubbleSolution, sol.weber = We ∧ sol.pressure = p ∧
+      Set.range sol.domain.curve = F.φ '' Metric.sphere (0 : ℂ) 1 ∧
+      ∀ z ∈ exteriorDisk, sol.ψ (F.φ z) = Real.log ‖z‖ := by
   let D := cwDomain F hf
   obtain ⟨u, hc, hh, hu, h0, hi⟩ := cw_potential F D (cw_omitted_filled F hf)
   have hnormal (s : ℝ) : D.normal s = cwNormal F.φ (cwPoint F.φ s) := hf.normal_eq s
@@ -82,19 +83,20 @@ theorem cw_solution_of_jump {E : Set ℂ} (F : ExteriorMap E) (hf : CWRegular F.
         rw [← he, hu w hw]
         exact ht
       jump_ae := Filter.Eventually.of_forall fun s => hj _ (cwPoint_norm F.φ s) }
-  exact ⟨sol, rfl, hf.curve_range⟩
+  exact ⟨sol, rfl, rfl, hf.curve_range, hu⟩
 
-/-- Construct a stationary solution at any positive-area, subthreshold branch parameter
-with nonnegative prescribed Weber number. -/
+/-- For every `0 ≤ b < b_m^*` the curve `S_{m,b}` and the potential given by
+`ψ (Φ̂_{m,b} (ζ)) = log |ζ|` solve the free-boundary problem with the Weber number
+`We_m(b)` from `eq:CW-normalised-Weber-number` and the constant `cwPressure m b`. -/
 theorem cw_branch_solution (m : ℕ) (hm : 2 ≤ m) (b : ℝ) (hb : 0 ≤ b)
-    (ht : b < branchThreshold m) (ha : 0 < branchArea m b)
-    (hw : 0 ≤ branchWeber m b) :
-    ∃ sol : BubbleSolution, sol.weber = branchWeber m b ∧
-      Set.range sol.domain.curve = normalisedBranchMap m b '' Metric.sphere (0 : ℂ) 1 := by
-  let F := cwExteriorMap m hm b hb ht ha
-  have hf : CWRegular F.φ := normalisedBranchMap_cwRegular m hm b hb ht ha
-  exact cw_solution_of_jump F hf _ (cwPressure m b) hw
-    (cw_normalised_area m hm b hb ht ha (cwDomain F hf) (cw_omitted_filled F hf))
-    (fun _ hz => cw_jump m hm b hb ht ha hz)
+    (ht : b < branchThreshold m) :
+    ∃ sol : BubbleSolution, sol.weber = branchWeber m b ∧ sol.pressure = cwPressure m b ∧
+      Set.range sol.domain.curve = normalisedBranchMap m b '' Metric.sphere (0 : ℂ) 1 ∧
+      ∀ z ∈ exteriorDisk, sol.ψ (normalisedBranchMap m b z) = Real.log ‖z‖ := by
+  let F := cwExteriorMap m hm b hb ht
+  have hf : CWRegular F.φ := normalisedBranchMap_cwRegular m hm b hb ht
+  exact cw_solution_of_jump F hf _ (cwPressure m b) (branchWeber_pos m hm b hb ht).le
+    (cw_normalised_area m hm b hb ht (cwDomain F hf) (cw_omitted_filled F hf))
+    (fun _ hz => cw_jump m hm b hb ht hz)
 
 end RigidityBubbles

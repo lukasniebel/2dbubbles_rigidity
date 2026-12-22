@@ -217,12 +217,4 @@ theorem JordanInterior.pohozaev_inner_tangent_disk_subset (D : JordanInterior) {
   · exact hi
   · exact False.elim (he (Metric.mem_ball_self hρ) (subset_closure (hcenters ⟨t, rfl⟩)))
 
-#print axioms JordanInterior.pohozaev_preconnected_subset_side
-#print axioms JordanInterior.pohozaev_normal_point_mem_tangent_disk
-#print axioms JordanInterior.pohozaev_outer_tangent_disk_subset
-#print axioms JordanInterior.pohozaev_boundary_nearest_parameter
-#print axioms JordanInterior.pohozaev_nearest_parameter_normal
-#print axioms JordanInterior.pohozaev_interior_meets_inner_tangent_disk
-#print axioms JordanInterior.pohozaev_inner_tangent_disk_subset
-
 end RigidityBubbles

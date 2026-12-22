@@ -46,6 +46,4 @@ theorem exists_local_analytic_nth_root {q : ℂ → ℂ} {x : ℂ} (hq : Analyti
   · filter_upwards [hq.continuousAt.eventually hr] with z hz
     simpa [P] using hz
 
-#print axioms exists_local_analytic_nth_root
-
 end RigidityBubbles

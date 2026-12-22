@@ -422,7 +422,6 @@ def coordinateClosedRectangularGridOfOpening (δ : ℝ) (hδ : 0 < δ) (n : ℕ)
   pieces_at_point := coordinateGrid_pieces_at_point hδ
   opening := opening
 
-
 /-- The finite square grid with its exterior piece and side-opening retractions. -/
 def coordinateClosedRectangularGrid (δ : ℝ) (hδ : 0 < δ) (n : ℕ) (hn : 0 < n) :
     ClosedRectangularGrid (ℝ × ℝ) (Fin n × Fin n) (CoordinateGridEdgeIndex n) :=
@@ -475,7 +474,5 @@ def coordinateClosedRectangularGrid (δ : ℝ) (hδ : 0 < δ) (n : ℕ) (hn : 0 
           have : t = k := Fin.ext (by omega)
           subst t
           rfl)
-
-#print axioms coordinateClosedRectangularGrid
 
 end RigidityBubbles

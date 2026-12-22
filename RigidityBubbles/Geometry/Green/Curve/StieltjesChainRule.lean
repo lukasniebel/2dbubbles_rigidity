@@ -9,8 +9,7 @@ public import RigidityBubbles.Geometry.Green.ForMathlib.BoundedVariation
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Curve/StieltjesChainRule.lean (Git blob 86b062cf8e7b6a9757f7b4b2d0c87309b42c8d1a). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

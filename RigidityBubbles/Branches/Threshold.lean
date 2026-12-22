@@ -12,7 +12,7 @@ public import Mathlib.Topology.Order.Compact
 For Lemma 4.1, `branchMaximum_strict` and `branchThreshold_bounds`
 give the strict bounds on the maximum and the threshold. The proof of
 `crowdy_wegmann_univalent` combines them with the boundary collision
-criterion and continuation of exterior injectivity.
+criterion and the argument principle.
 -/
 
 @[expose] public section
@@ -138,7 +138,3 @@ theorem branch_small (m : ℕ) (hm : 2 ≤ m) (b : ℝ)
   branch_small_of_threshold m hm b hb (branchMaximum_strict m hm) hbt
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.branchMaximum_strict
-#print axioms RigidityBubbles.branchThreshold_bounds
-#print axioms RigidityBubbles.branch_small

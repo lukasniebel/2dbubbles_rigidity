@@ -35,35 +35,41 @@ theorem hasDerivAt_logCapacityDefect (c : ℝ) (hc : 1 ≤ c) :
   dsimp [logCapacityDefect]
   ring_nf
 
+/-- The cubic factor of the derivative is positive on `[1, ∞)`. -/
+theorem logCapacityCubic_pos (c : ℝ) (hc : 1 ≤ c) :
+    0 < 80 * c ^ 3 + 20 * c ^ 2 - 21 * c - 9 := by
+  have heq : 80 * c ^ 3 + 20 * c ^ 2 - 21 * c - 9 =
+      70 + (c - 1) * (80 * c ^ 2 + 100 * c + 79) := by ring
+  have hprod : 0 ≤ (c - 1) * (80 * c ^ 2 + 100 * c + 79) :=
+    mul_nonneg (by linarith) (by positivity)
+  rw [heq]
+  linarith
+
+/-- Rewriting the numerator factors the derivative of the defect, as displayed
+in the proof of Lemma 5.5. -/
+theorem deriv_logCapacityDefect_eq (c : ℝ) (hc : 1 ≤ c) :
+    deriv logCapacityDefect c =
+      (c - 1) * (80 * c ^ 3 + 20 * c ^ 2 - 21 * c - 9) /
+        (2 * c * Real.sqrt (5 * c ^ 2 - 1) *
+          (10 * c ^ 2 + (2 * c + 3) * Real.sqrt (5 * c ^ 2 - 1))) := by
+  have hc0 : 0 < c := by linarith
+  have hp : 0 < 5 * c ^ 2 - 1 := by nlinarith
+  rw [(hasDerivAt_logCapacityDefect c hc).deriv]
+  have hs : 0 < Real.sqrt (5 * c ^ 2 - 1) := Real.sqrt_pos.2 hp
+  have hs2 : Real.sqrt (5 * c ^ 2 - 1) ^ 2 = 5 * c ^ 2 - 1 := Real.sq_sqrt hp.le
+  generalize Real.sqrt (5 * c ^ 2 - 1) = s at hs hs2 ⊢
+  have hd : 0 < 10 * c ^ 2 + (2 * c + 3) * s := by positivity
+  rw [eq_div_iff (by positivity)]
+  field_simp
+  linear_combination (-(2 * c + 3) ^ 2) * hs2
+
 /-- The derivative of the defect is strictly positive above one. -/
 theorem logCapacityDefect_deriv_pos (c : ℝ) (hc : 1 < c) :
     0 < deriv logCapacityDefect c := by
   have hc0 : 0 < c := by linarith
-  have hp : 0 < 5 * c ^ 2 - 1 := by nlinarith
-  let s := Real.sqrt (5 * c ^ 2 - 1)
-  have hs : 0 < s := Real.sqrt_pos.2 hp
-  have hs2 : s ^ 2 = 5 * c ^ 2 - 1 := Real.sq_sqrt hp.le
-  have hpoly : 0 < 80 * c ^ 3 + 20 * c ^ 2 - 21 * c - 9 := by
-    have hprod : 0 < (c - 1) * (80 * c ^ 2 + 100 * c + 79) :=
-      mul_pos (by linarith) (by positivity)
-    nlinarith [hprod]
-  have hprod : 0 < (c - 1) * (80 * c ^ 3 + 20 * c ^ 2 - 21 * c - 9) :=
-    mul_pos (by linarith) hpoly
-  have hs2mul := congrArg (fun x : ℝ => (2 * c + 3) ^ 2 * x) hs2
-  have hsquare : ((2 * c + 3) * s) ^ 2 < (10 * c ^ 2) ^ 2 := by
-    nlinarith [hs2mul, hprod]
-  have hn : 0 < 10 * c ^ 2 - (2 * c + 3) * s := by
-    have hnonneg : 0 ≤ (2 * c + 3) * s := by positivity
-    nlinarith
-  have hd : 0 < 2 * c * s := by positivity
-  rw [(hasDerivAt_logCapacityDefect c hc.le).deriv]
-  change 0 < 5 * c / s - 1 - 3 / (2 * c)
-  have heq : 5 * c / s - 1 - 3 / (2 * c) =
-      (10 * c ^ 2 - (2 * c + 3) * s) / (2 * c * s) := by
-    field_simp [ne_of_gt hc0, ne_of_gt hs]
-    ring
-  rw [heq]
-  exact div_pos hn hd
+  have hs : 0 < Real.sqrt (5 * c ^ 2 - 1) := Real.sqrt_pos.2 (by nlinarith)
+  rw [deriv_logCapacityDefect_eq c hc.le]
+  exact div_pos (mul_pos (by linarith) (logCapacityCubic_pos c hc.le)) (by positivity)
 
 /-- The scalar inequality and equality case in `lem:critical-three-log`. -/
 theorem log_capacity_scalar_bound (c : ℝ) (hc : 1 ≤ c) :

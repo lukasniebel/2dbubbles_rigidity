@@ -39,7 +39,7 @@ def MemHardyReal (p : ℝ) (u : ℂ → ℂ) : Prop :=
 
 /-- The real-exponent and natural-exponent power quantities agree when the
 exponent is a positive natural number. -/
-theorem hardyPowerReal_nat (n : ℕ) (_hn : 1 ≤ n) (u : ℂ → ℂ) :
+theorem hardyPowerReal_nat (n : ℕ) (u : ℂ → ℂ) :
     hardyPowerReal (n : ℝ) u = hardyPower n u := by
   unfold hardyPowerReal hardyPower
   apply iSup_congr

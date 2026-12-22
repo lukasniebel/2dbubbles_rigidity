@@ -45,6 +45,4 @@ theorem measureLogEnergy_eq_top_of_atom (E : Set ℂ) (μ : ProbabilityMeasure �
   rw [houter]
   simp
 
-#print axioms measureLogEnergy_eq_top_of_atom
-
 end RigidityBubbles

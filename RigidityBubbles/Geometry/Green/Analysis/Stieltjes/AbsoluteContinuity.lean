@@ -12,8 +12,7 @@ public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 
 Ported from MovingSofa at revision 4d5569131940815f47a9ccf3e90a4c5043c56127,
 MovingSofa/Analysis/Stieltjes/AbsoluteContinuity.lean (Git blob f83e7b648ef1277d6dc27f5a4b8f73911b632b88). Apache-2.0; upstream authors retain attribution.
-This supporting module contributes to the signed-area theorem; it is not a proof of
-the project paper’s Minkowski identity.
+It belongs to the signed-area theorem used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section
@@ -24,13 +23,13 @@ open MeasureTheory Set
 
 namespace RigidityBubbles.Green
 
-/-- Source-port declaration `stieltjesScalarExtension`. -/
+/-- The extension by zero of a function of bounded variation from `[a, b]` to the line. -/
 def stieltjesScalarExtension {a b : ℝ} (f : RightContinuousIntervalBV a b)
     (t : ℝ) : ℝ := by
   classical
   exact if h : t ∈ Set.Icc a b then f.toFun ⟨t, h⟩ else 0
 
-/-- Source-port declaration `HasIntervalStieltjesDensity`. -/
+/-- The Stieltjes measure of `f` has the integrable density `r` with respect to Lebesgue measure. -/
 def HasIntervalStieltjesDensity {a b : ℝ} (f : RightContinuousIntervalBV a b)
     (r : ℝ → ℝ) : Prop :=
   Integrable r (volume.restrict (Set.Icc a b)) ∧
@@ -38,7 +37,7 @@ def HasIntervalStieltjesDensity {a b : ℝ} (f : RightContinuousIntervalBV a b)
       intervalStieltjesMeasure f {t | (t : ℝ) ∈ E} =
         ∫ t in E, r t ∂volume.restrict (Set.Icc a b)
 
-/-- Source-port declaration `intervalStieltjesMeasure_Ioc`. -/
+/-- The Stieltjes measure of a half-open interval is the increment of `f`. -/
 theorem intervalStieltjesMeasure_Ioc {a b : ℝ}
     (f : RightContinuousIntervalBV a b) (c d : Set.Icc a b) (hcd : c ≤ d) :
     intervalStieltjesMeasure f (Set.Ioc c d) = f.toFun d - f.toFun c := by
@@ -145,7 +144,8 @@ private theorem intervalStieltjes_hasDensity_deriv {a b : ℝ} (hab : a ≤ b)
     integral_subtype_preimage measurableSet_Icc hE]
 
 
-/-- Source-port declaration `intervalStieltjes_absoluteContinuity`. -/
+/-- The Stieltjes measure of `f` has a density if and only if `f` is absolutely
+continuous, and the density is then the derivative of `f` almost everywhere. -/
 theorem intervalStieltjes_absoluteContinuity (a b : ℝ) (hab : a ≤ b)
     (f : RightContinuousIntervalBV a b) :
     (AbsolutelyContinuousOnInterval (stieltjesScalarExtension f) a b ↔

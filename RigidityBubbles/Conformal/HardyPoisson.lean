@@ -1,16 +1,19 @@
 module
 
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Analytic.Basic
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import RigidityBubbles.Geometry.Green.ForMathlib.BoundedVariation
 public import RigidityBubbles.Geometry.Green.ForMathlib.MeasureTheory.Hausdorff.Arclength
 public import Mathlib.Analysis.Complex.Poisson
 
-/-! # Poisson smoothing of an exterior trace
+/-! # Functions on the disk with boundary values of bounded variation
 
-For Lemma 5.3 (`lem:perimeter-hardy`), the reciprocal coordinate turns the
-regular Laurent part into a disk function. The Poisson averages of rotated
-boundary values contract variation. Restoring the pole gives the explicit
-correction in `exterior_circle_speed_le_boundary_variation`.
+For Lemma 5.3 (`lem:perimeter-hardy`) this file proves the rectifiable-boundary
+theorem [Duren, *Theory of H^p spaces*, Thm. 3.12] in the form needed there:
+`memHardyH1_deriv_of_boundedVariation` shows that a function which is analytic in the
+disk, continuous on its closure and of bounded variation on the unit circle has
+derivative in `H¹`. The trace on a smaller circle is the Poisson average of the
+rotated boundary values, and averaging does not increase variation.
 -/
 
 @[expose] public section
@@ -46,8 +49,8 @@ theorem hardyExteriorCircle_hasDerivAt {E : Set ℂ} (F : ExteriorMap E)
   apply ((F.analytic _ hz).differentiableAt.hasDerivAt.scomp t h).congr_deriv
   simp [hardyCirclePoint, smul_eq_mul, mul_assoc]
 
-
-private theorem hardy_variation_smooth {γ : ℝ → ℂ} (hc : ContDiff ℝ 1 γ) :
+/-- The variation of a continuously differentiable closed trace is its integrated speed. -/
+theorem hardy_variation_smooth {γ : ℝ → ℂ} (hc : ContDiff ℝ 1 γ) :
     eVariationOn γ (Icc 0 (2 * Real.pi)) =
       ENNReal.ofReal (∫ t, ‖deriv γ t‖ ∂hardyAngleMeasure) := by
   obtain ⟨K, hl⟩ := hc.contDiffOn.exists_lipschitzOnWith (by norm_num)
@@ -66,6 +69,7 @@ private theorem hardy_variation_smooth {γ : ℝ → ℂ} (hc : ContDiff ℝ 1 �
   rw [(e.hasFDerivAt.comp_hasDerivAt t (hc.differentiable (by norm_num) t).hasDerivAt).deriv]
   exact e.norm_map _
 
+/-- Shifting a periodic trace does not change its variation over one period. -/
 private theorem hardy_variation_shift {T a : ℝ} {f : ℝ → ℂ}
     (hp : Function.Periodic f T) (ha : a ∈ Icc 0 T) :
     eVariationOn (fun t => f (t + a)) (Icc 0 T) = eVariationOn f (Icc 0 T) := by
@@ -80,6 +84,8 @@ private theorem hardy_variation_shift {T a : ℝ} {f : ℝ → ℂ}
   rw [image_add_const_Icc, zero_add, add_comm T a, ← hB, ← hC, add_comm, hA] at hD
   exact hD
 
+/-- An average of traces against a probability density has at most the common
+variation bound. -/
 private theorem hardy_variation_average {K : ℂ → ℝ} {B : ℝ → ℂ → ℂ}
     (hK : ContinuousOn K (Metric.sphere 0 1))
     (hpos : ∀ z ∈ Metric.sphere 0 1, 0 ≤ K z)
@@ -126,221 +132,177 @@ private theorem hardy_variation_average {K : ℂ → ℝ} {B : ℝ → ℂ → �
       exact mul_le_mul_of_nonneg_left hpart (hpos z hz)
     _ = V.toReal := by rw [Real.circleAverage_fun_smul, hmean, smul_eq_mul, mul_one]
 
-private theorem hardy_variation_rotation (Φ : ℂ → ℂ) {z : ℂ} (hz : z ∈ Metric.sphere 0 1) :
-    eVariationOn (fun t => Φ (hardyCirclePoint t * z⁻¹)) (Icc 0 (2 * Real.pi)) =
-      eVariationOn (hardyExteriorCircle Φ 1) (Icc 0 (2 * Real.pi)) := by
+/-- Rotating the boundary values of a function does not change their variation. -/
+private theorem hardy_variation_rotation (f : ℂ → ℂ) {z : ℂ} (hz : z ∈ Metric.sphere 0 1) :
+    eVariationOn (fun t => f (hardyCirclePoint t * z)) (Icc 0 (2 * Real.pi)) =
+      eVariationOn (fun t => f (hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) := by
   have hp : Function.Periodic hardyCirclePoint (2 * Real.pi) := by
     intro t
     unfold hardyCirclePoint
     push_cast
     rw [add_mul, Complex.exp_periodic]
-  have hΦ : Function.Periodic (hardyExteriorCircle Φ 1) (2 * Real.pi) :=
-    hp.comp (fun w => Φ (((1 : ℝ) : ℂ) * w))
-  obtain ⟨a, ha, he⟩ := hp.exists_mem_Ico₀ Real.two_pi_pos (Complex.arg z⁻¹)
-  have hinv : z⁻¹ = hardyCirclePoint a := by
-    have hn : ‖z⁻¹‖ = 1 := by simp [show ‖z‖ = 1 by simpa using hz]
+  obtain ⟨a, ha, he⟩ := hp.exists_mem_Ico₀ Real.two_pi_pos (Complex.arg z)
+  have hza : z = hardyCirclePoint a := by
+    have hn : ‖z‖ = 1 := by simpa using hz
     rw [← he]
     simpa only [hn, Complex.ofReal_one, one_mul, hardyCirclePoint] using
-      (Complex.norm_mul_exp_arg_mul_I z⁻¹).symm
-  have hrot : (fun t => Φ (hardyCirclePoint t * z⁻¹)) =
-      fun t => hardyExteriorCircle Φ 1 (t + a) := by
+      (Complex.norm_mul_exp_arg_mul_I z).symm
+  have hrot : (fun t => f (hardyCirclePoint t * z)) = fun t => f (hardyCirclePoint (t + a)) := by
     funext t
-    simp [hinv, hardyExteriorCircle, hardyCirclePoint, add_mul, Complex.exp_add]
-  rw [hrot, hardy_variation_shift hΦ (Ico_subset_Icc_self ha)]
+    simp [hza, hardyCirclePoint, add_mul, Complex.exp_add]
+  rw [hrot]
+  exact hardy_variation_shift (f := fun t => f (hardyCirclePoint t)) (fun t => congrArg f (hp t))
+    (Ico_subset_Icc_self ha)
 
-private theorem hardy_regular_part {E : Set ℂ} (F : ExteriorMap E)
-    {Φ : ℂ → ℂ} (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖})
-    (heq : EqOn Φ F.φ exteriorDisk) :
-    ∃ H : ℂ → ℂ, DiffContOnCl ℂ H (Metric.ball 0 1) ∧
-      ∀ w : ℂ, w ≠ 0 → H w = Φ w⁻¹ - (F.c : ℂ) * w⁻¹ := by
-  obtain ⟨R, hR, _, hreg⟩ := F.exists_analytic_laurent_regular_part
-  let H := fun w : ℂ => if w = 0 then (F.c : ℂ) * R 0 else Φ w⁻¹ - (F.c : ℂ) * w⁻¹
-  have he (w : ℂ) (hw : w ≠ 0) : H w = Φ w⁻¹ - (F.c : ℂ) * w⁻¹ := ite_eq_right hw
-  have hd : DifferentiableOn ℂ H (Metric.ball 0 1) := by
-    apply DifferentiableOn.congr (f := fun w => (F.c : ℂ) * R w)
-    · intro w hw
-      have hw' : w ∈ unitDisk := by simpa [unitDisk] using hw
-      exact ((hR _ hw').differentiableAt.const_mul _).differentiableWithinAt
-    intro w hw
-    by_cases hw0 : w = 0
-    · simp [H, hw0]
-    have hi : w⁻¹ ∈ exteriorDisk := by
-      change 1 < ‖w⁻¹‖
-      rw [norm_inv, one_lt_inv₀ (norm_pos_iff.mpr hw0)]
-      simpa using hw
-    have h := hreg _ hi
-    rw [inv_inv] at h
-    rw [he w hw0, heq hi, h, mul_sub, mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr F.positive.ne')]
-  refine ⟨H, ⟨hd, ?_⟩, he⟩
-  rw [closure_ball _ one_ne_zero]
-  let K := Metric.closedBall (0 : ℂ) 1 ∩ {z : ℂ | z ≠ 0}
-  have hi : ContinuousOn (fun z : ℂ => z⁻¹) K :=
-    continuousOn_id.inv₀ (fun _ hz => hz.2)
-  have hmap : MapsTo (fun z : ℂ => z⁻¹) K {z | 1 ≤ ‖z‖} := by
-    intro z hz
-    change 1 ≤ ‖z⁻¹‖
-    rw [norm_inv]
-    exact (one_le_inv₀ (norm_pos_iff.mpr hz.2)).mpr (mem_closedBall_zero_iff.mp hz.1)
-  have hK : ContinuousOn H K := by
-    apply ((hΦ.comp' hi hmap).sub (continuousOn_const.mul hi)).congr
-    exact fun z hz => he z hz.2
-  intro z hz
-  by_cases hz0 : z = 0
-  · subst z
-    exact (hd.continuousOn.continuousAt (Metric.ball_mem_nhds 0 zero_lt_one)).continuousWithinAt
-  exact (continuousWithinAt_inter (isOpen_ne.mem_nhds hz0)).mp (hK z ⟨hz, hz0⟩)
-
-private theorem hardy_poisson_data {s : ℝ} (hs : (s : ℂ) ∈ Metric.ball 0 1) :
-    ContinuousOn (poissonKernel 0 s) (Metric.sphere 0 1) ∧
-    (∀ z ∈ Metric.sphere 0 1, 0 ≤ poissonKernel 0 s z) ∧
-    Real.circleAverage (poissonKernel 0 s) 0 1 = 1 ∧
-    Real.circleAverage (poissonKernel 0 s • (fun z : ℂ => z⁻¹)) 0 1 = (s : ℂ) := by
-  have hsn : ‖(s : ℂ)‖ < 1 := by simpa using hs
-  have hK : ContinuousOn (poissonKernel 0 (s : ℂ)) (Metric.sphere 0 1) := by
-    rw [show poissonKernel 0 (s : ℂ) =
-      fun z => (‖z‖ ^ 2 - ‖(s : ℂ)‖ ^ 2) / ‖z - (s : ℂ)‖ ^ 2 by
+/-- The Poisson kernel at a point of the disk is a continuous probability density. -/
+private theorem hardy_poisson_data {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
+    ContinuousOn (poissonKernel 0 w) (Metric.sphere 0 1) ∧
+    (∀ z ∈ Metric.sphere 0 1, 0 ≤ poissonKernel 0 w z) ∧
+    Real.circleAverage (poissonKernel 0 w) 0 1 = 1 := by
+  have hwn : ‖w‖ < 1 := by simpa using hw
+  have hK : ContinuousOn (poissonKernel 0 w) (Metric.sphere 0 1) := by
+    rw [show poissonKernel 0 w = fun z => (‖z‖ ^ 2 - ‖w‖ ^ 2) / ‖z - w‖ ^ 2 by
         funext z
         rw [poissonKernel_def, sub_zero, sub_zero] ]
     apply ContinuousOn.div
     · fun_prop
     · fun_prop
     intro z hz
-    have h : z ≠ (s : ℂ) := by
+    have h : z ≠ w := by
       rintro rfl
-      exact hsn.ne (by simpa using hz)
+      exact hwn.ne (by simpa using hz)
     exact pow_ne_zero 2 (norm_ne_zero_iff.mpr (sub_ne_zero.mpr h))
-  refine ⟨hK, ?_, ?_, ?_⟩
+  refine ⟨hK, ?_, ?_⟩
   · intro z hz
     have hn : ‖z‖ = 1 := by simpa using hz
     rw [poissonKernel_def, sub_zero, sub_zero, hn]
-    exact div_nonneg (sub_nonneg.mpr (sq_le_sq' (by linarith [norm_nonneg (s : ℂ)]) hsn.le))
+    exact div_nonneg (sub_nonneg.mpr (sq_le_sq' (by linarith [norm_nonneg w]) hwn.le))
       (sq_nonneg _)
   · have hc : DiffContOnCl ℂ (fun _ : ℂ => (1 : ℂ)) (Metric.ball 0 1) := diffContOnCl_const
     have h := Complex.reCLM.circleAverage_comp_comm
       ((hK.smul (continuousOn_const (c := (1 : ℂ)))).circleIntegrable zero_le_one)
-    rw [hc.circleAverage_poissonKernel_smul hs] at h
+    rw [hc.circleAverage_poissonKernel_smul hw] at h
     simpa [Function.comp_def, Complex.real_smul] using h
-  · have hd : DiffContOnCl ℂ (id : ℂ → ℂ) (Metric.ball 0 1) :=
-      differentiable_id.diffContOnCl
-    have h := Complex.conjCLE.toContinuousLinearMap.circleAverage_comp_comm
-      ((hK.smul continuousOn_id).circleIntegrable zero_le_one)
-    rw [hd.circleAverage_poissonKernel_smul hs] at h
-    refine (Real.circleAverage_congr_sphere ?_).trans
-      (h.trans (Complex.conj_ofReal s))
-    intro z hz
-    have hn : ‖z‖ = 1 := by simpa using hz
-    change poissonKernel 0 (s : ℂ) z • z⁻¹ =
-      Complex.conjCLE (poissonKernel 0 (s : ℂ) z • z)
-    rw [Complex.inv_eq_conj hn, map_smul, Complex.conjCLE_apply]
 
-private theorem hardy_poisson_decomposition {E : Set ℂ} (F : ExteriorMap E)
-    {Φ : ℂ → ℂ} (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖})
-    (heq : EqOn Φ F.φ exteriorDisk) {r : ℝ} (hr : 1 < r) :
-    ∃ A : ℝ → ℂ, hardyExteriorCircle F.φ r = A + circleMap 0 (F.c * (r - r⁻¹)) ∧
-      (eVariationOn (hardyExteriorCircle Φ 1) (Icc 0 (2 * Real.pi)) < ⊤ →
-       eVariationOn A (Icc 0 (2 * Real.pi)) ≤
-       eVariationOn (hardyExteriorCircle Φ 1) (Icc 0 (2 * Real.pi))) := by
-  let s := (↑(r⁻¹) : ℂ)
-  let K := poissonKernel 0 s
-  let B := fun t (z : ℂ) => Φ (hardyCirclePoint t * z⁻¹)
-  have hr0 : 0 < r := zero_lt_one.trans hr
-  have hs : s ∈ Metric.ball 0 1 := by
-    simpa [s, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] using inv_lt_one_of_one_lt₀ hr
-  obtain ⟨hK, hpos, hmean, hinv⟩ := hardy_poisson_data hs
-  have hi : ContinuousOn (fun z : ℂ => z⁻¹) (Metric.sphere 0 1) := by
-    apply continuousOn_id.inv₀
+/-- Poisson averaging: the trace on an interior circle has at most the variation of
+the boundary values. -/
+private theorem hardy_interior_variation_le {f : ℂ → ℂ}
+    (hf : DiffContOnCl ℂ f (Metric.ball 0 1))
+    (hBV : eVariationOn (fun t => f (hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) < ⊤)
+    {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    eVariationOn (fun t => f ((r : ℂ) * hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) ≤
+      eVariationOn (fun t => f (hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) := by
+  have hr : (r : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
+    simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] using hr1
+  obtain ⟨hK, hpos, hmean⟩ := hardy_poisson_data hr
+  have ha (t : ℝ) : ‖hardyCirclePoint t‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+  have hrot (t : ℝ) : DiffContOnCl ℂ (fun z => f (hardyCirclePoint t * z)) (Metric.ball 0 1) := by
+    refine hf.comp (differentiable_id.const_mul (hardyCirclePoint t)).diffContOnCl ?_
     intro z hz
-    exact norm_ne_zero_iff.mp (by simp [show ‖z‖ = 1 by simpa using hz])
-  have hB (t) : ContinuousOn (B t) (Metric.sphere 0 1) := by
-    apply hΦ.comp' (f := fun z => hardyCirclePoint t * z⁻¹) (continuousOn_const.mul hi)
-    intro z hz
-    change 1 ≤ ‖hardyCirclePoint t * z⁻¹‖
-    simp [hardyCirclePoint, Complex.norm_exp_ofReal_mul_I, show ‖z‖ = 1 by simpa using hz]
-  refine ⟨fun t => Real.circleAverage (K • B t) 0 1, ?_, fun hBV =>
-    hardy_variation_average hK hpos hmean hB hBV (fun z hz => (hardy_variation_rotation Φ hz).le)⟩
-  obtain ⟨H, hH, hHe⟩ := hardy_regular_part F hΦ heq
-  funext t
-  let a := hardyCirclePoint t
-  have ha : ‖a‖ = 1 := Complex.norm_exp_ofReal_mul_I _
-  have haz : a ≠ 0 := Complex.exp_ne_zero _
-  let J := H ∘ (fun z => a⁻¹ * z)
-  have hJ : DiffContOnCl ℂ J (Metric.ball 0 1) := by
-    apply hH.comp (differentiable_id.const_mul a⁻¹).diffContOnCl
-    intro z hz
-    simpa [ha] using hz
-  have hinner : J s = F.φ ((r : ℂ) * a) - (F.c : ℂ) * ((r : ℂ) * a) := by
-    have hout : (r : ℂ) * a ∈ exteriorDisk := by
-      change 1 < ‖(r : ℂ) * a‖
-      simpa [ha, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] using hr
-    have hs0 : s ≠ 0 := Complex.ofReal_ne_zero.mpr (inv_ne_zero hr0.ne')
-    have hin : (a⁻¹ * s)⁻¹ = (r : ℂ) * a := by
-      rw [mul_inv_rev, inv_inv, show s = (r : ℂ)⁻¹ from Complex.ofReal_inv r, inv_inv]
-    rw [show J s = H (a⁻¹ * s) from rfl, hHe _ (mul_ne_zero (inv_ne_zero haz) hs0),
-      hin, heq hout]
-  have hav : Real.circleAverage (K • J) 0 1 =
-      Real.circleAverage (K • B t) 0 1 - ((F.c : ℂ) * a) * s := by
-    let L := K • (fun z : ℂ => z⁻¹)
-    have hL : ContinuousOn L (Metric.sphere 0 1) := hK.smul hi
-    have hLe : Real.circleAverage L 0 1 = s := hinv
-    calc
-      _ = Real.circleAverage ((K • B t) - ((F.c : ℂ) * a) • L) 0 1 := by
-        apply Real.circleAverage_congr_sphere
-        intro z hz
-        have hz0 : z ≠ 0 := norm_ne_zero_iff.mp (by simp [show ‖z‖ = 1 by simpa using hz])
-        change K z • H (a⁻¹ * z) = K z • Φ (a * z⁻¹) - ((F.c : ℂ) * a) * (K z • z⁻¹)
-        rw [hHe _ (mul_ne_zero (inv_ne_zero haz) hz0), mul_inv, inv_inv, smul_sub]
-        simp only [Complex.real_smul]
-        ring
-      _ = _ := by
-        rw [Real.circleAverage_sub ((hK.smul (hB t)).circleIntegrable zero_le_one)
-          ((hL.const_smul _).circleIntegrable zero_le_one), Real.circleAverage_smul, hLe,
-          smul_eq_mul]
-  rw [hJ.circleAverage_poissonKernel_smul hs, hinner] at hav
-  change F.φ ((r : ℂ) * a) = Real.circleAverage (K • B t) 0 1 +
-    (0 + (↑(F.c * (r - r⁻¹)) : ℂ) * a)
-  rw [zero_add, Complex.ofReal_mul, Complex.ofReal_sub]
-  change F.φ ((r : ℂ) * a) = Real.circleAverage (K • B t) 0 1 +
-    (F.c : ℂ) * ((r : ℂ) - s) * a
-  linear_combination hav
+    simpa [ha t] using hz
+  have hcont (t : ℝ) : ContinuousOn (fun z => f (hardyCirclePoint t * z))
+      (Metric.sphere 0 1) := by
+    refine (hrot t).continuousOn.mono ?_
+    rw [closure_ball _ one_ne_zero]
+    exact Metric.sphere_subset_closedBall
+  have hrep : (fun t => f ((r : ℂ) * hardyCirclePoint t)) = fun t =>
+      Real.circleAverage (poissonKernel 0 (r : ℂ) • fun z => f (hardyCirclePoint t * z)) 0 1 := by
+    funext t
+    rw [(hrot t).circleAverage_poissonKernel_smul hr, mul_comm]
+  rw [hrep]
+  exact hardy_variation_average hK hpos hmean hcont hBV
+    (fun z hz => (hardy_variation_rotation f hz).le)
 
-/-- Poisson smoothing contracts boundary variation, with the explicit correction
-for the simple Laurent pole in the reciprocal coordinate. -/
-theorem exterior_circle_speed_le_boundary_variation {E : Set ℂ} (F : ExteriorMap E)
-    {Φ : ℂ → ℂ} (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖})
-    (heq : Set.EqOn Φ F.φ exteriorDisk)
-    (hBV : eVariationOn (hardyExteriorCircle Φ 1) (Set.Icc 0 (2 * Real.pi)) < ⊤)
-    {r : ℝ} (hr : 1 < r) :
-    (∫ t, ‖deriv (hardyExteriorCircle F.φ r) t‖ ∂hardyAngleMeasure) ≤
-      (eVariationOn (hardyExteriorCircle Φ 1) (Set.Icc 0 (2 * Real.pi))).toReal +
-        (2 * Real.pi * F.c) * (r - r⁻¹) := by
-  have hγ : ContDiff ℝ 1 (hardyExteriorCircle F.φ r) := by
+/-- The length of the image of an interior circle is a radial mean of the derivative. -/
+private theorem hardy_interior_length {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f unitDisk)
+    {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    eVariationOn (fun t => f ((r : ℂ) * hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) =
+      ENNReal.ofReal (2 * Real.pi * r) * radialMean 1 (deriv f) r := by
+  have hmem (t : ℝ) : (r : ℂ) * hardyCirclePoint t ∈ unitDisk := by
+    change ‖(r : ℂ) * hardyCirclePoint t‖ < 1
+    simpa [hardyCirclePoint, Complex.norm_exp_ofReal_mul_I, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hr0] using hr1
+  have hd (t : ℝ) : HasDerivAt (fun t : ℝ => f ((r : ℂ) * hardyCirclePoint t))
+      ((r : ℂ) * hardyCirclePoint t * Complex.I * deriv f ((r : ℂ) * hardyCirclePoint t)) t := by
+    have h := (((hasDerivAt_id' t).ofReal_comp.mul_const Complex.I).cexp.const_mul (r : ℂ))
+    apply ((hf _ (hmem t)).differentiableAt.hasDerivAt.scomp t h).congr_deriv
+    simp [hardyCirclePoint, smul_eq_mul, mul_assoc]
+  have hcircle : ContDiff ℝ 1 (fun y : ℝ => (r : ℂ) * hardyCirclePoint y) :=
+    contDiff_const.mul (Complex.contDiff_exp.comp (Complex.ofRealCLM.contDiff.mul contDiff_const))
+  have hsmooth : ContDiff ℝ 1 (fun t : ℝ => f ((r : ℂ) * hardyCirclePoint t)) := by
     rw [contDiff_iff_contDiffAt]
     intro t
-    have hz : (r : ℂ) * hardyCirclePoint t ∈ exteriorDisk := by
-      change 1 < ‖(r : ℂ) * hardyCirclePoint t‖
-      simpa [hardyCirclePoint, Complex.norm_exp_ofReal_mul_I, Complex.norm_real,
-        Real.norm_eq_abs, abs_of_pos (zero_lt_one.trans hr)] using hr
-    have h : ContDiff ℝ 1 (fun y => (r : ℂ) * hardyCirclePoint y) :=
-      contDiff_const.mul (Complex.contDiff_exp.comp (Complex.ofRealCLM.contDiff.mul contDiff_const))
-    exact ((F.analytic _ hz).contDiffAt.restrict_scalars ℝ).comp t h.contDiffAt
-  let q := F.c * (r - r⁻¹)
-  have hq : 0 ≤ q := mul_nonneg F.positive.le (sub_nonneg.mpr
-    ((inv_lt_one_of_one_lt₀ hr).trans hr).le)
-  have hl : eVariationOn (circleMap 0 q) (Icc 0 (2 * Real.pi)) ≤
-      ENNReal.ofReal (2 * Real.pi * q) := by
-    have h := (lipschitzWith_circleMap 0 q).lipschitzOnWith.comp_eVariationOn_le
-      (mapsTo_id (Icc 0 (2 * Real.pi)))
-    rw [eVariationOn_id_Icc, sub_zero, ← ENNReal.ofReal_coe_nnreal,
-      Real.coe_nnabs, abs_of_nonneg hq, ← ENNReal.ofReal_mul hq, mul_comm q] at h
-    exact h
-  obtain ⟨A, he, hA⟩ := hardy_poisson_decomposition F hΦ heq hr
-  rw [mul_assoc (2 * Real.pi) F.c]
-  have hl0 : 0 ≤ 2 * Real.pi * q := mul_nonneg Real.two_pi_pos.le hq
-  apply (ENNReal.ofReal_le_ofReal_iff (add_nonneg ENNReal.toReal_nonneg hl0)).mp
-  rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hl0, ENNReal.ofReal_toReal hBV.ne,
-    ← hardy_variation_smooth hγ, he]
-  exact (eVariationOn.add_le _ _ _).trans (add_le_add (hA hBV) hl)
+    exact ((hf _ (hmem t)).contDiffAt.restrict_scalars ℝ).comp t hcircle.contDiffAt
+  have hspeed : (fun t => ‖deriv (fun t : ℝ => f ((r : ℂ) * hardyCirclePoint t)) t‖) =
+      fun t => r * ‖deriv f ((r : ℂ) * hardyCirclePoint t)‖ := by
+    funext t
+    rw [(hd t).deriv]
+    simp [hardyCirclePoint, Complex.norm_exp_ofReal_mul_I, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hr0]
+  have hc : Continuous fun t => ‖deriv f ((r : ℂ) * hardyCirclePoint t)‖ :=
+    (hf.deriv.continuousOn.comp_continuous hcircle.continuous hmem).norm
+  have hi : Integrable (fun t => ‖deriv f ((r : ℂ) * hardyCirclePoint t)‖) hardyAngleMeasure :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le).mp
+      (hc.intervalIntegrable 0 (2 * Real.pi))
+  have hmean : radialMean 1 (deriv f) r = ENNReal.ofReal (1 / (2 * Real.pi)) *
+      ENNReal.ofReal (∫ t, ‖deriv f ((r : ℂ) * hardyCirclePoint t)‖ ∂hardyAngleMeasure) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun _ => norm_nonneg _)]
+    simp only [radialMean, pow_one, hardyCirclePoint, hardyAngleMeasure]
+  rw [hardy_variation_smooth hsmooth, hspeed, integral_const_mul, hmean, ← mul_assoc,
+    ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hr0.le]
+  congr 2
+  field_simp
 
-#print axioms exterior_circle_speed_le_boundary_variation
+/-- The rectifiable-boundary theorem: a function analytic in the disk and continuous on
+its closure whose boundary values have bounded variation has derivative in `H¹`. -/
+theorem memHardyH1_deriv_of_boundedVariation {f : ℂ → ℂ}
+    (hf : DiffContOnCl ℂ f (Metric.ball 0 1))
+    (hBV : eVariationOn (fun t => f (hardyCirclePoint t)) (Icc 0 (2 * Real.pi)) < ⊤) :
+    MemHardyH1 (deriv f) := by
+  have hball : Metric.ball (0 : ℂ) 1 = unitDisk := by
+    ext z
+    simp [unitDisk]
+  have hfa : AnalyticOnNhd ℂ f unitDisk := by
+    rw [← hball]
+    exact hf.differentiableOn.analyticOnNhd Metric.isOpen_ball
+  refine ⟨hfa.deriv, ?_⟩
+  -- On small circles the derivative is bounded.
+  have hsub : Metric.closedBall (0 : ℂ) (1 / 2) ⊆ unitDisk := by
+    intro z hz
+    have hz' : ‖z‖ ≤ 1 / 2 := by simpa using hz
+    exact hz'.trans_lt (by norm_num)
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : ℂ) (1 / 2)).exists_bound_of_continuousOn
+    (hfa.deriv.continuousOn.mono hsub)
+  let V := eVariationOn (fun t => f (hardyCirclePoint t)) (Icc 0 (2 * Real.pi))
+  have hbound : hardyH1 (deriv f) ≤ max (ENNReal.ofReal C) (V / ENNReal.ofReal Real.pi) := by
+    refine iSup_le fun r => ?_
+    obtain ⟨r, hr0, hr1⟩ := r
+    rcases le_or_gt r (1 / 2) with hr | hr
+    · refine le_trans ?_ (le_max_left _ _)
+      unfold radialMean
+      calc
+        _ ≤ ENNReal.ofReal (1 / (2 * Real.pi)) *
+            ∫⁻ _ in Set.Ioc (0 : ℝ) (2 * Real.pi), ENNReal.ofReal C := by
+          gcongr with t
+          rw [pow_one]
+          apply hC
+          simpa [Complex.norm_exp_ofReal_mul_I, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_pos hr0] using hr
+        _ = ENNReal.ofReal C := by
+          rw [setLIntegral_const, Real.volume_Ioc, sub_zero, mul_comm (ENNReal.ofReal C),
+            ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+            one_div_mul_cancel Real.two_pi_pos.ne', ENNReal.ofReal_one, one_mul]
+    · refine le_trans ?_ (le_max_right _ _)
+      rw [ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr Real.pi_pos).ne')
+        (Or.inl ENNReal.ofReal_ne_top), mul_comm]
+      calc
+        _ ≤ ENNReal.ofReal (2 * Real.pi * r) * radialMean 1 (deriv f) r := by
+          gcongr
+          nlinarith [Real.pi_pos]
+        _ ≤ V := by
+          rw [← hardy_interior_length hfa hr0 hr1]
+          exact hardy_interior_variation_le hf hBV hr0 hr1
+  exact hbound.trans_lt (max_lt ENNReal.ofReal_lt_top
+    (ENNReal.div_lt_top hBV.ne (ENNReal.ofReal_pos.mpr Real.pi_pos).ne'))
 
 end RigidityBubbles

@@ -2,8 +2,9 @@
 
 The physical equations in \texttt{eq:hollowvortex} lead, after rescaling
 length by the area radius $R$ and potential by the circulation parameter
-$\alpha$, to $\We=\rho\alpha^2/(\sigma R)$. The formalisation begins at the
+$\alpha$, to $\We=\rho\alpha^2/(\sigma R)$. This section states the
 normalised problem \texttt{eq:ofbvp}, including the limiting case $\We=0$.
+Its derivation from the Euler equations follows in the next section.
 
 \begin{definition}[The free boundary]
   \label{def:boundary}
@@ -76,22 +77,22 @@ the area normalisation.
 \begin{proof}
   \leanok
   \uses{aux:fill,aux:map,aux:isoperimetry,aux:energy,aux:gap}
-  Let $p=P/(2\pi)$. For a noncircle, $p>1$ and the squared-speed gap
-  $D_\Phi$ of Chapter~3 is positive. The energy identity and coefficient
-  estimate give
+  Let $p=P/(2\pi)$. For a noncircle the gap $D_\Phi$ of Chapter~3 is
+  positive. The energy identity and the coefficient estimate give
   \[
     D_\Phi\leq 4p\sum_{n\geq0} n |a_n|^2
     =2p(\We/2-p)D_\Phi .
   \]
-  Cancel the gap. Now $\We\geq 2p+1/p>3$ since
-  $2p+1/p-3=(p-1)(2p-1)/p$.
+  Division by $D_\Phi$ gives $\We/2\geq p+1/(2p)$, which is
+  \texttt{eq:we-lower-bound-global-three}. The isoperimetric inequality
+  gives $p>1$, so $\We>3$ because $2p+1/p-3=(p-1)(2p-1)/p$.
 \end{proof}
 
-\noindent\textbf{Deviation (B2, C3.2, C3.3).}
-For Theorem~1.1 (\texttt{thm:globalWe3}), Lean proves a $C^1$ boundary trace
-and obtains the energy identity from an absolutely continuous phase.
-This bypasses the smooth free-boundary and conformal extension theorems
-invoked at the start of the paper's Section~3.
+\noindent\textbf{Deviation (B2, C3.2, D3).}
+The proof of Theorem~1.1 (\texttt{thm:globalWe3}) follows the paper. The
+paper first cites the smoothness of the free boundary and of the conformal
+map up to the boundary. Lean proves the two derivatives of the map on the
+unit circle which the argument uses.
 
 \section{From the Euler equations to (1.2)}
 
@@ -130,6 +131,7 @@ invoked at the start of the paper's Section~3.
 \end{theorem}
 \begin{proof}
   \leanok
+  \uses{aux:map,aux:trace}
   The conjugate velocity is holomorphic. Pulled back by the exterior
   map, $\zeta\,\overline{U(\Phi(\zeta))}\,\Phi'(\zeta)$ is bounded,
   tends to $-i\alpha$ and has zero real part on $|\zeta|=1$ by $U\cdot n=0$;
@@ -138,10 +140,11 @@ invoked at the start of the paper's Section~3.
   give the jump equation; dilation by $R$ gives (1.2).
 \end{proof}
 
-\noindent\textbf{Deviation (D1).}
+\noindent\textbf{Deviation (C1.3, D1).}
 The far field is imposed on the velocity, as the paper imposes it on
-$\psi$. The existence of the stream function on the non-simply-connected
-fluid domain is proved, with zero flux derived from $U\cdot n=0$.
+$\psi$. The paper introduces $\psi$ directly. Lean proves its existence on
+the fluid domain, which is not simply connected, with zero flux derived
+from $U\cdot n=0$.
 
 \section{Variational bubbles}
 

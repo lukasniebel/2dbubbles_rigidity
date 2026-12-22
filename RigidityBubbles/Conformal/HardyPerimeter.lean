@@ -6,7 +6,7 @@ public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 public import Mathlib.Analysis.Normed.Lp.SmoothApprox
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
-public import RigidityBubbles.Conformal.ExteriorAreaLeaves
+public import RigidityBubbles.Conformal.ExteriorAnnulus
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-! # De Giorgi perimeter of the exterior boundary trace
@@ -330,7 +330,7 @@ private theorem hardyGreen_flux {V : ℂ → ℂ} {E : Set ℂ} (F : ExteriorMap
 
 /-- The divergence integral on a smooth exterior level equals its positively
 oriented boundary flux. -/
-theorem exteriorLevel_integral_divergence_eq_flux {E : Set ℂ} (hE : IsCompact E)
+theorem exteriorLevel_integral_divergence_eq_flux {E : Set ℂ}
     (F : ExteriorMap E) {r : ℝ} (hr : 1 < r)
     {V : ℂ → ℂ} (hV : PerimeterTestField V) :
     (∫ z in exteriorLevel F r, planarDivergence V z) =
@@ -386,8 +386,8 @@ theorem exteriorLevel_integral_divergence_eq_flux {E : Set ℂ} (hE : IsCompact 
     rintro z hz ⟨w, hw', rfl⟩
     exact hz ⟨w, hrR.trans hw', rfl⟩
   have hgi := (hardyDivergence_continuous hV).continuousOn.integrableOn_compact
-    (μ := volume) (exteriorLevel_isCompact hE F (hr.trans hrR))
-  rw [himage, setIntegral_sdiff (exteriorLevel_isCompact hE F hr).measurableSet hgi hsub,
+    (μ := volume) (exteriorLevel_isCompact F (hr.trans hrR))
+  rw [himage, setIntegral_sdiff (exteriorLevel_isCompact F hr).measurableSet hgi hsub,
     htotal, zero_sub] at hrect
   exact neg_injective hrect
 
@@ -412,7 +412,7 @@ private theorem hardyFluxDensity_integrable {V : ℂ → ℂ} (hV : PerimeterTes
 
 /-- The smooth flux formula passes to the original filled set by pointwise position
 convergence and strong integrable convergence of the angular velocities. -/
-theorem exterior_integral_divergence_eq_boundary_flux {E : Set ℂ} (hE : IsCompact E)
+theorem exterior_integral_divergence_eq_boundary_flux {E : Set ℂ}
     (F : ExteriorMap E) {Φ : ℂ → ℂ}
     (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖}) (heq : Set.EqOn Φ F.φ exteriorDisk)
     {v : ℝ → ℂ} (hv : Integrable v hardyAngleMeasure)
@@ -425,7 +425,7 @@ theorem exterior_integral_divergence_eq_boundary_flux {E : Set ℂ} (hE : IsComp
   have hc (n) : ContDiff ℝ 1 (γ n) := hardyLevel_contDiff F (exteriorLevelRadius_one_lt n)
   have hleft : Tendsto (fun n => ∫ z in exteriorLevel F (exteriorLevelRadius n),
       planarDivergence V z) atTop (𝓝 (∫ z in E, planarDivergence V z)) := by
-    have hk (n : ℕ) := exteriorLevel_isCompact hE F (exteriorLevelRadius_one_lt n)
+    have hk (n : ℕ) := exteriorLevel_isCompact F (exteriorLevelRadius_one_lt n)
     simpa only [exteriorLevel_iInter_eq] using
       tendsto_setIntegral_of_antitone (μ := volume) (fun n => (hk n).measurableSet)
         (exteriorLevel_antitone_radius_sequence F)
@@ -472,7 +472,7 @@ theorem exterior_integral_divergence_eq_boundary_flux {E : Set ℂ} (hE : IsComp
         hardyFluxDensity_le hV (γ n t) (deriv (γ n) t - v t)
   apply tendsto_nhds_unique hleft
   simpa only [zero_add, sub_add_cancel,
-    exteriorLevel_integral_divergence_eq_flux hE F (exteriorLevelRadius_one_lt _) hV, γ]
+    exteriorLevel_integral_divergence_eq_flux F (exteriorLevelRadius_one_lt _) hV, γ]
       using hdiff.add hfixed
 
 /-- Normalize a nonzero velocity, assigning zero to zero velocity. -/
@@ -622,7 +622,7 @@ theorem exterior_boundary_flux_sup_eq_speed {E : Set ℂ} {Φ : ℂ → ℂ}
 
 /-- The De Giorgi perimeter of the filled set equals the integrated boundary
 speed of its conformal trace. -/
-theorem exterior_perimeter_eq_boundary_speed {E : Set ℂ} (hE : IsCompact E)
+theorem exterior_perimeter_eq_boundary_speed {E : Set ℂ}
     (F : ExteriorMap E) {Φ : ℂ → ℂ}
     (hΦ : ContinuousOn Φ {z : ℂ | 1 ≤ ‖z‖}) (heq : Set.EqOn Φ F.φ exteriorDisk)
     (hb : Set.BijOn Φ (Metric.sphere (0 : ℂ) 1) (frontier E))
@@ -634,7 +634,7 @@ theorem exterior_perimeter_eq_boundary_speed {E : Set ℂ} (hE : IsCompact E)
   unfold deGiorgiPerimeter
   refine Eq.trans (iSup_congr fun V => iSup_congr fun hV => ?_)
     (exterior_boundary_flux_sup_eq_speed hΦ hb hv)
-  rw [exterior_integral_divergence_eq_boundary_flux hE F hΦ heq hv hlim hV]
+  rw [exterior_integral_divergence_eq_boundary_flux F hΦ heq hv hlim hV]
 
 /-- The exterior derivative's radial Hardy norm gives the actual perimeter.
 The square root is supplied by the analytic coefficient part of Lemma 5.3. -/
@@ -648,9 +648,10 @@ theorem exterior_perimeter_hardy_of_square {E : Set ℂ}
       (deGiorgiPerimeter E).toReal / (2 * Real.pi * F.c) = (hardyH1 D).toReal := by
   obtain ⟨Φ, hΦ, heq, hb⟩ := exterior_jordan_extension hE hzero F
   have hBV := exterior_boundary_variation_finite hE hΦ hb
-  have hH := exterior_hardy_of_boundary_variation F hΦ heq hBV hD hg hsq hderiv
+  have hH := exterior_hardy_of_boundary_variation F hΦ heq
+    (exterior_extension_ne_zero hzero F heq hb) hBV hD hderiv
   obtain ⟨v, hv, hlim, hnorm⟩ := exterior_tangent_L1_limit F hH hg hsq hderiv
-  have hP := exterior_perimeter_eq_boundary_speed hE.1 F hΦ heq hb hv hlim
+  have hP := exterior_perimeter_eq_boundary_speed F hΦ heq hb hv hlim
   have hp : 0 < 2 * Real.pi * F.c := mul_pos Real.two_pi_pos F.positive
   refine ⟨hH, ?_, ?_⟩
   · rw [hP]
@@ -659,7 +660,3 @@ theorem exterior_perimeter_hardy_of_square {E : Set ℂ}
       mul_div_cancel_left₀ _ (ne_of_gt hp)]
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLevel_integral_divergence_eq_flux
-#print axioms RigidityBubbles.exterior_integral_divergence_eq_boundary_flux
-#print axioms RigidityBubbles.exterior_boundary_flux_sup_eq_speed

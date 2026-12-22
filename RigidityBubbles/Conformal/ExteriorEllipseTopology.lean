@@ -6,7 +6,7 @@ public import Mathlib.Topology.Algebra.GroupWithZero
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
-/-! # Topological leaves for the ellipse comparison
+/-! # Topology of the ellipse comparison
 
 These four supporting statements of Lemma 3.1 package the affine coordinates
 and connected comparison regions. Their statements moved unchanged from the
@@ -44,7 +44,6 @@ theorem exteriorLinearEllipse_affine_homeomorph {E : Set ℂ} (F : ExteriorMap E
   rw [show e z = ellipseRealLinear q z by
     exact congrFun (LinearEquiv.coe_ofInjectiveEndo (ellipseRealLinear q) hinj) z]
   simp [ellipseRealLinear, q, add_assoc]
-
 
 /-- The complement of a nonnegative-radius complex disk is preconnected. -/
 theorem complex_isPreconnected_compl_closedBall {r : ℝ} (hr : 0 ≤ r) :
@@ -101,8 +100,8 @@ theorem complex_exists_outside_compact_of_radius {K : Set ℂ} (hK : IsCompact K
 
 /-- In affine coordinates, the frontier lies in the open annulus given by any
 strict enlargement of the inverse-coordinate error. -/
-theorem exteriorLevel_affine_frontier_annulus {E : Set ℂ} (hE : IsCompact E)
-    (F : ExteriorMap E) {R C D : ℝ} (hR : 2 ≤ R) (hC : 0 ≤ C) (hD : 2 * C < D)
+theorem exteriorLevel_affine_frontier_annulus {E : Set ℂ}
+    (F : ExteriorMap E) {R C D : ℝ} (hR : 2 ≤ R) (hD : 2 * C < D)
     (hq : ‖F.β 1 / (↑(R ^ 2) : ℂ)‖ ≤ 1 / 2)
     (htail : ∀ z : ℂ, 2 ≤ ‖z‖ →
       ‖F.φ z / (F.c : ℂ) - z - F.β 0 - F.β 1 * z⁻¹‖ ≤ C / ‖z‖ ^ 2)
@@ -111,10 +110,10 @@ theorem exteriorLevel_affine_frontier_annulus {E : Set ℂ} (hE : IsCompact E)
     ∀ x ∈ frontier (A ⁻¹' exteriorLevel F R),
       R - D / R ^ 2 < ‖x‖ ∧ ‖x‖ < R + D / R ^ 2 := by
   intro x hx
-  rw [← A.preimage_frontier, exteriorLevel_frontier hE F (by linarith)] at hx
+  rw [← A.preimage_frontier, exteriorLevel_frontier F (by linarith)] at hx
   obtain ⟨z, hz, hzA⟩ := hx
   have hzn : ‖z‖ = R := by simpa [Metric.mem_sphere, dist_zero_right] using hz
-  obtain ⟨u, hu, huerr⟩ := exteriorLevel_boundary_inverse_estimate F hR hC hq htail hzn
+  obtain ⟨u, hu, huerr⟩ := exteriorLevel_boundary_inverse_estimate F hR hq htail hzn
   have hc : (F.c : ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt F.positive)
   have huA : A u = F.φ z := by
     rw [hA]
@@ -134,10 +133,4 @@ theorem exteriorLevel_affine_frontier_annulus {E : Set ℂ} (hE : IsCompact E)
   have hh := abs_lt.mp habs
   constructor <;> linarith
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.exteriorLinearEllipse_affine_homeomorph
-#print axioms RigidityBubbles.complex_isPreconnected_compl_closedBall
-#print axioms RigidityBubbles.complex_exists_outside_compact_of_radius
-#print axioms RigidityBubbles.exteriorLevel_affine_frontier_annulus

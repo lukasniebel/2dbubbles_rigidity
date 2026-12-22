@@ -35,8 +35,21 @@ theorem branchD_trig_mul (m : ℕ) (hm : 2 ≤ m) (t : ℝ) :
   field_simp
   ring
 
+/-- The trigonometric formula `eq:CW-D-trigonometric` for `0 < θ < π`. -/
+theorem branchD_trig (m : ℕ) (hm : 2 ≤ m) {t : ℝ} (ht : t ∈ Set.Ioo 0 Real.pi) :
+    branchD m (cos t) = 2 / ((m : ℝ) - 1) *
+      (2 * m * cot t * sin (m * t) - ((m : ℝ) ^ 2 + 1) * cos (m * t)) := by
+  have hs : sin t ≠ 0 := (sin_pos_of_mem_Ioo ht).ne'
+  have hm' : (m : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ m := by exact_mod_cast hm
+    linarith
+  have h := branchD_trig_mul m hm t
+  rw [cot_eq_cos_div_sin]
+  field_simp
+  linear_combination h
+
 /-- At a maximum of the absolute value, the signed trigonometric function is stationary. -/
-theorem branchD_stationary (m : ℕ) (_hm : 2 ≤ m) {t : ℝ}
+theorem branchD_stationary (m : ℕ) {t : ℝ}
     (ht : |branchD m (cos t)| = branchMaximum m) :
     HasDerivAt (fun x => branchD m (cos x)) 0 t := by
   let f (x : ℝ) := branchD m (cos x)
@@ -142,22 +155,37 @@ theorem branchMaximum_le_three (m : ℕ) (hm : 4 ≤ m) :
     sin_pos_of_pos_of_lt_pi (arccos_pos.mpr hx.2) (arccos_lt_pi.mpr hx.1)
   have ht : |branchD m (cos t)| = branchMaximum m := by
     rw [show cos t = x from cos_arccos hx.1.le hx.2.le, hmax]
-  have hd := branchD_stationary m hm' ht
+  have hd := branchD_stationary m ht
   rw [← ht]
   exact branchD_abs_le_of_stationary_sq (by exact_mod_cast hm)
     (branchD_stationary_sq hs (sin_sq_add_cos_sq t) (sin_sq_add_cos_sq (m * t))
       (branchD_trig_mul m hm' t) (branchD_stationary_relation m hm' hd))
 
+/-- The explicit lower bound for the threshold in the proof of Proposition 4.2. -/
+theorem branchThreshold_ge (m : ℕ) (hm : 4 ≤ m) :
+    (3 - √5) / (2 * ((m : ℝ) + 1)) ≤ branchThreshold m := by
+  have hM := branchMaximum_strict m (by omega)
+  have hu := branchMaximum_le_three m hm
+  have hx : 0 < (m : ℝ) + 1 := by positivity
+  have h5 : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hs : √(branchMaximum m ^ 2 - 4 * ((m : ℝ) + 1) ^ 2) ≤ √5 * ((m : ℝ) + 1) := by
+    apply Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+    rw [mul_pow, h5]
+    nlinarith
+  have hden : 0 < branchMaximum m + √(branchMaximum m ^ 2 - 4 * ((m : ℝ) + 1) ^ 2) := by
+    linarith [Real.sqrt_nonneg (branchMaximum m ^ 2 - 4 * ((m : ℝ) + 1) ^ 2)]
+  have h : (3 - √5) / (2 * ((m : ℝ) + 1)) = 2 / (3 * ((m : ℝ) + 1) + √5 * ((m : ℝ) + 1)) := by
+    rw [div_eq_div_iff (by positivity) (by positivity)]
+    linear_combination -((m : ℝ) + 1) * h5
+  rw [h, branchThreshold]
+  exact div_le_div_of_nonneg_left (by norm_num) hden (add_le_add hu hs)
+
 /-- The test endpoint lies strictly before the first pinch. -/
 theorem branch_test_lt_threshold (m : ℕ) (hm : 4 ≤ m) :
     1 / (3 * ((m : ℝ) + 1)) < branchThreshold m := by
-  have hh := branchMaximum_strict m (by omega)
-  have hu := branchMaximum_le_three m hm
-  have h : 0 < branchMaximum m := by linarith [Nat.cast_nonneg (α:=ℝ) m]
-  have hs : √(branchMaximum m^2-4*((m:ℝ)+1)^2) < branchMaximum m :=
-    Real.sqrt_lt' h |>.mpr (by nlinarith [Nat.cast_nonneg (α:=ℝ) m])
-  unfold branchThreshold
+  refine lt_of_lt_of_le ?_ (branchThreshold_ge m hm)
+  have h5 : √5 < 7 / 3 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
   rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-  linarith
+  nlinarith [show (0 : ℝ) < (m : ℝ) + 1 by positivity]
 
 end RigidityBubbles

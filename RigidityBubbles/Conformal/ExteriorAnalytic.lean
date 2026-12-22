@@ -194,7 +194,6 @@ theorem exists_disk_bijOn_positive_deriv {U : Set ℂ} {g : ℂ → ℂ}
   refine ⟨G, hGa, hGb, ?_, ‖d‖, hdp, hder⟩
   simpa [G] using hg0
 
-
 /-- The two inversions carry a disk bijection fixing zero to an exterior bijection. -/
 theorem exterior_conjugate_bijOn {E : Set ℂ} {p : ℂ} (hp : p ∈ E) {G : ℂ → ℂ}
     (hb : Set.BijOn G (Metric.ball 0 1) ({0} ∪ (fun z : ℂ => (z - p)⁻¹) '' Eᶜ))
@@ -253,7 +252,6 @@ theorem exterior_conjugate_bijOn {E : Set ℂ} {p : ℂ} (hp : p ∈ E) {G : ℂ
     refine ⟨w⁻¹, hexterior w hw hw0, ?_⟩
     simp [hGw]
 
-
 /-- Conjugating a disk map by the two inversions gives an analytic exterior map. -/
 theorem exterior_conjugate_analytic {G : ℂ → ℂ} (hG : AnalyticOnNhd ℂ G (Metric.ball 0 1))
     (hinj : Set.InjOn G (Metric.ball 0 1)) (hG0 : G 0 = 0) (p : ℂ) :
@@ -273,7 +271,6 @@ theorem exterior_conjugate_analytic {G : ℂ → ℂ} (hG : AnalyticOnNhd ℂ G 
     (hG z⁻¹ hzinv).comp (analyticAt_inv hz0)
   have hc : AnalyticAt ℂ (fun _ : ℂ => p) z := analyticAt_const
   exact hc.add (hcomp.inv hGne)
-
 
 /-- After dividing the exterior map by its leading coefficient, subtracting the simple
 pole in the disk coordinate leaves a function analytic on the full unit disk. -/
@@ -326,7 +323,6 @@ theorem exists_analytic_exterior_regular_part {G : ℂ → ℂ}
     field_simp [hz0, hdn, ha0] at hk ⊢
     linear_combination -hk
 
-
 /-- The Taylor series of an analytic disk function, with its constant term separated. -/
 theorem exists_disk_taylor_tail {R : ℂ → ℂ} (hR : AnalyticOnNhd ℂ R (Metric.ball 0 1)) :
     ∃ β : ℕ → ℂ, β 0 = R 0 ∧
@@ -342,15 +338,5 @@ theorem exists_disk_taylor_tail {R : ℂ → ℂ} (hR : AnalyticOnNhd ℂ R (Met
       Complex.hasSum_taylorSeries_on_ball hR.differentiableOn hw
   have ht := (hasSum_nat_add_iff' 1).2 hs
   simpa [hβ] using ht
-
-
-#print axioms deriv_ne_zero_of_analyticOnNhd_injOn
-#print axioms injOn_analytic_centered_order_ne_zero
-#print axioms exists_disk_bijOn_positive_deriv
-#print axioms exists_analytic_exterior_regular_part
-#print axioms exists_disk_taylor_tail
-#print axioms exterior_conjugate_analytic
-
-#print axioms exterior_conjugate_bijOn
 
 end RigidityBubbles

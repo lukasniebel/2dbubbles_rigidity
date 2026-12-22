@@ -267,29 +267,6 @@ theorem extend_map_via_cell_peeling {X Y ι : Type*} [TopologicalSpace X] [Topol
         exact hFG hx
   exact aux bad (fun _ hx => hx)
 
-/-- Compose finitely many successive retractions while preserving their common fixed set. -/
-theorem compose_cell_retractions {X : Type*} [TopologicalSpace X] (S : ℕ → Set X) (n : ℕ)
-    (G : Set X) (hstep : ∀ i < n, ∃ r : X → X,
-      ContinuousOn r (S i) ∧ MapsTo r (S i) (S (i + 1)) ∧ EqOn r id G) :
-    ∃ r : X → X, ContinuousOn r (S 0) ∧ MapsTo r (S 0) (S n) ∧ EqOn r id G := by
-  suffices reach : ∀ i ≤ n, ∃ r : X → X,
-      ContinuousOn r (S 0) ∧ MapsTo r (S 0) (S i) ∧ EqOn r id G from reach n le_rfl
-  intro i
-  induction i with
-  | zero =>
-    intro _
-    exact ⟨id, continuous_id.continuousOn, fun _ hx => hx, fun _ _ => rfl⟩
-  | succ i ih =>
-    intro hi
-    have hin : i < n := lt_of_lt_of_le (Nat.lt_succ_self i) hi
-    obtain ⟨r, hr, hrS, hrG⟩ := ih hin.le
-    obtain ⟨s, hs, hsS, hsG⟩ := hstep i hin
-    refine ⟨s ∘ r, hs.comp hr hrS, hsS.comp hrS, ?_⟩
-    intro x hx
-    change s (r x) = x
-    rw [show r x = x from hrG hx]
-    exact hsG hx
-
 /-- A map from a convex set into the desired domain contracts each loop it fixes within
 that domain. -/
 theorem loop_contraction_of_fixed_map {E : Type*} [AddCommGroup E] [Module ℝ E]

@@ -45,7 +45,6 @@ private theorem pohozaev_fderiv_log_norm_coordinates {z : ℂ} (hz : z ≠ 0) :
       Complex.conj_im, Complex.one_re, Complex.one_im, Complex.I_re, Complex.I_im] <;>
     ring
 
-
 /-- The complex partial of the logarithmic norm is the reciprocal. -/
 private theorem pohozaev_complex_partial_log_norm {z : ℂ} (hz : z ≠ 0) :
     pohozaevComplexPartial (fun w : ℂ => Real.log ‖w‖) z = z⁻¹ := by
@@ -84,7 +83,6 @@ private theorem pohozaev_stress_error_bound {z E : ℂ} {C : ℝ}
       apply (le_div_iff₀ hr2).2
       nlinarith only [hbound, hsquare, hpower]
 
-
 /-- Translating the center of the reciprocal pole creates an inverse-square error. -/
 private theorem pohozaev_shifted_pole_bound {p z : ℂ} (hz : 2 * ‖p‖ < ‖z‖) :
     ‖z⁻¹ - (z - p)⁻¹‖ ≤ (2 * ‖p‖) / ‖z‖ ^ 2 := by
@@ -102,75 +100,61 @@ private theorem pohozaev_shifted_pole_bound {p z : ℂ} (hz : 2 * ‖p‖ < ‖z
   apply (div_le_div_iff₀ (mul_pos hzpos hsubpos) (sq_pos_of_pos hzpos)).2
   nlinarith [mul_nonneg hp (show 0 ≤ 2 * ‖z - p‖ - ‖z‖ by linarith)]
 
-/-- The complex stress has the same leading term as a simple pole centered at
-any fixed interior point. -/
-theorem BubbleSolution.pohozaev_stress_sub_pole_bound (b : BubbleSolution) {p : ℂ}
-    (hdecay : ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ ^ 2) :
-    ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevStress b z - (z - p)⁻¹‖ ≤ C / ‖z‖ ^ 2 := by
-  obtain ⟨C, R, hC, hR, hdecay⟩ := hdecay
-  obtain ⟨S, _, hext⟩ := b.domain.exists_exterior_norm_bound
-  let T := max R (max S (max 1 (2 * ‖p‖)))
-  have hT : 0 < T := hR.trans_le (le_max_left _ _)
-  have hsplit (z : ℂ) (hz : T < ‖z‖) :
-      pohozaevComplexPartial b.ψ z = z⁻¹ +
-        pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z := by
-    have hzR : S < ‖z‖ := by
-      dsimp [T] at hz
-      exact lt_of_le_of_lt (le_trans (le_max_left S _) (le_max_right R _)) hz
-    have hzext : z ∈ b.domain.exterior := hext z hzR
-    have hzpos : 0 < ‖z‖ := hT.trans hz
-    have hz0 : z ≠ 0 := norm_ne_zero_iff.mp (ne_of_gt hzpos)
-    have hψ : DifferentiableAt ℝ b.ψ z :=
-      (b.ψ_C2.contDiffAt (b.domain.exterior_isOpen.mem_nhds hzext)).differentiableAt (by norm_num)
-    have hlog : DifferentiableAt ℝ (fun w : ℂ => Real.log ‖w‖) z := by
-      exact (differentiableAt_id.norm ℝ hz0).log (ne_of_gt hzpos)
+/-- The far field (2.1) `eq:far-field-derivatives` in complex form: the complex
+partial derivative of the potential is `1 / z + O(|z|⁻²)`. -/
+theorem BubbleSolution.pohozaev_partial_far_field (b : BubbleSolution) :
+    ∃ C R : ℝ, 0 ≤ C ∧ 1 ≤ R ∧ ∀ z : ℂ, R < ‖z‖ →
+      ‖pohozaevComplexPartial b.ψ z - z⁻¹‖ ≤ C / ‖z‖ ^ 2 := by
+  obtain ⟨C, R, hC, -, hdecay⟩ := b.pohozaev_remainder_partial_decay
+  obtain ⟨S, -, hext⟩ := b.domain.exists_exterior_norm_bound
+  refine ⟨C, max R (max S 1), hC, (le_max_right S 1).trans (le_max_right R _), ?_⟩
+  intro z hz
+  have hzR : R < ‖z‖ := (le_max_left _ _).trans_lt hz
+  have hzS : S < ‖z‖ := ((le_max_left S 1).trans (le_max_right R _)).trans_lt hz
+  have hzpos : 0 < ‖z‖ :=
+    zero_lt_one.trans (((le_max_right S 1).trans (le_max_right R _)).trans_lt hz)
+  have hz0 : z ≠ 0 := norm_pos_iff.mp hzpos
+  have hψ : DifferentiableAt ℝ b.ψ z :=
+    (b.ψ_C2.contDiffAt (b.domain.exterior_isOpen.mem_nhds (hext z hzS))).differentiableAt
+      (by norm_num)
+  have hlog : DifferentiableAt ℝ (fun w : ℂ => Real.log ‖w‖) z :=
+    (differentiableAt_id.norm ℝ hz0).log hzpos.ne'
+  have hsplit : pohozaevComplexPartial b.ψ z - z⁻¹ =
+      pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z := by
     rw [← pohozaev_complex_partial_log_norm hz0]
     simp only [pohozaevComplexPartial, fderiv_fun_sub hψ hlog, sub_apply, Complex.ofReal_sub]
     ring
-  have hstress (z : ℂ) (hz : T < ‖z‖) :
-      ‖pohozaevStress b z - z⁻¹‖ ≤ (2 * C + C ^ 2) / ‖z‖ ^ 2 := by
-    have hzR : R < ‖z‖ := lt_of_le_of_lt (le_max_left _ _) hz
-    have hzlarge : 1 < ‖z‖ := by
-      dsimp [T] at hz
-      exact lt_of_le_of_lt (le_trans (le_max_left 1 (2 * ‖p‖))
-        (le_trans (le_max_right S _) (le_max_right R _))) hz
-    have hzpos : 0 < ‖z‖ := by linarith
-    have hz0 : z ≠ 0 := norm_ne_zero_iff.mp (ne_of_gt hzpos)
-    let E := pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z
-    have hE : ‖E‖ ≤ C / ‖z‖ ^ 2 := hdecay z hzR
-    have hid : pohozaevStress b z - z⁻¹ = 2 * E + z * E ^ 2 := by
-      unfold pohozaevStress
-      rw [hsplit z hz]
-      dsimp [E]
-      field_simp
-      ring
-    rw [hid]
-    exact pohozaev_stress_error_bound hzlarge hC hE
-  have hpole (z : ℂ) (hz : T < ‖z‖) :
-      ‖z⁻¹ - (z - p)⁻¹‖ ≤ (2 * ‖p‖) / ‖z‖ ^ 2 := by
-    have hzlarge : 2 * ‖p‖ < ‖z‖ := by
-      dsimp [T] at hz
-      exact lt_of_le_of_lt (le_trans (le_max_right 1 (2 * ‖p‖))
-        (le_trans (le_max_right S _) (le_max_right R _))) hz
-    exact pohozaev_shifted_pole_bound hzlarge
-  refine ⟨2 * C + C ^ 2 + 2 * ‖p‖, T, ?_, hT, ?_⟩
-  · positivity
-  · intro z hz
-    have htriangle := norm_add_le (pohozaevStress b z - z⁻¹) (z⁻¹ - (z - p)⁻¹)
-    have hsum : pohozaevStress b z - (z - p)⁻¹ =
-        (pohozaevStress b z - z⁻¹) + (z⁻¹ - (z - p)⁻¹) := by ring
-    rw [hsum]
-    calc
-      _ ≤ ‖pohozaevStress b z - z⁻¹‖ + ‖z⁻¹ - (z - p)⁻¹‖ := htriangle
-      _ ≤ (2 * C + C ^ 2) / ‖z‖ ^ 2 + (2 * ‖p‖) / ‖z‖ ^ 2 :=
-        add_le_add (hstress z hz) (hpole z hz)
-      _ = _ := by ring
+  rw [hsplit]
+  exact hdecay z hzR
 
-#print axioms BubbleSolution.pohozaev_stress_analytic
-#print axioms pohozaev_fderiv_log_norm_coordinates
-#print axioms pohozaev_stress_error_bound
-#print axioms BubbleSolution.pohozaev_stress_sub_pole_bound
+/-- The far field of the complex stress is `1 / z + O(|z|⁻²)`. -/
+theorem BubbleSolution.pohozaev_stress_far_field (b : BubbleSolution) :
+    ∃ C R : ℝ, 0 ≤ C ∧ 1 ≤ R ∧ ∀ z : ℂ, R < ‖z‖ →
+      ‖pohozaevStress b z - z⁻¹‖ ≤ C / ‖z‖ ^ 2 := by
+  obtain ⟨C, R, hC, hR, hfar⟩ := b.pohozaev_partial_far_field
+  refine ⟨2 * C + C ^ 2, R, by positivity, hR, fun z hz => ?_⟩
+  have hz1 : 1 < ‖z‖ := hR.trans_lt hz
+  have hz0 : z ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans hz1)
+  have hid : pohozaevStress b z - z⁻¹ = 2 * (pohozaevComplexPartial b.ψ z - z⁻¹) +
+      z * (pohozaevComplexPartial b.ψ z - z⁻¹) ^ 2 := by
+    unfold pohozaevStress
+    field_simp
+    ring
+  rw [hid]
+  exact pohozaev_stress_error_bound hz1 hC (hfar z hz)
+
+/-- The far field `1 / z + O(|z|⁻²)` is unchanged when the pole is moved to any
+fixed point. -/
+theorem pohozaev_far_field_shift {f : ℂ → ℂ} (p : ℂ)
+    (hf : ∃ C R : ℝ, 0 ≤ C ∧ 1 ≤ R ∧ ∀ z : ℂ, R < ‖z‖ → ‖f z - z⁻¹‖ ≤ C / ‖z‖ ^ 2) :
+    ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
+      ‖f z - (z - p)⁻¹‖ ≤ C / ‖z‖ ^ 2 := by
+  obtain ⟨C, R, hC, hR, hfar⟩ := hf
+  refine ⟨C + 2 * ‖p‖, max R (2 * ‖p‖), by positivity,
+    zero_lt_one.trans_le (hR.trans (le_max_left _ _)), fun z hz => ?_⟩
+  have hsum : f z - (z - p)⁻¹ = (f z - z⁻¹) + (z⁻¹ - (z - p)⁻¹) := by ring
+  rw [hsum, add_div]
+  exact (norm_add_le _ _).trans (add_le_add (hfar z ((le_max_left _ _).trans_lt hz))
+    (pohozaev_shifted_pole_bound ((le_max_right _ _).trans_lt hz)))
 
 end RigidityBubbles

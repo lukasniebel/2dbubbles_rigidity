@@ -11,8 +11,8 @@ public import RigidityBubbles.Geometry.Winding.Analysis.Area
 # Winding source port: Isoperimetric/Analysis/CompletionSquare.lean
 
 Ported from kim-em/isoperimetric revision 919aa52aca02625e4525d67d688940261ab5d459, `Isoperimetric/Analysis/CompletionSquare.lean` (Git blob `8298ecc81d508d75a6d12a533fe6c47131a34cf7`).
-Apache-2.0; upstream authors retain attribution. This module supplies upstream
-results, not the project JordanInterior orientation bridge.
+Apache-2.0; upstream authors retain attribution. It belongs to the orientation of
+Jordan boundaries used for Lemma 2.3 (`lem:minkowski`).
 -/
 
 @[expose] public section

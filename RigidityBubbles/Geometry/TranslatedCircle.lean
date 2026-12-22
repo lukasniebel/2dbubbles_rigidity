@@ -202,9 +202,3 @@ theorem BubbleSolution.isCircle_iff_unit_sphere (b : BubbleSolution) :
     exact ⟨c, 1, zero_lt_one, hs⟩
 
 end RigidityBubbles
-
-#print axioms RigidityBubbles.translated_circular_solution_exists
-#print axioms RigidityBubbles.translated_unit_disk_admissible
-#print axioms RigidityBubbles.JordanInterior.interior_eq_ball_of_circle
-#print axioms RigidityBubbles.BubbleSolution.radius_eq_one
-#print axioms RigidityBubbles.BubbleSolution.isCircle_iff_unit_sphere

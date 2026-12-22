@@ -124,10 +124,4 @@ theorem branchMaximum_attained_interior (m : ℕ) (hm : 2 ≤ m) :
       linarith
     exact lt_of_le_of_ne hx.2 hne
 
-
 end RigidityBubbles
-
-#print axioms RigidityBubbles.branchThreshold_pinch_equation
-#print axioms RigidityBubbles.branch_pinch_expression_strictAnti
-#print axioms RigidityBubbles.branchD_abs_le_maximum
-#print axioms RigidityBubbles.branchMaximum_attained_interior
