@@ -685,9 +685,8 @@ theorem rigidity_pullback_normal_derivative (b : BubbleSolution)
       exact hagree hz
     rw [hPeq hw]
     simp only [pohozaevComplexPartial, he.fderiv_eq (𝕜 := ℝ)]
-  obtain ⟨ρ, hρ, hin, hout⟩ := b.domain.pohozaev_tangent_disks
+  obtain ⟨ρ, hρ, -, hout⟩ := b.domain.pohozaev_tangent_disks
   have hlim := b.pohozaev_offset_partial_trace hρ hout
-    (b.pohozaev_log_barrier hρ hin) pohozaev_halfPlane_deriv
   have htrace : ∀ᵐ s ∂(volume : Measure ℝ),
       P (b.domain.curve s) = (b.normalDerivative s : ℂ) * star (b.domain.normal s) := by
     filter_upwards [hlim] with s hs
@@ -723,13 +722,6 @@ theorem rigidity_pullback_normal_derivative (b : BubbleSolution)
     Complex.ofReal_one, one_pow, one_mul] at h
   simpa only [Complex.ofReal_mul, Complex.ofReal_one] using h
 
-/-- The real conformal factor in the support-weighted normal flux after
-changing from arc length to angle. -/
-def rigidityBoundaryFluxWeight {D : JordanInterior} {F : ExteriorMap (closure D.interior)}
-    (tr : RigidityExteriorTrace D F) (t : ℝ) : ℝ :=
-  (tr.Φ (hardyCirclePoint t) /
-    (hardyCirclePoint t * tr.G (rigidityRadialPoint 1 t))).re
-
 /-- The actual (unnormalized) reciprocal exterior derivative has the
 normalized Laurent coefficients multiplied by the positive scale. -/
 theorem rigidity_exterior_derivative_series {D : JordanInterior}
@@ -764,142 +756,5 @@ theorem rigidity_exterior_derivative_series {D : JordanInterior}
   intro w hw
   have hs := (hQ w hw).mul_left (F.c : ℂ)
   simpa only [mul_assoc, ← heq hw] using hs
-
-/-- The holomorphic function obtained by removing the pole of the exterior
-position and dividing by the reciprocal derivative has value one at zero. -/
-theorem rigidity_conformal_flux_mean {D : JordanInterior}
-    {F : ExteriorMap (closure D.interior)} (tr : RigidityExteriorTrace D F) :
-    rigidityAngleMean (rigidityBoundaryFluxWeight tr) = 1 := by
-  classical
-  obtain ⟨R, hR, _, hr⟩ := F.exists_analytic_laurent_regular_part
-  have hc : (F.c : ℂ) ≠ 0 := by exact_mod_cast F.positive.ne'
-  have hG0 : tr.G 0 = (F.c : ℂ) := by
-    have h0 := rigidity_exterior_derivative_series tr 0 (by simp [unitDisk])
-    have hs := hasSum_single (f := fun n => (F.c : ℂ) * exteriorDerivativeCoeff F n *
-      (0 : ℂ) ^ n) 0 (by intro n hn; simp [hn])
-    simpa [exteriorDerivativeCoeff] using h0.unique hs
-  let A := fun z : ℂ => if z = 0 then (F.c : ℂ) else z * tr.Φ z⁻¹
-  let B := fun z : ℂ => (F.c : ℂ) * (1 + z * R z)
-  have hab : EqOn A B unitDisk := by
-    intro z hz
-    by_cases hz0 : z = 0
-    · simp [A, B, hz0]
-    have hi : z⁻¹ ∈ exteriorDisk := by
-      change 1 < ‖z⁻¹‖
-      rw [norm_inv]
-      exact (one_lt_inv₀ (norm_pos_iff.mpr hz0)).mpr hz
-    have he := hr z⁻¹ hi
-    rw [inv_inv] at he
-    simp only [A, B, ite_eq_right hz0, tr.Φ_eq hi, he]
-    field_simp
-    ring
-  have ha : AnalyticOnNhd ℂ A unitDisk := by
-    have hopen : IsOpen unitDisk := isOpen_lt continuous_norm continuous_const
-    intro z hz
-    have hba : AnalyticAt ℂ B z :=
-      analyticAt_const.mul (analyticAt_const.add (analyticAt_id.mul (hR z hz)))
-    apply hba.congr
-    filter_upwards [hopen.mem_nhds hz] with w hw using (hab hw).symm
-  have hAc : ContinuousOn A (Metric.closedBall (0 : ℂ) 1) := by
-    let K := Metric.closedBall (0 : ℂ) 1 ∩ {z : ℂ | z ≠ 0}
-    have hi : ContinuousOn (fun z : ℂ => z⁻¹) K :=
-      continuousOn_id.inv₀ (fun _ hz => hz.2)
-    have hmap : MapsTo (fun z : ℂ => z⁻¹) K {z | 1 ≤ ‖z‖} := by
-      intro z hz
-      change 1 ≤ ‖z⁻¹‖
-      rw [norm_inv]
-      exact (one_le_inv₀ (norm_pos_iff.mpr hz.2)).mpr (mem_closedBall_zero_iff.mp hz.1)
-    have hK : ContinuousOn A K := by
-      apply (continuousOn_id.mul (tr.Φ_continuous.comp' hi hmap)).congr
-      intro z hz
-      exact ite_eq_right hz.2
-    intro z hz
-    by_cases hz0 : z = 0
-    · exact (ha z (by simp [unitDisk, hz0])).continuousAt.continuousWithinAt
-    exact (continuousWithinAt_inter (isOpen_ne.mem_nhds hz0)).mp (hK z ⟨hz, hz0⟩)
-  let f := fun z => A z / tr.G z
-  have hf : AnalyticOnNhd ℂ f unitDisk := by
-    intro z hz
-    exact (ha z hz).div (tr.G_analytic z hz) (tr.G_nonzero z
-      (mem_closedBall_zero_iff.mpr (le_of_lt hz)))
-  have hfc : ContinuousOn f (Metric.closedBall (0 : ℂ) 1) :=
-    hAc.div tr.G_continuous tr.G_nonzero
-  have hf0 : f 0 = 1 := by simp [f, A, hG0, hc]
-  have heq : rigidityBoundaryFluxWeight tr =
-      fun t => (f (hardyCirclePoint t)⁻¹).re := by
-    funext t
-    have ht : hardyCirclePoint (-t) = (hardyCirclePoint t)⁻¹ := by
-      rw [hardyCirclePoint, Complex.ofReal_neg, neg_mul, Complex.exp_neg, hardyCirclePoint]
-    have hn : hardyCirclePoint t ≠ 0 := Complex.exp_ne_zero _
-    unfold rigidityBoundaryFluxWeight rigidityRadialPoint
-    simp only [f, A, ite_eq_right (inv_ne_zero hn), inv_inv, Complex.ofReal_one, one_mul, ht]
-    rw [div_mul_eq_div_div, div_eq_inv_mul (tr.Φ _)]
-  rw [heq]
-  unfold rigidityAngleMean
-  have hm : Real.circleAverage f 0 1 = f 0 := by
-    apply DiffContOnCl.circleAverage
-    rw [abs_one]
-    refine ⟨?_, hfc.mono Metric.closure_ball_subset_closedBall⟩
-    simpa [unitDisk, Metric.ball, dist_zero_right] using hf.differentiableOn
-  have hi : CircleIntegrable f 0 1 :=
-    (hfc.mono Metric.sphere_subset_closedBall).circleIntegrable zero_le_one
-  have hreal := (Real.circleAverage_zero_one_congr_inv (f := Complex.reCLM ∘ f)).trans
-    (Complex.reCLM.circleAverage_comp_comm hi)
-  rw [hm, hf0] at hreal
-  rw [div_eq_mul_inv, mul_comm]
-  simpa only [Real.circleAverage, smul_eq_mul, Function.comp_apply, circleMap, zero_add,
-    Complex.ofReal_one, one_mul, hardyCirclePoint, Complex.reCLM_apply, Complex.one_re] using hreal
-
-/-- The support-weighted normal flux has the real-part expression in angular
-coordinates. Its original arc-length integrand is integrable. -/
-theorem rigidity_flux_change_of_variables (b : BubbleSolution)
-    {F : ExteriorMap (closure b.domain.interior)} {tr : RigidityExteriorTrace b.domain F}
-    (coord : RigidityArcCoordinate tr)
-    (_hq : ∀ᵐ t ∂(volume : Measure ℝ),
-      b.normalDerivative (coord.s t) = (rigidityBoundarySpeed tr t)⁻¹) :
-    IntervalIntegrable (fun s =>
-      planarDot (b.domain.curve s) (b.domain.normal s) * (b.normalDerivative s)^2)
-      volume 0 b.domain.length ∧
-    boundaryFluxIntegral b =
-      (2 * Real.pi) * rigidityAngleMean (rigidityBoundaryFluxWeight tr) := by
-  have hflux := pohozaev_identity b
-  rw [rigidity_conformal_flux_mean tr, mul_one]
-  refine ⟨?_, hflux⟩
-  by_contra h
-  unfold boundaryFluxIntegral boundaryIntegral at hflux
-  rw [intervalIntegral.integral_undef h] at hflux
-  exact Real.two_pi_pos.ne hflux
-
-/-- Integrating the jump against the support function determines the pressure
-from the normalized support flux and the two Minkowski identities. -/
-theorem rigidity_pressure_of_flux (b : BubbleSolution)
-    (hIntegrable : IntervalIntegrable (fun s =>
-      planarDot (b.domain.curve s) (b.domain.normal s) * (b.normalDerivative s)^2)
-      volume 0 b.domain.length)
-    (hflux : boundaryFluxIntegral b = 2 * Real.pi) :
-    b.pressure = b.domain.length / (2 * Real.pi) - b.weber / 2 := by
-  let S := fun t => planarDot (b.domain.curve t) (b.domain.normal t)
-  obtain ⟨ha, hk⟩ := minkowski_identities b
-  unfold boundaryIntegral at ha hk
-  unfold boundaryFluxIntegral boundaryIntegral at hflux
-  have hs : IntervalIntegrable S volume 0 b.domain.length := by
-    by_contra h
-    exact Real.two_pi_pos.ne (by rw [← ha]; exact (intervalIntegral.integral_undef h).symm)
-  have heq : b.domain.length = b.pressure * (2 * Real.pi) + b.weber / 2 * (2 * Real.pi) := by
-    calc
-      b.domain.length = ∫ t in 0..b.domain.length, b.curvature t * S t := hk.symm
-      _ = ∫ t in 0..b.domain.length,
-          b.pressure * S t + b.weber / 2 * (S t * b.normalDerivative t ^ 2) := by
-        apply intervalIntegral.integral_congr_ae
-        filter_upwards [b.jump_ae] with t ht _
-        rw [← ht]
-        ring
-      _ = _ := by
-        rw [intervalIntegral.integral_add (hs.const_mul _) (hIntegrable.const_mul _),
-          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-        rw [show (∫ t in 0..b.domain.length, S t) = 2 * Real.pi from ha, hflux]
-  have hdiv : b.pressure + b.weber / 2 = b.domain.length / (2 * Real.pi) :=
-    (eq_div_iff Real.two_pi_pos.ne').mpr (by rw [add_mul]; exact heq.symm)
-  linarith
 
 end RigidityBubbles

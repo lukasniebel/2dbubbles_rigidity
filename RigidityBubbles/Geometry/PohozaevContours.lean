@@ -1,5 +1,6 @@
 module
 
+public import RigidityBubbles.Geometry.PohozaevField
 public import RigidityBubbles.Geometry.PohozaevOffsets
 public import RigidityBubbles.Geometry.PohozaevStress
 public import RigidityBubbles.Geometry.GreenMinkowskiArea
@@ -28,22 +29,127 @@ open scoped Topology
 
 namespace RigidityBubbles
 
-/-- The unit normal converts the limiting complex stress to boundary flux. -/
-private theorem pohozaev_trace_stress_algebra (z n : ℂ) (q : ℝ) (hn : ‖n‖ = 1) :
-    (z * ((q : ℂ) * star n)^2 * (Complex.I * n)).im = planarDot z n * q^2 := by
-  have hn' : n.re ^ 2 + n.im ^ 2 = 1 := by
-    have h := Complex.normSq_eq_norm_sq n
-    rw [hn] at h
-    simp only [Complex.normSq_apply, one_pow] at h
-    nlinarith [h]
-  have hsre : (star n).re = n.re := by rw [Complex.star_def, Complex.conj_re]
-  have hsim : (star n).im = -n.im := by rw [Complex.star_def, Complex.conj_im]
-  simp only [pow_two, planarDot, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, hsre, hsim, Complex.I_re, Complex.I_im]
-  linear_combination (z.re * n.re + z.im * n.im) * q^2 * hn'
+/-- Limit of the contour integrals over the exterior offsets. If a continuous
+function on the exterior is bounded on the offsets and has a trace `h` almost
+everywhere along the normals, the line integrals converge to the line integral
+of the trace over the boundary. -/
+theorem JordanInterior.pohozaev_offset_integral_limit (D : JordanInterior) {ρ : ℝ}
+    (hρ : 0 < ρ) (hext : ∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t, D.pohozaevOffset r t ∈ D.exterior)
+    {f : ℂ → ℂ} (hf : ContinuousOn f D.exterior)
+    (hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t ∈ Ioc 0 D.length,
+      ‖f (D.pohozaevOffset r t)‖ ≤ C)
+    {h : ℝ → ℂ} (htrace : ∀ᵐ t ∂(volume : Measure ℝ),
+      Tendsto (fun r => f (D.pohozaevOffset r t)) (𝓝[>] (0 : ℝ)) (𝓝 (h t))) :
+    IntervalIntegrable (fun t => (h t * deriv D.curve t).im) volume 0 D.length ∧
+    Tendsto (fun r => D.pohozaevLineIntegral r f) (𝓝[>] (0 : ℝ))
+      (𝓝 (∫ t in 0..D.length, (h t * deriv D.curve t).im)) := by
+  let Q : ℝ → ℝ → ℝ := fun r t =>
+    (f (D.pohozaevOffset r t) * deriv (D.pohozaevOffset r) t).im
+  let H : ℝ → ℝ := fun t => (h t * deriv D.curve t).im
+  obtain ⟨N, hN, hnormal⟩ := D.pohozaev_normal_lipschitz
+  have hNL : LipschitzWith ⟨N, hN⟩ D.normal := by
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    rw [dist_eq_norm, Real.dist_eq]
+    with_unfolding_all exact hnormal x y
+  have hder {t : ℝ} (ht : DifferentiableAt ℝ D.normal t) (r : ℝ) :
+      deriv (D.pohozaevOffset r) t = deriv D.curve t + (r : ℂ) * deriv D.normal t := by
+    have hc := (D.curve_C1.differentiable_one t).hasDerivAt
+    have hd := (hc.add (ht.hasDerivAt.const_mul (r : ℂ))).deriv
+    with_unfolding_all exact hd
+  have hmeas : ∀ᶠ r in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (Q r)
+      (volume.restrict (uIoc (0 : ℝ) D.length)) := by
+    filter_upwards [Ioo_mem_nhdsGT hρ] with r hr
+    have hoff : Continuous (D.pohozaevOffset r) := by
+      unfold JordanInterior.pohozaevOffset
+      exact D.curve_C1.continuous.add (continuous_const.mul hNL.continuous)
+    have hm : Measurable (fun t => f (D.pohozaevOffset r t) *
+        deriv (D.pohozaevOffset r) t) :=
+      (hf.comp_continuous hoff (hext r hr)).measurable.mul (measurable_deriv _)
+    exact (Complex.measurable_im.comp hm).aestronglyMeasurable
+  have hbound' : ∃ B : ℝ, ∀ᶠ r in 𝓝[>] (0 : ℝ),
+      ∀ᵐ t ∂(volume : Measure ℝ), t ∈ uIoc (0 : ℝ) D.length → ‖Q r t‖ ≤ B := by
+    obtain ⟨C, hC, hfC⟩ := hbound
+    refine ⟨C * (1 + N), ?_⟩
+    filter_upwards [Ioo_mem_nhdsGT hρ, Ioo_mem_nhdsGT zero_lt_one] with r hr hr1
+    filter_upwards [hNL.ae_differentiableAt_real] with t ht hti
+    rw [uIoc_of_le D.length_pos.le] at hti
+    have hnd : ‖deriv D.normal t‖ ≤ N := by
+      with_unfolding_all exact norm_deriv_le_of_lipschitz hNL (x₀ := t)
+    have hvel : ‖deriv (D.pohozaevOffset r) t‖ ≤ 1 + N := by
+      rw [hder ht]
+      calc
+        _ ≤ ‖deriv D.curve t‖ + ‖(r : ℂ) * deriv D.normal t‖ := norm_add_le _ _
+        _ = 1 + r * ‖deriv D.normal t‖ := by
+          rw [D.unit_speed, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_pos hr.1]
+        _ ≤ 1 + N := by
+          nlinarith [mul_nonneg hr.1.le (sub_nonneg.mpr hnd),
+            mul_nonneg hN (sub_nonneg.mpr hr1.2.le)]
+    calc
+      ‖Q r t‖ ≤ ‖f (D.pohozaevOffset r t) * deriv (D.pohozaevOffset r) t‖ :=
+        Complex.abs_im_le_norm _
+      _ = ‖f (D.pohozaevOffset r t)‖ * ‖deriv (D.pohozaevOffset r) t‖ := Complex.norm_mul _ _
+      _ ≤ C * (1 + N) := mul_le_mul (hfC r hr t hti) hvel (norm_nonneg _) hC
+  have hpoint : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ uIoc (0 : ℝ) D.length →
+      Tendsto (fun r => Q r t) (𝓝[>] (0 : ℝ)) (𝓝 (H t)) := by
+    filter_upwards [htrace, hNL.ae_differentiableAt_real] with t ht hd _
+    have hvel : Tendsto (fun r : ℝ => deriv (D.pohozaevOffset r) t)
+        (𝓝[>] (0 : ℝ)) (𝓝 (deriv D.curve t)) := by
+      have hh : ContinuousAt (fun r : ℝ => deriv D.curve t + (r : ℂ) * deriv D.normal t) 0 := by
+        fun_prop
+      simpa only [hder hd, Complex.ofReal_zero, zero_mul, add_zero] using
+        hh.tendsto.mono_left nhdsWithin_le_nhds
+    exact Complex.continuous_im.continuousAt.tendsto.comp (ht.mul hvel)
+  obtain ⟨B, hB⟩ := hbound'
+  have hi : IntervalIntegrable H volume 0 D.length := by
+    obtain ⟨u, hu⟩ := Filter.exists_seq_tendsto (𝓝[>] (0 : ℝ))
+    obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.mp (hu.eventually (hmeas.and hB))
+    let v : ℕ → ℝ := fun n => u (n + n₀)
+    have hv : Tendsto v atTop (𝓝[>] (0 : ℝ)) := hu.comp (tendsto_add_atTop_nat n₀)
+    have hgood (n : ℕ) := hn₀ (n + n₀) (by omega)
+    let μ := volume.restrict (uIoc (0 : ℝ) D.length)
+    have : IsFiniteMeasure μ := Real.isFiniteMeasure_restrict_Ioc _ _
+    have hseq : ∀ᵐ t ∂μ, Tendsto (fun n => Q (v n) t) atTop (𝓝 (H t)) := by
+      filter_upwards [(ae_restrict_iff' measurableSet_uIoc).2 hpoint] with t ht
+      exact ht.comp hv
+    have hseqbound (n : ℕ) : ∀ᵐ t ∂μ, ‖Q (v n) t‖ ≤ B :=
+      (ae_restrict_iff' measurableSet_uIoc).2 (hgood n).2
+    exact intervalIntegrable_iff.mpr
+      ⟨aestronglyMeasurable_of_tendsto_ae atTop (fun n => (hgood n).1) hseq,
+        hasFiniteIntegral_of_dominated_convergence (integrable_const B).hasFiniteIntegral
+          hseqbound hseq⟩
+  exact ⟨hi, intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+    (fun _ => B) hmeas hB intervalIntegrable_const hpoint⟩
 
-/-- The bounded complex trace gives the integrable real Pohozaev boundary
-integrand and identifies the limit of the offset stress integrals. -/
+/-- The offsets of distance at most one stay in a bounded set. -/
+theorem JordanInterior.pohozaev_offset_norm_le (D : JordanInterior) {r t : ℝ}
+    (hr : r ∈ Ioo (0 : ℝ) 1) (ht : t ∈ Ioc 0 D.length) :
+    ‖D.pohozaevOffset r t‖ ≤ ‖D.curve 0‖ + D.length + 1 := by
+  have hcurve : ‖D.curve t‖ ≤ ‖D.curve 0‖ + D.length := by
+    have hc := D.curve_lipschitz.dist_le_mul t 0
+    rw [dist_eq_norm, Real.dist_eq] at hc
+    simp only [NNReal.coe_one, one_mul, sub_zero, abs_of_nonneg ht.1.le] at hc
+    have htri := norm_add_le (D.curve t - D.curve 0) (D.curve 0)
+    simp only [sub_add_cancel] at htri
+    linarith [ht.2]
+  unfold JordanInterior.pohozaevOffset
+  calc
+    _ ≤ ‖D.curve t‖ + ‖(r : ℂ) * D.normal t‖ := norm_add_le _ _
+    _ = ‖D.curve t‖ + r := by
+      rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
+        D.pohozaev_normal_norm, mul_one]
+    _ ≤ _ := by linarith [hr.2]
+
+/-- The tangent is the right normal rotated by a quarter turn. -/
+theorem JordanInterior.deriv_curve_eq_I_mul_normal (D : JordanInterior) (t : ℝ) :
+    deriv D.curve t = Complex.I * D.normal t := by
+  simp only [JordanInterior.normal]
+  ring_nf
+  simp [Complex.I_sq]
+
+/-- The boundary flux of the Pohozaev field: the offset integrals of the stress
+converge to `∫ (x · n) (∂ₙψ)²`, whose integrand is integrable. -/
 theorem BubbleSolution.pohozaev_offset_stress_limit (b : BubbleSolution) {ρ : ℝ}
     (hρ : 0 < ρ)
     (hext : ∀ r ∈ Ioo (0 : ℝ) ρ, ∀ t, b.domain.pohozaevOffset r t ∈ b.domain.exterior)
@@ -57,156 +163,43 @@ theorem BubbleSolution.pohozaev_offset_stress_limit (b : BubbleSolution) {ρ : �
       volume 0 b.domain.length ∧
     Tendsto (fun r => b.domain.pohozaevLineIntegral r (pohozaevStress b))
       (𝓝[>] (0 : ℝ)) (𝓝 (boundaryFluxIntegral b)) := by
-  let Q : ℝ → ℝ → ℝ := fun r t =>
-    (pohozaevStress b (b.domain.pohozaevOffset r t) *
-      deriv (b.domain.pohozaevOffset r) t).im
-  let H : ℝ → ℝ := fun t =>
-    planarDot (b.domain.curve t) (b.domain.normal t) * (b.normalDerivative t)^2
-  have hmeas : ∀ᶠ r in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (Q r)
-      (volume.restrict (uIoc (0 : ℝ) b.domain.length)) := by
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hρ)] with r hr hrρ
-    have hn : Continuous b.domain.normal := by
-      unfold JordanInterior.normal
-      exact (continuous_const.mul b.domain.curve_C1.continuous_deriv_one).neg
-    have hoff : Continuous (b.domain.pohozaevOffset r) := by
-      unfold JordanInterior.pohozaevOffset
-      exact b.domain.curve_C1.continuous.add (continuous_const.mul hn)
-    have hs := b.pohozaev_stress_analytic.continuousOn.comp_continuous hoff
-      (hext r ⟨hr, hrρ⟩)
-    have hm : Measurable (fun t => pohozaevStress b (b.domain.pohozaevOffset r t) *
-        deriv (b.domain.pohozaevOffset r) t) :=
-      hs.measurable.mul (measurable_deriv _)
-    exact (Complex.measurable_im.comp hm).aestronglyMeasurable
-  have hbound' : ∃ B : ℝ, ∀ᶠ r in 𝓝[>] (0 : ℝ),
-      ∀ᵐ t ∂(volume : Measure ℝ), t ∈ uIoc (0 : ℝ) b.domain.length → ‖Q r t‖ ≤ B := by
+  have hρ' : 0 < min ρ 1 := lt_min hρ zero_lt_one
+  have hsub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) (min ρ 1)) :
+      r ∈ Ioo (0 : ℝ) ρ ∧ r ∈ Ioo (0 : ℝ) 1 :=
+    ⟨⟨hr.1, hr.2.trans_le (min_le_left _ _)⟩, ⟨hr.1, hr.2.trans_le (min_le_right _ _)⟩⟩
+  have hstress : ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Ioo (0 : ℝ) (min ρ 1), ∀ t ∈ Ioc 0 b.domain.length,
+      ‖pohozaevStress b (b.domain.pohozaevOffset r t)‖ ≤ C := by
     obtain ⟨C, hC, hpartial⟩ := hbound
-    obtain ⟨N, hN, hnormal⟩ := b.domain.pohozaev_normal_lipschitz
-    let K : NNReal := ⟨N, hN⟩
-    have hNL : LipschitzWith K b.domain.normal := by
-      apply LipschitzWith.of_dist_le_mul
-      intro x y
-      rw [dist_eq_norm, Real.dist_eq]
-      with_unfolding_all exact hnormal x y
-    let M := ‖b.domain.curve 0‖ + b.domain.length + 1
-    have hM : 0 ≤ M := by
-      have hlen := b.domain.length_pos
-      dsimp [M]
+    have hM : 0 ≤ ‖b.domain.curve 0‖ + b.domain.length + 1 := by
+      have := b.domain.length_pos
       positivity
-    refine ⟨M * C^2 * (1 + N), ?_⟩
-    filter_upwards [self_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (show 0 < min ρ 1 from lt_min hρ zero_lt_one))] with r hr hrsmall
-    have hrρ : r ∈ Ioo (0 : ℝ) ρ := ⟨hr, lt_of_lt_of_le hrsmall (min_le_left _ _)⟩
-    have hr1 : r < 1 := lt_of_lt_of_le hrsmall (min_le_right _ _)
-    filter_upwards [hNL.ae_differentiableAt_real] with t ht hti
-    have hti' : t ∈ Ioc (0 : ℝ) b.domain.length := by
-      simpa only [uIoc_of_le b.domain.length_pos.le] using hti
-    have hcurve : ‖b.domain.curve t‖ ≤ ‖b.domain.curve 0‖ + b.domain.length := by
-      have hc := b.domain.curve_lipschitz.dist_le_mul t 0
-      rw [dist_eq_norm, Real.dist_eq] at hc
-      simp only [NNReal.coe_one, one_mul, sub_zero, abs_of_nonneg hti'.1.le] at hc
-      have htri := norm_add_le (b.domain.curve t - b.domain.curve 0) (b.domain.curve 0)
-      simp only [sub_add_cancel] at htri
-      linarith [hti'.2]
-    have hoff : ‖b.domain.pohozaevOffset r t‖ ≤ M := by
-      unfold JordanInterior.pohozaevOffset
-      calc
-        _ ≤ ‖b.domain.curve t‖ + ‖(r : ℂ) * b.domain.normal t‖ := norm_add_le _ _
-        _ = ‖b.domain.curve t‖ + r := by
-          rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs,
-            abs_of_pos hr, b.domain.pohozaev_normal_norm, mul_one]
-        _ ≤ M := by dsimp [M]; linarith
-    have hd : deriv (b.domain.pohozaevOffset r) t =
-        deriv b.domain.curve t + (r : ℂ) * deriv b.domain.normal t := by
-      have hc := (b.domain.curve_C1.differentiable_one t).hasDerivAt
-      have h := (hc.add (ht.hasDerivAt.const_mul (r : ℂ))).deriv
-      with_unfolding_all exact h
-    have hnd : ‖deriv b.domain.normal t‖ ≤ N := by
-      with_unfolding_all exact norm_deriv_le_of_lipschitz hNL (x₀ := t)
-    have hvel : ‖deriv (b.domain.pohozaevOffset r) t‖ ≤ 1 + N := by
-      rw [hd]
-      calc
-        _ ≤ ‖deriv b.domain.curve t‖ + ‖(r : ℂ) * deriv b.domain.normal t‖ := norm_add_le _ _
-        _ = 1 + r * ‖deriv b.domain.normal t‖ := by
-          rw [b.domain.unit_speed, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
-        _ ≤ 1 + N := by
-          nlinarith [mul_nonneg (le_of_lt hr) (sub_nonneg.mpr hnd),
-            mul_nonneg hN (show 0 ≤ 1 - r by linarith)]
-    have hp := hpartial r hrρ t
-    have hstress : ‖pohozaevStress b (b.domain.pohozaevOffset r t)‖ ≤ M * C^2 := by
-      unfold pohozaevStress
-      rw [Complex.norm_mul, norm_pow]
-      exact mul_le_mul hoff (pow_le_pow_left₀ (norm_nonneg _) hp 2) (sq_nonneg _) hM
-    calc
-      ‖Q r t‖ = |(pohozaevStress b (b.domain.pohozaevOffset r t) *
-          deriv (b.domain.pohozaevOffset r) t).im| := by simp only [Q, Real.norm_eq_abs]
-      _ ≤ ‖pohozaevStress b (b.domain.pohozaevOffset r t) *
-          deriv (b.domain.pohozaevOffset r) t‖ := Complex.abs_im_le_norm _
-      _ = ‖pohozaevStress b (b.domain.pohozaevOffset r t)‖ *
-          ‖deriv (b.domain.pohozaevOffset r) t‖ := Complex.norm_mul _ _
-      _ ≤ M * C^2 * (1 + N) := mul_le_mul hstress hvel (norm_nonneg _) (by positivity)
-  have hpoint : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ uIoc (0 : ℝ) b.domain.length →
-      Tendsto (fun r => Q r t) (𝓝[>] (0 : ℝ)) (𝓝 (H t)) := by
-    obtain ⟨C, hC, hn⟩ := b.domain.pohozaev_normal_lipschitz
-    let N : NNReal := ⟨C, hC⟩
-    have hNL : LipschitzWith N b.domain.normal := by
-      apply LipschitzWith.of_dist_le_mul
-      intro x y
-      rw [dist_eq_norm, Real.dist_eq]
-      with_unfolding_all exact hn x y
-    filter_upwards [htrace, hNL.ae_differentiableAt_real] with t ht hd _
-    have hder (r : ℝ) : deriv (b.domain.pohozaevOffset r) t =
-        deriv b.domain.curve t + (r : ℂ) * deriv b.domain.normal t := by
-      have hc := (b.domain.curve_C1.differentiable_one t).hasDerivAt
-      have h := (hc.add (hd.hasDerivAt.const_mul (r : ℂ))).deriv
-      with_unfolding_all exact h
+    refine ⟨(‖b.domain.curve 0‖ + b.domain.length + 1) * C ^ 2, by positivity, ?_⟩
+    intro r hr t ht
+    rw [pohozaevStress, Complex.norm_mul, norm_pow]
+    exact mul_le_mul (b.domain.pohozaev_offset_norm_le (hsub hr).2 ht)
+      (pow_le_pow_left₀ (norm_nonneg _) (hpartial r (hsub hr).1 t) 2) (sq_nonneg _) hM
+  have htrace' : ∀ᵐ t ∂(volume : Measure ℝ),
+      Tendsto (fun r => pohozaevStress b (b.domain.pohozaevOffset r t)) (𝓝[>] (0 : ℝ))
+        (𝓝 (b.domain.curve t *
+          ((b.normalDerivative t : ℂ) * star (b.domain.normal t)) ^ 2)) := by
+    filter_upwards [htrace] with t ht
     have hoff : Tendsto (fun r : ℝ => b.domain.pohozaevOffset r t)
         (𝓝[>] (0 : ℝ)) (𝓝 (b.domain.curve t)) := by
       have hh : ContinuousAt (fun r : ℝ => b.domain.pohozaevOffset r t) 0 := by
         unfold JordanInterior.pohozaevOffset
         fun_prop
       simpa [JordanInterior.pohozaevOffset] using hh.tendsto.mono_left nhdsWithin_le_nhds
-    have hvel : Tendsto (fun r : ℝ => deriv (b.domain.pohozaevOffset r) t)
-        (𝓝[>] (0 : ℝ)) (𝓝 (deriv b.domain.curve t)) := by
-      have hh : ContinuousAt (fun r : ℝ => deriv b.domain.curve t + (r : ℂ) * deriv b.domain.normal t) 0 := by fun_prop
-      simpa only [hder, Complex.ofReal_zero, zero_mul, add_zero] using hh.tendsto.mono_left nhdsWithin_le_nhds
-    have htan : deriv b.domain.curve t = Complex.I * b.domain.normal t := by
-      simp only [JordanInterior.normal]
-      ring_nf
-      simp [Complex.I_sq]
-    have hlimit := Complex.continuous_im.continuousAt.tendsto.comp ((hoff.mul (ht.pow 2)).mul hvel)
-    have halgebra := pohozaev_trace_stress_algebra (b.domain.curve t) (b.domain.normal t)
-      (b.normalDerivative t) (b.domain.pohozaev_normal_norm t)
-    rw [← htan] at halgebra
-    dsimp only [H]
-    rw [← halgebra]
-    simp only [Q, pohozaevStress] 
-    with_unfolding_all exact hlimit
-  have hi : IntervalIntegrable H volume 0 b.domain.length := by
-    obtain ⟨B, hB⟩ := hbound'
-    obtain ⟨u, hu⟩ := Filter.exists_seq_tendsto (𝓝[>] (0 : ℝ))
-    obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.mp (hu.eventually (hmeas.and hB))
-    let v : ℕ → ℝ := fun n => u (n + n₀)
-    have hv : Tendsto v atTop (𝓝[>] (0 : ℝ)) := hu.comp (tendsto_add_atTop_nat n₀)
-    have hgood (n : ℕ) := hn₀ (n + n₀) (by omega)
-    let μ := volume.restrict (uIoc (0 : ℝ) b.domain.length)
-    have : IsFiniteMeasure μ := Real.isFiniteMeasure_restrict_Ioc _ _
-    have hseq : ∀ᵐ t ∂μ, Tendsto (fun n => Q (v n) t) atTop (𝓝 (H t)) := by
-      have hp := (ae_restrict_iff' measurableSet_uIoc).2 hpoint
-      filter_upwards [hp] with t ht
-      exact ht.comp hv
-    have hseqmeas (n : ℕ) : AEStronglyMeasurable (Q (v n)) μ := (hgood n).1
-    have hseqbound (n : ℕ) : ∀ᵐ t ∂μ, ‖Q (v n) t‖ ≤ B :=
-      (ae_restrict_iff' measurableSet_uIoc).2 (hgood n).2
-    have hm : AEStronglyMeasurable H μ := aestronglyMeasurable_of_tendsto_ae atTop hseqmeas hseq
-    have hb : HasFiniteIntegral H μ :=
-      hasFiniteIntegral_of_dominated_convergence (integrable_const B).hasFiniteIntegral hseqbound hseq
-    exact intervalIntegrable_iff.mpr ⟨hm, hb⟩
-  refine ⟨hi, ?_⟩
-  obtain ⟨B, hB⟩ := hbound'
-  change Tendsto (fun r => ∫ t in (0 : ℝ)..b.domain.length, Q r t)
-    (𝓝[>] (0 : ℝ)) (𝓝 (∫ t in (0 : ℝ)..b.domain.length, H t))
-  exact intervalIntegral.tendsto_integral_filter_of_dominated_convergence
-    (fun _ => B) hmeas hB intervalIntegrable_const hpoint
+    exact hoff.mul (ht.pow 2)
+  obtain ⟨hi, hlim⟩ := b.domain.pohozaev_offset_integral_limit hρ'
+    (fun r hr => hext r (hsub hr).1) b.pohozaev_stress_analytic.continuousOn hstress htrace'
+  have heq (t : ℝ) : (b.domain.curve t *
+      ((b.normalDerivative t : ℂ) * star (b.domain.normal t)) ^ 2 *
+        deriv b.domain.curve t).im =
+      planarDot (b.domain.curve t) (b.domain.normal t) * b.normalDerivative t ^ 2 := by
+    rw [b.domain.deriv_curve_eq_I_mul_normal]
+    exact pohozaev_trace_flux (b.domain.pohozaev_normal_norm t)
+  simp only [heq] at hi hlim
+  exact ⟨hi, hlim⟩
 
 /-- Along each exterior offset, an exact differential gives equal integrals
 for the stress and its simple pole. -/

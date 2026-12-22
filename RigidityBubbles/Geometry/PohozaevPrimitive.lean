@@ -6,10 +6,9 @@ public import RigidityBubbles.Conformal.Exterior
 /-! # Exterior primitives for the Pohozaev stress
 
 For Lemma 2.2 (`lem:pohozaev`), inversion turns a holomorphic differential
-with inverse-square decay into one with a removable singularity. An
-exterior primitive then removes the simple pole from the stress. These two
-statements are moved unchanged from `PohozaevAnalytic` so this analytic
-construction can be developed independently of the stress estimate.
+with inverse-square decay into one with a removable singularity, so such a
+differential has a primitive in the exterior. A holomorphic function with far
+field `1 / z` therefore differs from a simple pole by an exact differential.
 -/
 
 @[expose] public section
@@ -218,24 +217,19 @@ theorem JordanInterior.pohozaev_primitive_of_decay (D : JordanInterior) {p : ℂ
   rw [hscalar] at hc
   with_unfolding_all exact hc
 
-/-- Removing the pole from the stress leaves an exact differential in the exterior. -/
-theorem BubbleSolution.pohozaev_stress_primitive (b : BubbleSolution) {p : ℂ}
-    (hp : p ∈ b.domain.interior) (hstress : AnalyticOnNhd ℂ (pohozaevStress b) b.domain.exterior)
+/-- Subtracting the pole from a holomorphic function with far field `1 / z`
+leaves an exact differential in the exterior. -/
+theorem JordanInterior.pohozaev_primitive_sub_pole (D : JordanInterior) {p : ℂ}
+    (hp : p ∈ D.interior) {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D.exterior)
     (hdecay : ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevStress b z - (z - p)⁻¹‖ ≤ C / ‖z‖ ^ 2) :
-    ∃ F : ℂ → ℂ, ∀ z ∈ b.domain.exterior,
-      HasDerivAt F (pohozaevStress b z - (z - p)⁻¹) z := by
-  refine b.domain.pohozaev_primitive_of_decay hp (fun z => pohozaevStress b z - (z - p)⁻¹)
-    ?_ hdecay
-  intro z hz
+      ‖f z - (z - p)⁻¹‖ ≤ C / ‖z‖ ^ 2) :
+    ∃ F : ℂ → ℂ, ∀ z ∈ D.exterior, HasDerivAt F (f z - (z - p)⁻¹) z := by
+  refine D.pohozaev_primitive_of_decay hp (fun z => f z - (z - p)⁻¹) (fun z hz => ?_) hdecay
   have hzp : z - p ≠ 0 := by
     intro h
-    have hzp' := sub_eq_zero.mp h
     apply hz
-    rw [hzp']
+    rw [sub_eq_zero.mp h]
     exact subset_closure hp
-  have hpole : AnalyticAt ℂ (fun w : ℂ => (w - p)⁻¹) z :=
-    (analyticAt_id.sub analyticAt_const).inv hzp
-  exact (hstress z hz).sub hpole
+  exact (hf z hz).sub ((analyticAt_id.sub analyticAt_const).inv hzp)
 
 end RigidityBubbles

@@ -2,6 +2,7 @@ module
 
 public import RigidityBubbles.Main
 public import RigidityBubbles.Geometry.IsoperimetricDomain
+public import RigidityBubbles.Geometry.PressureFormula
 public import RigidityBubbles.Algebra.WeberThreshold
 public import RigidityBubbles.Conformal.RigidityGap
 public import Mathlib.Tactic.Ring
@@ -18,31 +19,11 @@ estimate, and strict isoperimetry.
 
 namespace RigidityBubbles
 
-/-- A noncircular normalized bubble has normalized perimeter strictly above one. -/
-theorem BubbleSolution.normalized_perimeter_gt_one (b : BubbleSolution)
-    (hnc : ¬ IsCircle (Set.range b.domain.curve)) :
-    1 < b.domain.length / (2 * Real.pi) := by
-  have harea : (MeasureTheory.volume b.domain.interior).toReal = Real.pi := by
-    have h := congrArg ENNReal.toReal b.area
-    simpa [planarArea, ENNReal.toReal_ofReal Real.pi_pos.le] using h
-  have hle := b.domain.area_le_length_sq
-  rw [harea] at hle
-  have hne : 4 * Real.pi * Real.pi ≠ b.domain.length ^ 2 := by
-    intro heq
-    apply hnc
-    apply b.domain.circle_of_area_equality
-    simpa [harea] using heq
-  have hstrict : 4 * Real.pi * Real.pi < b.domain.length ^ 2 :=
-    lt_of_le_of_ne hle hne
-  have hlength : 2 * Real.pi < b.domain.length := by
-    nlinarith [Real.pi_pos, b.domain.length_pos]
-  exact (lt_div_iff₀ (by positivity)).2 (by linarith)
-
 /-- The global rigidity assertion for the modelled free-boundary problem. -/
 theorem global_rigidity_holds : GlobalRigidity := by
   intro b hnc
   let p := b.domain.length / (2 * Real.pi)
-  have hp : 1 < p := b.normalized_perimeter_gt_one hnc
+  have hp : 1 < p := (one_lt_div Real.two_pi_pos).2 (b.two_pi_lt_length hnc)
   obtain ⟨F⟩ := exteriorMap_exists _ b.domain.filled_rectifiable_closure
   obtain ⟨tr⟩ := rigidity_exterior_trace_exists b.domain F
   obtain ⟨coord⟩ := rigidity_arc_coordinate_exists tr
@@ -50,9 +31,6 @@ theorem global_rigidity_holds : GlobalRigidity := by
     rigidity_arc_speed_mean coord
   have hPotential := rigidity_pullback_potential b tr
   have hNormal := rigidity_pullback_normal_derivative b coord hPotential
-  obtain ⟨hFluxIntegrable, hFlux⟩ := rigidity_flux_change_of_variables b coord hNormal
-  rw [rigidity_conformal_flux_mean tr, mul_one] at hFlux
-  have hPressure := rigidity_pressure_of_flux b hFluxIntegrable hFlux
   obtain ⟨L, hL, hLCont, hExp⟩ :=
     rigidity_logarithm_exists tr.G_analytic tr.G_continuous tr.G_nonzero
   obtain ⟨hPhaseAC, hPhaseCurvature⟩ := rigidity_phase_curvature b coord hLCont hExp
@@ -70,7 +48,7 @@ theorem global_rigidity_holds : GlobalRigidity := by
       -rigidityAngleMean (fun t =>
         ‖Complex.exp (L (rigidityRadialPoint 1 t))‖ * rigidityPhaseSlope b tr t) =
         (b.weber / 2 - p) * gap :=
-    rigidity_boundary_energy b tr hExp hpMean hPressure
+    rigidity_boundary_energy b tr hExp hpMean b.pressure_formula
   have hWeighted := rigidity_weighted_parseval ha hL hLCont hSlopeCont hRadial
   rw [hEnergy] at hWeighted
   let W := (b.weber / 2 - p) * gap / 2

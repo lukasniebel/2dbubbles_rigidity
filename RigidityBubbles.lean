@@ -178,7 +178,6 @@ public import RigidityBubbles.Geometry.Integrals
 public import RigidityBubbles.Geometry.Minkowski
 public import RigidityBubbles.Geometry.MinkowskiCurvature
 public import RigidityBubbles.Geometry.Pohozaev
-public import RigidityBubbles.Geometry.PreliminaryDirect
 public import RigidityBubbles.Euler.Model
 public import RigidityBubbles.Euler.StreamFunction
 public import RigidityBubbles.Euler.HollowVortex

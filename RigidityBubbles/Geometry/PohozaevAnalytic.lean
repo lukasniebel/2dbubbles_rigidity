@@ -158,11 +158,7 @@ theorem pohozaev_harmonic_disk_partial_bound (u : ℂ → ℝ) {z : ℂ} {R M : 
 
 /-- The complex derivative of the bounded logarithmic remainder is initially
 controlled by the inverse radius. -/
-theorem BubbleSolution.pohozaev_remainder_partial_bound (b : BubbleSolution)
-    (hdisk : ∀ (u : ℂ → ℝ) {z : ℂ} {R M : ℝ},
-      0 < R → 0 ≤ M → HarmonicOnNhd u (Metric.ball z R) →
-      (∀ w ∈ Metric.ball z R, |u w| ≤ M) →
-      ‖pohozaevComplexPartial u z‖ ≤ (2 * Real.exp 2) * M / R) :
+theorem BubbleSolution.pohozaev_remainder_partial_bound (b : BubbleSolution) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
       ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ := by
   obtain ⟨M, T, hM, hT, hbound⟩ := b.log_remainder_bounded_at_infinity
@@ -192,7 +188,7 @@ theorem BubbleSolution.pohozaev_remainder_partial_bound (b : BubbleSolution)
       |b.ψ w - Real.log ‖w‖| ≤ M := by
     intro w hw
     exact hbound w (lt_of_le_of_lt (le_max_left T S) (hfar w hw))
-  have h := hdisk (fun w => b.ψ w - Real.log ‖w‖) (half_pos hzpos) hM hharm hbounded
+  have h := pohozaev_harmonic_disk_partial_bound (fun w => b.ψ w - Real.log ‖w‖) (half_pos hzpos) hM hharm hbounded
   calc
     _ ≤ (2 * Real.exp 2) * M / (‖z‖ / 2) := h
     _ = ((4 * Real.exp 2) * M) / ‖z‖ := by ring
@@ -347,7 +343,7 @@ theorem pohozaev_real_derivative_limit_eq_zero (g d : ℝ → ℝ) {M a : ℝ}
 /-- A bounded potential forces the real part of the rescaled coefficient
 to vanish by differentiation along the positive logarithmic ray. -/
 theorem pohozaev_rescaled_partial_re_eq_zero (u : ℂ → ℝ) {a : ℂ} {K M R : ℝ}
-    (_hK : 0 ≤ K) (hM : 0 ≤ M) (hR : 0 < R)
+    (hM : 0 ≤ M) (hR : 0 < R)
     (hdiff : ∀ z : ℂ, R < ‖z‖ → DifferentiableAt ℝ u z)
     (hbound : ∀ z : ℂ, R < ‖z‖ → |u z| ≤ M)
     (happrox : ∀ z : ℂ, R < ‖z‖ → ‖z * pohozaevComplexPartial u z - a‖ ≤ K / ‖z‖) :
@@ -416,7 +412,7 @@ theorem pohozaev_circle_partial_im_eq_zero (u : ℂ → ℝ) {r : ℝ}
 /-- A tangential critical point on every large circle forces the imaginary
 part of the rescaled coefficient to vanish. -/
 theorem pohozaev_rescaled_partial_im_eq_zero (u : ℂ → ℝ) {a : ℂ} {K R : ℝ}
-    (_hK : 0 ≤ K) (hR : 0 < R)
+    (hR : 0 < R)
     (hdiff : ∀ z : ℂ, R < ‖z‖ → DifferentiableAt ℝ u z)
     (happrox : ∀ z : ℂ, R < ‖z‖ → ‖z * pohozaevComplexPartial u z - a‖ ≤ K / ‖z‖) :
     a.im = 0 := by
@@ -448,13 +444,11 @@ theorem pohozaev_rescaled_partial_im_eq_zero (u : ℂ → ℝ) {a : ℂ} {K R : 
 
 /-- The inverse-radius coefficient of the derivative of a bounded single-valued
 harmonic remainder vanishes, giving inverse-square decay. -/
-theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution)
-    (hfirst : ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖) :
+theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
       ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ ^ 2 := by
   let u : ℂ → ℝ := fun w => b.ψ w - Real.log ‖w‖
-  obtain ⟨C, R, _, hR, hfirst⟩ := hfirst
+  obtain ⟨C, R, _, hR, hfirst⟩ := b.pohozaev_remainder_partial_bound
   obtain ⟨M, T, hM, _, hbound⟩ := b.log_remainder_bounded_at_infinity
   obtain ⟨S, _, hext⟩ := b.domain.exists_exterior_norm_bound
   let Q := max R (max T S)
@@ -474,9 +468,9 @@ theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution)
   have hdiff (z : ℂ) (hz : U < ‖z‖) : DifferentiableAt ℝ u z :=
     (b.log_remainder_harmonicAt (hext z ((hSQ.trans hQU).trans_lt hz))
       (norm_pos_iff.mp (hU.trans hz))).1.differentiableAt (by norm_num)
-  have hre : (A 0).re = 0 := pohozaev_rescaled_partial_re_eq_zero u hK hM hU hdiff
+  have hre : (A 0).re = 0 := pohozaev_rescaled_partial_re_eq_zero u hM hU hdiff
     (fun z hz => hbound z ((hTQ.trans hQU).trans_lt hz)) happrox
-  have him : (A 0).im = 0 := pohozaev_rescaled_partial_im_eq_zero u hK hU hdiff happrox
+  have him : (A 0).im = 0 := pohozaev_rescaled_partial_im_eq_zero u hU hdiff happrox
   have hzero : A 0 = 0 := Complex.ext (by simpa using hre) (by simpa using him)
   refine ⟨K, U, hK, hU, pohozaev_inverse_square_of_rescaled_bound
     (pohozaevComplexPartial u) hU ?_⟩
