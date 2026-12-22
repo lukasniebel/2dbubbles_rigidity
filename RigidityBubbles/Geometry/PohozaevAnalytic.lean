@@ -156,42 +156,24 @@ theorem pohozaev_harmonic_disk_partial_bound (u : ℂ → ℝ) {z : ℂ} {R M : 
         rw [div_div_eq_mul_div, ← mul_div_assoc]
         ring
 
-/-- The complex derivative of the bounded logarithmic remainder is initially
-controlled by the inverse radius. -/
-theorem BubbleSolution.pohozaev_remainder_partial_bound (b : BubbleSolution) :
-    ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ := by
-  obtain ⟨M, T, hM, hT, hbound⟩ := b.log_remainder_bounded_at_infinity
-  obtain ⟨S, hS, hext⟩ := b.domain.exists_exterior_norm_bound
-  refine ⟨(4 * Real.exp 2) * M, 2 * max T S, by positivity, by positivity, ?_⟩
-  intro z hz
-  have hzpos : 0 < ‖z‖ := by
-    have hm : 0 < max T S := lt_of_lt_of_le hT (le_max_left T S)
-    linarith
-  have hfar : ∀ w ∈ Metric.ball z (‖z‖ / 2), max T S < ‖w‖ := by
+/-- The complex partial derivative of a harmonic function which is bounded near
+infinity is at most of the order of the inverse radius. -/
+theorem pohozaev_partial_bound_of_bounded {u : ℂ → ℝ} {M T : ℝ} (hT : 0 < T) (hM : 0 ≤ M)
+    (hu : ∀ z : ℂ, T < ‖z‖ → HarmonicAt u z) (hbound : ∀ z : ℂ, T < ‖z‖ → |u z| ≤ M)
+    {z : ℂ} (hz : 2 * T < ‖z‖) :
+    ‖pohozaevComplexPartial u z‖ ≤ (4 * Real.exp 2 * M) / ‖z‖ := by
+  have hzpos : 0 < ‖z‖ := by linarith
+  have hfar : ∀ w ∈ Metric.ball z (‖z‖ / 2), T < ‖w‖ := by
     intro w hw
     rw [Metric.mem_ball, dist_eq_norm] at hw
     have htri := norm_sub_norm_le z w
     rw [norm_sub_rev] at htri
     linarith
-  have hharm : HarmonicOnNhd (fun w => b.ψ w - Real.log ‖w‖)
-      (Metric.ball z (‖z‖ / 2)) := by
-    intro w hw
-    have hwfar := hfar w hw
-    have hwS : S < ‖w‖ := lt_of_le_of_lt (le_max_right T S) hwfar
-    have hwpos : 0 < ‖w‖ := lt_trans hS hwS
-    have hwne : w ≠ 0 := by
-      intro heq
-      simp [heq] at hwpos
-    exact b.log_remainder_harmonicAt (hext w hwS) hwne
-  have hbounded : ∀ w ∈ Metric.ball z (‖z‖ / 2),
-      |b.ψ w - Real.log ‖w‖| ≤ M := by
-    intro w hw
-    exact hbound w (lt_of_le_of_lt (le_max_left T S) (hfar w hw))
-  have h := pohozaev_harmonic_disk_partial_bound (fun w => b.ψ w - Real.log ‖w‖) (half_pos hzpos) hM hharm hbounded
   calc
-    _ ≤ (2 * Real.exp 2) * M / (‖z‖ / 2) := h
-    _ = ((4 * Real.exp 2) * M) / ‖z‖ := by ring
+    _ ≤ (2 * Real.exp 2) * M / (‖z‖ / 2) :=
+      pohozaev_harmonic_disk_partial_bound u (half_pos hzpos) hM
+        (fun w hw => hu w (hfar w hw)) (fun w hw => hbound w (hfar w hw))
+    _ = _ := by ring
 
 /-- A uniform bound for the twice rescaled derivative is equivalent to the
 inverse-square estimate needed at infinity. -/
@@ -442,32 +424,24 @@ theorem pohozaev_rescaled_partial_im_eq_zero (u : ℂ → ℝ) {a : ℂ} {K R : 
     nlinarith
   linarith
 
-/-- The inverse-radius coefficient of the derivative of a bounded single-valued
-harmonic remainder vanishes, giving inverse-square decay. -/
-theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution) :
+/-- For a harmonic function which is bounded near infinity the inverse-radius
+coefficient of the complex partial derivative vanishes: its real part because
+the function is bounded and its imaginary part because it is single valued. The
+derivative therefore has inverse-square decay. -/
+theorem pohozaev_partial_decay_of_bounded {u : ℂ → ℝ} {M T : ℝ} (hT : 0 < T) (hM : 0 ≤ M)
+    (hu : ∀ z : ℂ, T < ‖z‖ → HarmonicAt u z) (hbound : ∀ z : ℂ, T < ‖z‖ → |u z| ≤ M) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
-      ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ ^ 2 := by
-  let u : ℂ → ℝ := fun w => b.ψ w - Real.log ‖w‖
-  obtain ⟨C, R, _, hR, hfirst⟩ := b.pohozaev_remainder_partial_bound
-  obtain ⟨M, T, hM, _, hbound⟩ := b.log_remainder_bounded_at_infinity
-  obtain ⟨S, _, hext⟩ := b.domain.exists_exterior_norm_bound
-  let Q := max R (max T S)
-  have hQ : 0 < Q := hR.trans_le (le_max_left R (max T S))
-  have hSQ : S ≤ Q := (le_max_right T S).trans (le_max_right R (max T S))
-  have hTQ : T ≤ Q := (le_max_left T S).trans (le_max_right R (max T S))
-  have hanalytic (z : ℂ) (hz : Q < ‖z‖) :
-      AnalyticAt ℂ (pohozaevComplexPartial u) z :=
-    b.log_remainder_complex_partial_analytic (hext z (hSQ.trans_lt hz))
-      (norm_pos_iff.mp (hQ.trans hz))
-  obtain ⟨A, hA, hagree⟩ := pohozaev_inverted_rescaling_extension (C := C)
-    (pohozaevComplexPartial u) hQ hanalytic
-    (fun z hz => hfirst z ((le_max_left R (max T S)).trans_lt hz))
+      ‖pohozaevComplexPartial u z‖ ≤ C / ‖z‖ ^ 2 := by
+  have hQ : 0 < 2 * T := by positivity
+  have hTQ : T ≤ 2 * T := by linarith
+  obtain ⟨A, hA, hagree⟩ := pohozaev_inverted_rescaling_extension (pohozaevComplexPartial u) hQ
+    (fun z hz => HarmonicAt.analyticAt_complex_partial (hu z (hTQ.trans_lt hz)))
+    (fun z hz => pohozaev_partial_bound_of_bounded hT hM hu hbound hz)
   obtain ⟨K, U, hK, hQU, happrox⟩ :=
     pohozaev_rescaling_error_at_infinity (pohozaevComplexPartial u) A hQ hA hagree
   have hU : 0 < U := hQ.trans_le hQU
   have hdiff (z : ℂ) (hz : U < ‖z‖) : DifferentiableAt ℝ u z :=
-    (b.log_remainder_harmonicAt (hext z ((hSQ.trans hQU).trans_lt hz))
-      (norm_pos_iff.mp (hU.trans hz))).1.differentiableAt (by norm_num)
+    (hu z ((hTQ.trans hQU).trans_lt hz)).1.differentiableAt (by norm_num)
   have hre : (A 0).re = 0 := pohozaev_rescaled_partial_re_eq_zero u hM hU hdiff
     (fun z hz => hbound z ((hTQ.trans hQU).trans_lt hz)) happrox
   have him : (A 0).im = 0 := pohozaev_rescaled_partial_im_eq_zero u hU hdiff happrox
@@ -483,5 +457,18 @@ theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution) :
     ‖z‖ * ‖z * pohozaevComplexPartial u z‖ ≤ ‖z‖ * (K / ‖z‖) :=
       mul_le_mul_of_nonneg_left h hn.le
     _ = K := mul_div_cancel₀ K hn.ne'
+
+/-- The logarithmic remainder of the potential has a complex partial derivative
+of inverse-square size. -/
+theorem BubbleSolution.pohozaev_remainder_partial_decay (b : BubbleSolution) :
+    ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →
+      ‖pohozaevComplexPartial (fun w => b.ψ w - Real.log ‖w‖) z‖ ≤ C / ‖z‖ ^ 2 := by
+  obtain ⟨M, T, hM, hT, hbound⟩ := b.log_remainder_bounded_at_infinity
+  obtain ⟨S, -, hext⟩ := b.domain.exists_exterior_norm_bound
+  have hT' : 0 < max T S := hT.trans_le (le_max_left T S)
+  exact pohozaev_partial_decay_of_bounded hT' hM
+    (fun z hz => b.log_remainder_harmonicAt (hext z ((le_max_right T S).trans_lt hz))
+      (norm_pos_iff.mp (hT'.trans hz)))
+    (fun z hz => hbound z ((le_max_left T S).trans_lt hz))
 
 end RigidityBubbles

@@ -1,7 +1,7 @@
 module
 
 public import RigidityBubbles.Main
-public import RigidityBubbles.Conformal.RigidityEnergy
+public import RigidityBubbles.Conformal.BoundaryPhase
 public import RigidityBubbles.Geometry.ConstantCurvature
 public import RigidityBubbles.Geometry.IsoperimetricDomain
 public import RigidityBubbles.Geometry.PressureFormula
@@ -163,7 +163,7 @@ theorem BubbleSolution.total_curvature (b : BubbleSolution) :
     IntervalIntegrable b.curvature volume 0 b.domain.length ∧
       ∫ s in 0..b.domain.length, b.curvature s = 2 * Real.pi := by
   obtain ⟨F, tr, coord, t₀, h₀⟩ := b.exists_boundary_data
-  obtain ⟨L, -, hLc, hExp⟩ :=
+  obtain ⟨L, -, hLc, hExp, -⟩ :=
     rigidity_logarithm_exists tr.G_analytic tr.G_continuous tr.G_nonzero
   obtain ⟨hAC, hder⟩ := rigidity_phase_curvature b coord hLc hExp
   let α := rigidityBoundaryPhase L

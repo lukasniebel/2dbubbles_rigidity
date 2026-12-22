@@ -1,5 +1,6 @@
 module
 
+public import RigidityBubbles.Analytic.HarmonicRemovable
 public import RigidityBubbles.Conformal.ExteriorBoundaryExtension
 public import RigidityBubbles.Conformal.HardyTrace
 public import RigidityBubbles.Conformal.HardyCoefficientLeaves
@@ -27,7 +28,7 @@ almost-everywhere normal and curvature data.
 
 noncomputable section
 
-open Set MeasureTheory
+open Filter Set MeasureTheory
 open scoped Topology
 
 namespace RigidityBubbles
@@ -39,6 +40,69 @@ def rigidityAngleMean (f : ℝ → ℝ) : ℝ :=
 /-- Disk points at inverse angle for the positive exterior boundary coordinate. -/
 def rigidityRadialPoint (r t : ℝ) : ℂ :=
   (r : ℂ) * hardyCirclePoint (-t)
+
+theorem rigidityRadialPoint_one (t : ℝ) : rigidityRadialPoint 1 t = hardyCirclePoint (-t) := by
+  rw [rigidityRadialPoint, Complex.ofReal_one, one_mul]
+
+theorem norm_rigidityRadialPoint_one (t : ℝ) : ‖rigidityRadialPoint 1 t‖ = 1 := by
+  rw [rigidityRadialPoint_one]
+  exact Complex.norm_exp_ofReal_mul_I _
+
+theorem rigidityRadialPoint_one_mem (t : ℝ) :
+    rigidityRadialPoint 1 t ∈ Metric.closedBall (0 : ℂ) 1 :=
+  mem_closedBall_zero_iff.2 (norm_rigidityRadialPoint_one t).le
+
+theorem continuous_rigidityRadialPoint (r : ℝ) : Continuous (rigidityRadialPoint r) := by
+  unfold rigidityRadialPoint hardyCirclePoint
+  fun_prop
+
+/-- Boundary points add their angles under multiplication. -/
+theorem rigidityRadialPoint_one_add (t h : ℝ) :
+    rigidityRadialPoint 1 (t + h) = hardyCirclePoint (-h) * rigidityRadialPoint 1 t := by
+  simp only [rigidityRadialPoint_one, hardyCirclePoint, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem rigidityRadialPoint_one_periodic :
+    Function.Periodic (rigidityRadialPoint 1) (2 * Real.pi) := by
+  intro t
+  have h : hardyCirclePoint (-(2 * Real.pi)) = 1 := by
+    rw [hardyCirclePoint, Complex.ofReal_neg, neg_mul, Complex.exp_neg]
+    simp
+  rw [rigidityRadialPoint_one_add, h, one_mul]
+
+/-- The mean over a full period does not depend on the starting angle. -/
+theorem rigidityAngleMean_shift {f : ℝ → ℝ} (hf : Function.Periodic f (2 * Real.pi)) (h : ℝ) :
+    rigidityAngleMean (fun t => f (t + h)) = rigidityAngleMean f := by
+  have := hf.intervalIntegral_add_eq h 0
+  rw [zero_add] at this
+  simp only [rigidityAngleMean]
+  rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm (2 * Real.pi) h, this]
+
+theorem rigidityAngleMean_mono {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
+    (h : ∀ t, f t ≤ g t) : rigidityAngleMean f ≤ rigidityAngleMean g :=
+  div_le_div_of_nonneg_right (intervalIntegral.integral_mono_on Real.two_pi_pos.le
+    (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _) fun t _ => h t) Real.two_pi_pos.le
+
+theorem rigidityAngleMean_const_mul (c : ℝ) (f : ℝ → ℝ) :
+    rigidityAngleMean (fun t => c * f t) = c * rigidityAngleMean f := by
+  simp only [rigidityAngleMean, intervalIntegral.integral_const_mul, mul_div_assoc]
+
+theorem rigidityAngleMean_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    rigidityAngleMean (fun t => f t + g t) = rigidityAngleMean f + rigidityAngleMean g := by
+  simp only [rigidityAngleMean, ← add_div]
+  rw [intervalIntegral.integral_add (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
+
+theorem rigidityAngleMean_sub {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    rigidityAngleMean (fun t => f t - g t) = rigidityAngleMean f - rigidityAngleMean g := by
+  simp only [rigidityAngleMean, ← sub_div]
+  rw [intervalIntegral.integral_sub (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
+
+theorem rigidityAngleMean_const (c : ℝ) : rigidityAngleMean (fun _ => c) = c := by
+  have := Real.two_pi_pos.ne'
+  simp only [rigidityAngleMean, intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+  field_simp
 
 /-- A boundary extension of a normalized exterior map, with the reciprocal
 complex derivative continued to the closed disk. -/
@@ -322,17 +386,10 @@ derivative has a continuous, nonvanishing trace. -/
 theorem rigidity_speed_regular {D : JordanInterior} {F : ExteriorMap (closure D.interior)}
     (tr : RigidityExteriorTrace D F) :
     Continuous (rigidityBoundarySpeed tr) ∧ ∀ t, 0 < rigidityBoundarySpeed tr t := by
-  have hp : Continuous (rigidityRadialPoint 1) := by
-    unfold rigidityRadialPoint hardyCirclePoint
-    fun_prop
-  have hm : ∀ t, rigidityRadialPoint 1 t ∈ Metric.closedBall (0 : ℂ) 1 := by
-    intro t
-    simp [Metric.mem_closedBall, dist_zero_right, rigidityRadialPoint,
-      hardyCirclePoint, -Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I]
-  exact ⟨(tr.G_continuous.comp_continuous hp hm).norm,
-    fun t => norm_pos_iff.mpr (tr.G_nonzero _ (hm t))⟩
+  exact ⟨(tr.G_continuous.comp_continuous (continuous_rigidityRadialPoint 1)
+      rigidityRadialPoint_one_mem).norm,
+    fun t => norm_pos_iff.mpr (tr.G_nonzero _ (rigidityRadialPoint_one_mem t))⟩
 
-open Filter in
 /-- Angular differentiation passes to the boundary because the reciprocal
 derivative is continuous on the closed disk. -/
 theorem rigidity_angular_trace_deriv {D : JordanInterior}
@@ -587,83 +644,179 @@ theorem rigidity_arc_ae {D : JordanInterior} {F : ExteriorMap (closure D.interio
   intro t ht
   exact Classical.byContradiction fun h => (ne_of_gt (ENNReal.ofReal_pos.mpr (hv t))) (ht (hsub h))
 
-/-- A zero-boundary harmonic function bounded above at infinity is nonpositive.
-Compare arbitrarily large multiples with a logarithmically growing potential. -/
-private theorem exterior_nonpos_of_bounded (D : JordanInterior) (v u : ℂ → ℝ)
-    (hv : Continuous v) (hu : Continuous u)
-    (hhv : InnerProductSpace.HarmonicOnNhd v D.exterior)
-    (hhu : InnerProductSpace.HarmonicOnNhd u D.exterior)
-    (hzv : ∀ w ∉ D.exterior, v w = 0) (hzu : ∀ w ∉ D.exterior, u w = 0)
-    (hb : ∃ C R : ℝ, ∀ w ∈ D.exterior, R ≤ ‖w‖ → v w ≤ C)
-    (hg : ∃ C R : ℝ, ∀ w ∈ D.exterior, R ≤ ‖w‖ → |u w - Real.log ‖w‖| ≤ C)
-    (z : ℂ) (hz : z ∈ D.exterior) : v z ≤ 0 := by
-  by_contra! hp
-  obtain ⟨n, hn⟩ := exists_nat_gt (u z / v z)
-  have hn' := (div_lt_iff₀ hp).mp hn
-  obtain ⟨B, S, hB⟩ := hb
-  obtain ⟨C, T, hC⟩ := hg
-  let R := max (‖z‖ + 1) (max (max S T) (Real.exp (n * B + C)))
-  let U := D.exterior ∩ Metric.ball (0 : ℂ) R
-  have hopen : IsOpen U := D.exterior_isOpen.inter Metric.isOpen_ball
-  have hbounded : Bornology.IsBounded U := Metric.isBounded_ball.subset inter_subset_right
-  have hzU : z ∈ U := by
-    refine ⟨hz, Metric.mem_ball.mpr ?_⟩
-    rw [dist_zero_right]
-    exact lt_of_lt_of_le (by linarith : ‖z‖ < ‖z‖ + 1) (le_max_left _ _)
-  have hh : InnerProductSpace.HarmonicOnNhd ((n : ℝ) • v - u) U :=
-    fun w hw => (hhv.const_smul.sub hhu) w hw.1
-  have hc : Continuous ((n : ℝ) • v - u) := (continuous_const.smul hv).sub hu
-  have hf : ∀ w ∈ frontier U, ((n : ℝ) • v - u) w ≤ 0 := by
-    intro w hw
-    change (n : ℝ) * v w - u w ≤ 0
-    by_cases he : w ∈ D.exterior
-    · have hr : R ≤ ‖w‖ := by
-        have hnmem := (show w ∉ U from (hopen.frontier_eq ▸ hw : w ∈ closure U \ U).2)
-        by_contra! h
-        exact hnmem ⟨he, by simpa [Metric.mem_ball, dist_zero_right] using h⟩
-      obtain ⟨_, hr⟩ := max_le_iff.mp hr
-      obtain ⟨hr, hlarge⟩ := max_le_iff.mp hr
-      obtain ⟨hs, ht⟩ := max_le_iff.mp hr
-      have hlog := (Real.le_log_iff_exp_le ((Real.exp_pos _).trans_le hlarge)).mpr hlarge
-      have hvw := mul_le_mul_of_nonneg_left (hB w he hs) (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
-      linarith [(abs_le.mp (hC w he ht)).1]
-    · rw [hzv w he, hzu w he, mul_zero, sub_zero]
-  exact (not_le_of_gt hn') (sub_nonpos.mp
-    (pohozaev_harmonic_nonpos_of_frontier hopen hbounded hc.continuousOn hh hf hzU))
+/-- The difference `ψ ∘ Φ - log |ζ|` is bounded near infinity, in the inverted
+coordinate. -/
+private theorem rigidity_log_remainder_bounded (b : BubbleSolution)
+    (F : ExteriorMap (closure b.domain.interior)) :
+    ∃ A r : ℝ, 0 < r ∧ r < 1 ∧ ∀ z : ℂ, z ≠ 0 → ‖z‖ < r →
+      |b.ψ (F.φ z⁻¹) + Real.log ‖z‖| ≤ A := by
+  obtain ⟨C, S, -, hS, hC⟩ := b.log_remainder_bounded_at_infinity
+  obtain ⟨R, hR, _, hRφ⟩ := F.exists_analytic_laurent_regular_part
+  -- `z Φ(1 / z) = c (1 + z R z)` tends to `c`.
+  let h : ℂ → ℂ := fun z => (F.c : ℂ) * (1 + z * R z)
+  have h0 : h 0 = F.c := by simp [h]
+  have hc : ContinuousAt h 0 :=
+    continuousAt_const.mul (continuousAt_const.add
+      (continuousAt_id.mul (hR 0 (by simp [unitDisk])).continuousAt))
+  have hlog : Tendsto (fun z => Real.log ‖h z‖) (𝓝 0) (𝓝 (Real.log F.c)) := by
+    have hn : ‖h 0‖ ≠ 0 := by rw [h0]; simpa using F.positive.ne'
+    have := (hc.norm.log hn).tendsto
+    rwa [h0, Complex.norm_real, Real.norm_eq_abs, abs_of_pos F.positive] at this
+  have hlarge : Tendsto (fun z : ℂ => ‖h z‖) (𝓝 0) (𝓝 F.c) := by
+    have := hc.norm.tendsto
+    rwa [h0, Complex.norm_real, Real.norm_eq_abs, abs_of_pos F.positive] at this
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1
+    (((Metric.tendsto_nhds.1 hlog) 1 one_pos).and
+      (hlarge.eventually (lt_mem_nhds (half_lt_self F.positive))))
+  let ρ := min (min r (1 / 2)) (F.c / (2 * S))
+  have hρ : 0 < ρ := lt_min (lt_min hr (by norm_num)) (div_pos F.positive (by positivity))
+  refine ⟨C + (|Real.log F.c| + 1), ρ, hρ,
+    ((min_le_left _ _).trans (min_le_right _ _)).trans_lt (by norm_num), fun z hz hzρ => ?_⟩
+  have hzpos : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  have hz1 : ‖z‖ < 1 :=
+    hzρ.trans_le (((min_le_left _ _).trans (min_le_right _ _)).trans (by norm_num))
+  have hext : z⁻¹ ∈ exteriorDisk := by
+    change 1 < ‖z⁻¹‖
+    rw [norm_inv]
+    exact (one_lt_inv₀ hzpos).2 hz1
+  have hφ : F.φ z⁻¹ = h z / z := by
+    have hc0 : (F.c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr F.positive.ne'
+    have he := hRφ z⁻¹ hext
+    rw [inv_inv, eq_sub_iff_add_eq, eq_div_iff hc0] at he
+    rw [← he]
+    simp only [h]
+    field_simp
+    ring
+  obtain ⟨hd, hbig⟩ := hball (mem_ball_zero_iff.mpr
+    (hzρ.trans_le ((min_le_left _ _).trans (min_le_left _ _))))
+  have hhpos : 0 < ‖h z‖ := (half_pos F.positive).trans hbig
+  have hfar : S < ‖F.φ z⁻¹‖ := by
+    rw [hφ, norm_div, lt_div_iff₀ hzpos]
+    have h2 := (lt_div_iff₀ (by positivity : 0 < 2 * S)).1 (hzρ.trans_le (min_le_right _ _))
+    linarith
+  have hb := hC _ hfar
+  have hl : Real.log ‖F.φ z⁻¹‖ + Real.log ‖z‖ = Real.log ‖h z‖ := by
+    rw [hφ, norm_div, Real.log_div hhpos.ne' hzpos.ne', sub_add_cancel]
+  rw [Real.dist_eq] at hd
+  have hsplit : b.ψ (F.φ z⁻¹) + Real.log ‖z‖ =
+      (b.ψ (F.φ z⁻¹) - Real.log ‖F.φ z⁻¹‖) + Real.log ‖h z‖ := by
+    rw [← hl]
+    ring
+  rw [hsplit]
+  refine (abs_add_le _ _).trans (add_le_add hb ?_)
+  have h3 := abs_sub_abs_le_abs_sub (Real.log ‖h z‖) (Real.log F.c)
+  linarith
 
-/-- The zero-trace stream function in the exterior disk is the logarithmic
-potential with zero boundary value. The conclusion is only on the open exterior. -/
+/-- The potential in the exterior conformal coordinate: `ψ ∘ Φ = log |ζ|`.
+As in the paper, `ψ ∘ Φ - log |ζ|` is a bounded harmonic function on the exterior
+disk with zero boundary values. After the inversion `ζ = 1 / z` its singularity
+at the origin is removable, and the maximum principle shows that it vanishes. -/
 theorem rigidity_pullback_potential (b : BubbleSolution)
-    {F : ExteriorMap (closure b.domain.interior)} (_tr : RigidityExteriorTrace b.domain F) :
+    {F : ExteriorMap (closure b.domain.interior)} (tr : RigidityExteriorTrace b.domain F) :
     ∀ z ∈ exteriorDisk, b.ψ (F.φ z) = Real.log ‖z‖ := by
-  obtain ⟨J, u, _, hleft, _, hu, hhu, hlog, hzero, hg⟩ :=
-    rigidity_exterior_inverse_log_potential b.domain F
   let f := b.domain.exterior.indicator b.ψ
   have hf : Continuous f := b.pohozaev_zero_extension_continuous
-  have hhf : InnerProductSpace.HarmonicOnNhd f b.domain.exterior := by
-    intro w hw
-    have he : f =ᶠ[𝓝 w] b.ψ := by
-      filter_upwards [b.domain.exterior_isOpen.mem_nhds hw] with x hx
-      exact indicator_of_mem hx b.ψ
-    exact (InnerProductSpace.harmonicAt_congr_nhds he).mpr (b.harmonicAt_exterior hw)
-  have hz : ∀ w ∉ b.domain.exterior, f w = 0 := fun _ hw => indicator_of_notMem hw _
-  obtain ⟨B, S, hB⟩ := b.infinity
-  obtain ⟨C, T, hC⟩ := hg
-  have hb (w : ℂ) (hw : w ∈ b.domain.exterior) (hr : max S T ≤ ‖w‖) :
-      f w - u w ≤ B + C ∧ u w - f w ≤ B + C := by
-    rw [show f w = b.ψ w from indicator_of_mem hw _]
-    obtain ⟨hs, ht⟩ := max_le_iff.mp hr
-    constructor <;> linarith [abs_le.mp (hB w hw hs), abs_le.mp (hC w hw ht)]
-  intro z hz'
-  have hw : F.φ z ∈ b.domain.exterior := F.bijective.mapsTo hz'
-  have h₁ := exterior_nonpos_of_bounded b.domain (f - u) u (hf.sub hu) hu (hhf.sub hhu) hhu
-    (fun w h => by simp [hz w h, hzero w h]) hzero
-    ⟨B + C, max S T, fun w h hr => (hb w h hr).1⟩ ⟨C, T, hC⟩ _ hw
-  have h₂ := exterior_nonpos_of_bounded b.domain (u - f) u (hu.sub hf) hu (hhu.sub hhf) hhu
-    (fun w h => by simp [hz w h, hzero w h]) hzero
-    ⟨B + C, max S T, fun w h hr => (hb w h hr).2⟩ ⟨C, T, hC⟩ _ hw
-  have heq : f (F.φ z) = u (F.φ z) := le_antisymm (sub_nonpos.mp h₁) (sub_nonpos.mp h₂)
-  rwa [show f (F.φ z) = b.ψ (F.φ z) from indicator_of_mem hw _, (hlog _ hw).1, hleft z hz'] at heq
+  have hfψ {ζ : ℂ} (hζ : ζ ∈ exteriorDisk) : f (tr.Φ ζ) = b.ψ (F.φ ζ) := by
+    rw [tr.Φ_eq hζ]
+    exact indicator_of_mem (F.bijective.mapsTo hζ) b.ψ
+  let u : ℂ → ℝ := fun z => f (tr.Φ z⁻¹) + Real.log ‖z‖
+  let D := Metric.ball (0 : ℂ) 1
+  let K := Metric.closedBall (0 : ℂ) 1
+  have hinv {z : ℂ} (hz : z ∈ D \ {0}) : z⁻¹ ∈ exteriorDisk := by
+    change 1 < ‖z⁻¹‖
+    rw [norm_inv]
+    exact (one_lt_inv₀ (norm_pos_iff.mpr hz.2)).2 (mem_ball_zero_iff.mp hz.1)
+  -- `u` is harmonic in the punctured disk.
+  have hopen : IsOpen (D \ {0}) := Metric.isOpen_ball.sdiff isClosed_singleton
+  have hharm : InnerProductSpace.HarmonicOnNhd u (D \ {0}) := by
+    intro z hz
+    have hφ : AnalyticAt ℂ (fun w : ℂ => F.φ w⁻¹) z :=
+      (F.analytic _ (hinv hz)).comp (f := fun w : ℂ => w⁻¹) (analyticAt_inv hz.2)
+    have h₁ := harmonicAt_comp_analyticAt (u := b.ψ) (f := fun w : ℂ => F.φ w⁻¹)
+      (b.harmonicAt_exterior (F.bijective.mapsTo (hinv hz))) hφ
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).2
+      (h₁.add (unitCirclePotential_harmonicAt hz.2))
+    filter_upwards [hopen.mem_nhds hz] with w hw
+    simp only [u, hfψ (hinv hw), Pi.add_apply, unitCirclePotential]
+  -- It is continuous up to the circle and vanishes there.
+  have hcont : ContinuousOn u (K \ {0}) := by
+    have hi : ContinuousOn (fun z : ℂ => z⁻¹) (K \ {0}) :=
+      continuousOn_id.inv₀ fun z hz => hz.2
+    have hm : MapsTo (fun z : ℂ => z⁻¹) (K \ {0}) {z : ℂ | 1 ≤ ‖z‖} := by
+      intro z hz
+      change 1 ≤ ‖z⁻¹‖
+      rw [norm_inv]
+      exact (one_le_inv₀ (norm_pos_iff.mpr hz.2)).2 (mem_closedBall_zero_iff.mp hz.1)
+    exact (hf.comp_continuousOn (tr.Φ_continuous.comp hi hm)).add
+      (continuous_norm.continuousOn.log fun z hz => norm_ne_zero_iff.mpr hz.2)
+  have hzero {z : ℂ} (hz : ‖z‖ = 1) : u z = 0 := by
+    have hb : tr.Φ z⁻¹ ∈ range b.domain.curve :=
+      tr.Φ_boundary.mapsTo (by simp [hz])
+    have hnot : tr.Φ z⁻¹ ∉ b.domain.exterior := by
+      rw [← b.domain.boundary_eq] at hb
+      exact fun h => h (frontier_subset_closure hb)
+    simp [u, f, indicator_of_notMem hnot, hz]
+  -- It is bounded near the origin by the growth condition, hence bounded.
+  obtain ⟨M, hM⟩ : ∃ M, ∀ z ∈ D \ {0}, |u z| ≤ M := by
+    obtain ⟨A, r, hr, hr1, hA⟩ := rigidity_log_remainder_bounded b F
+    obtain ⟨B, hB⟩ := ((isCompact_closedBall (0 : ℂ) 1).inter_right
+      (isClosed_le continuous_const continuous_norm : IsClosed {z : ℂ | r ≤ ‖z‖})
+        ).exists_bound_of_continuousOn (hcont.mono fun z hz => ⟨hz.1, by
+          rintro rfl
+          exact (hr.trans_le hz.2).ne' norm_zero⟩)
+    refine ⟨max A B, fun z hz => ?_⟩
+    rcases lt_or_ge ‖z‖ r with h | h
+    · have := hA z hz.2 h
+      simp only [u, hfψ (hinv hz)]
+      exact this.trans (le_max_left _ _)
+    · exact (hB z ⟨Metric.ball_subset_closedBall hz.1, h⟩).trans (le_max_right _ _)
+  obtain ⟨v, hv, hvu⟩ := harmonic_removable_singularity one_pos hharm hM
+  -- Maximum principle for the extension and its negative.
+  let w : ℂ → ℝ := Function.update u 0 (v 0)
+  have hwv : EqOn w v D := by
+    intro z hz
+    by_cases h : z = 0
+    · simp [w, h]
+    · rw [show w z = u z from Function.update_of_ne h _ _, hvu ⟨hz, h⟩]
+  have hwh : InnerProductSpace.HarmonicOnNhd w D := by
+    intro z hz
+    refine (InnerProductSpace.harmonicAt_congr_nhds ?_).2 (hv z hz)
+    filter_upwards [Metric.isOpen_ball.mem_nhds hz] with x hx using hwv hx
+  have hwc : ContinuousOn w (closure D) := by
+    rw [closure_ball _ one_ne_zero]
+    intro z hz
+    by_cases h : z = 0
+    · subst h
+      exact (hwh 0 (Metric.mem_ball_self one_pos)).1.continuousAt.continuousWithinAt
+    · have hK := hcont z ⟨hz, h⟩
+      have hK' : ContinuousWithinAt u K z :=
+        (continuousWithinAt_inter (isOpen_ne.mem_nhds h)).1 hK
+      refine hK'.congr_of_eventuallyEq ?_ (Function.update_of_ne h _ _)
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (isOpen_ne.mem_nhds h)] with x hx
+      exact Function.update_of_ne hx _ _
+  have hwf : ∀ z ∈ frontier D, w z = 0 := by
+    intro z hz
+    rw [frontier_ball _ one_ne_zero, mem_sphere_zero_iff_norm] at hz
+    have h : z ≠ 0 := norm_ne_zero_iff.mp (by rw [hz]; exact one_ne_zero)
+    rw [show w z = u z from Function.update_of_ne h _ _, hzero hz]
+  intro ζ hζ
+  have hζ0 : ζ ≠ 0 := by
+    rintro rfl
+    exact absurd hζ (by simp [exteriorDisk])
+  have hz : ζ⁻¹ ∈ D \ {0} := by
+    refine ⟨?_, inv_ne_zero hζ0⟩
+    rw [mem_ball_zero_iff, norm_inv]
+    exact inv_lt_one_of_one_lt₀ hζ
+  have h₁ : w ζ⁻¹ ≤ 0 := pohozaev_harmonic_nonpos_of_frontier Metric.isOpen_ball
+    Metric.isBounded_ball hwc hwh (fun z hz => (hwf z hz).le) hz.1
+  have h₂ : (-w) ζ⁻¹ ≤ 0 := pohozaev_harmonic_nonpos_of_frontier Metric.isOpen_ball
+    Metric.isBounded_ball hwc.neg hwh.neg (fun z hz => by simp [hwf z hz]) hz.1
+  have hw0 : u ζ⁻¹ = 0 := by
+    rw [← Function.update_of_ne hz.2 (v 0) u]
+    exact le_antisymm h₁ (neg_nonpos.1 h₂)
+  have h := hw0
+  simp only [u, inv_inv, hfψ hζ, norm_inv, Real.log_inv] at h
+  linarith
 
 /-- Identify the model's one-sided normal quotient after null-set transport
 through the boundary coordinate. -/

@@ -77,15 +77,6 @@ theorem BubbleSolution.log_remainder_harmonicAt (b : BubbleSolution) {z : ℂ}
   have h := (b.harmonicAt_exterior hz).sub (unitCirclePotential_harmonicAt hz0)
   simpa only [Pi.sub_def, unitCirclePotential] using h
 
-/-- The complex partial derivative of the logarithmic remainder is analytic
-at every nonzero exterior point. -/
-theorem BubbleSolution.log_remainder_complex_partial_analytic (b : BubbleSolution)
-    {z : ℂ} (hz : z ∈ b.domain.exterior) (hz0 : z ≠ 0) :
-    AnalyticAt ℂ (fun w =>
-      (fderiv ℝ (fun u => b.ψ u - Real.log ‖u‖) w 1 : ℂ) -
-        Complex.I * (fderiv ℝ (fun u => b.ψ u - Real.log ‖u‖) w Complex.I : ℂ)) z := by
-  exact HarmonicAt.analyticAt_complex_partial (b.log_remainder_harmonicAt hz hz0)
-
 /-- The logarithmic remainder is bounded uniformly outside a large disk. -/
 theorem BubbleSolution.log_remainder_bounded_at_infinity (b : BubbleSolution) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ z : ℂ, R < ‖z‖ →

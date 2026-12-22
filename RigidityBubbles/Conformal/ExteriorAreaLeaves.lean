@@ -105,6 +105,28 @@ theorem diskSeries_deriv {f : ℂ → ℂ} {a : ℕ → ℂ} (h : DiskSeries f a
     simp [Nat.cast_add, mul_assoc, mul_comm, mul_left_comm]
   · simp
 
+/-- A disk series has unique coefficients. -/
+theorem diskSeries_unique {f : ℂ → ℂ} {a b : ℕ → ℂ}
+    (ha : DiskSeries f a) (hb : DiskSeries f b) : ∀ n, a n = b n := by
+  intro n
+  induction n generalizing f a b with
+  | zero =>
+      have h0 : (0 : ℂ) ∈ unitDisk := by simp [unitDisk]
+      have hsa : HasSum (fun k : ℕ => a k * (0 : ℂ) ^ k) (a 0) := by
+        convert hasSum_single 0 (fun k hk => ?_) using 1
+        · simp
+        · simp [zero_pow hk]
+      have hsb : HasSum (fun k : ℕ => b k * (0 : ℂ) ^ k) (b 0) := by
+        convert hasSum_single 0 (fun k hk => ?_) using 1
+        · simp
+        · simp [zero_pow hk]
+      exact ((ha 0 h0).unique hsa).symm.trans ((hb 0 h0).unique hsb)
+  | succ n ih =>
+      have he := ih (diskSeries_deriv ha) (diskSeries_deriv hb)
+      have hn : (((n + 1 : ℕ) : ℂ)) ≠ 0 := by
+        exact_mod_cast (Nat.ne_of_gt (Nat.zero_lt_succ n))
+      exact mul_left_cancel₀ hn he
+
 theorem exteriorDerivative_diskSeries {E : Set ℂ} (F : ExteriorMap E) :
     ∃ D : ℂ → ℂ, DiskSeries D (exteriorDerivativeCoeff F) ∧
       ∀ z ∈ exteriorDisk, deriv F.φ z = (F.c : ℂ) * D z⁻¹ := by
