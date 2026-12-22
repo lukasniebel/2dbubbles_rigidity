@@ -12,7 +12,7 @@ public import Mathlib.Topology.Order.Compact
 For Lemma 4.1, `branchMaximum_strict` and `branchThreshold_bounds`
 give the strict bounds on the maximum and the threshold. The proof of
 `crowdy_wegmann_univalent` combines them with the boundary collision
-criterion and continuation of exterior injectivity.
+criterion and the argument principle.
 -/
 
 @[expose] public section

@@ -5,6 +5,7 @@ public import RigidityBubbles.MainTheorem
 public import RigidityBubbles.Branches.BranchSolution
 public import RigidityBubbles.Branches.BranchNoncircle
 public import RigidityBubbles.Branches.Bifurcation
+public import RigidityBubbles.Branches.WeberRange
 
 /-! # Noncircular bubbles with Weber number arbitrarily close to three
 
@@ -12,16 +13,12 @@ The abstract and Section 1 state that Theorem 1.1 is sharp: the two-fold
 Crowdy–Wegmann branch contains noncircular solutions with `We > 3`
 arbitrarily close to `3`. Section 4 deduces this from `We₂(b) = 3 + 60b² + O(b⁴)`.
 
-Here the two-fold branch is treated explicitly. Its first collision parameter
-is `b₂* = 1/9`. On `0 < b ≤ 1/20` the area factor is positive, the boundary is
-noncircular and
+The expansion gives `We₂(b) > 3` for small `b > 0`. Continuity and `We₂(0) = 3` then
+give a noncircular solution for every Weber number in an interval `(3, 3 + δ)`. Together
+with Theorem 1.1 this shows that three is the infimum of the Weber numbers of noncircular
+solutions.
 
-`We₂(b) > 3`, since `((1 − 9u)(1 − u))² − (1 + 3u)²((1 − u)² − 64u(1 + u)) =
-8u(81u³ + 99u² + 71u + 5)` with `u = b²`.
-
-Continuity and `We₂(0) = 3` then give a noncircular solution for every Weber
-number in an interval `(3, 3 + δ)`. Together with Theorem 1.1 this shows that
-three is the infimum of the Weber numbers of noncircular solutions.
+The threshold of the two-fold branch is also evaluated: `b₂* = 1/9`.
 -/
 
 @[expose] public section
@@ -55,90 +52,6 @@ theorem branchThreshold_two : branchThreshold 2 = 1 / 9 := by
   rw [h]
   norm_num
 
-/-- The two-fold area factor in the variable `b`. -/
-theorem branchArea_two (b : ℝ) :
-    branchArea 2 b = 1 - 64 * b ^ 2 * ((1 + b ^ 2) / (1 - b ^ 2) ^ 2) := by
-  simp only [branchArea]
-  norm_num
-
-/-- The area factor is positive on `[0, 1/20]`. -/
-theorem branchArea_two_pos {b : ℝ} (hb : b ∈ Set.Icc (0 : ℝ) (1 / 20)) :
-    0 < branchArea 2 b := by
-  obtain ⟨h0, h1⟩ := hb
-  rw [branchArea_two]
-  have hu : b ^ 2 ≤ 1 / 400 := by nlinarith
-  have hd : (0 : ℝ) < (1 - b ^ 2) ^ 2 := by
-    have : 0 < 1 - b ^ 2 := by linarith
-    positivity
-  have hq : (1 + b ^ 2) / (1 - b ^ 2) ^ 2 ≤ 2 := by
-    rw [div_le_iff₀ hd]
-    nlinarith
-  have : 64 * b ^ 2 * ((1 + b ^ 2) / (1 - b ^ 2) ^ 2) ≤ 64 * (1 / 400) * 2 := by
-    apply mul_le_mul (by linarith) hq (by positivity) (by norm_num)
-  linarith
-
-/-- The two-fold Weber number in the variable `b`. -/
-theorem branchWeber_two (b : ℝ) :
-    branchWeber 2 b = 3 * ((1 - 9 * b ^ 2) / (1 + 3 * b ^ 2)) / Real.sqrt (branchArea 2 b) := by
-  simp only [branchWeber]
-  norm_num
-
-/-- The two-fold Weber number exceeds three on `(0, 1/20]`. -/
-theorem three_lt_branchWeber_two {b : ℝ} (hb : b ∈ Set.Ioc (0 : ℝ) (1 / 20)) :
-    3 < branchWeber 2 b := by
-  obtain ⟨h0, h1⟩ := hb
-  have ha := branchArea_two_pos ⟨h0.le, h1⟩
-  set u := b ^ 2 with hu
-  have hu0 : 0 < u := by positivity
-  have hu1 : u ≤ 1 / 400 := by nlinarith
-  have hN : 0 < (1 - 9 * u) / (1 + 3 * u) := by
-    apply div_pos <;> linarith
-  rw [branchWeber_two, ← hu, lt_div_iff₀ (Real.sqrt_pos.mpr ha)]
-  apply mul_lt_mul_of_pos_left _ (by norm_num)
-  rw [Real.sqrt_lt' hN]
-  have hd : 0 < 1 - u := by linarith
-  have hd3 : 0 < 1 + 3 * u := by linarith
-  have hA : branchArea 2 b = ((1 - u) ^ 2 - 64 * u * (1 + u)) / (1 - u) ^ 2 := by
-    rw [branchArea_two, ← hu]
-    field_simp
-  rw [hA, div_pow, div_lt_div_iff₀ (by positivity) (by positivity)]
-  have key : ((1 - 9 * u) * (1 - u)) ^ 2 - (1 + 3 * u) ^ 2 * ((1 - u) ^ 2 - 64 * u * (1 + u)) =
-      8 * u * (81 * u ^ 3 + 99 * u ^ 2 + 71 * u + 5) := by ring
-  have hpos : 0 < 8 * u * (81 * u ^ 3 + 99 * u ^ 2 + 71 * u + 5) := by positivity
-  nlinarith [key, hpos]
-
-/-- The two-fold Weber number at the bifurcation point is three. -/
-theorem branchWeber_two_zero : branchWeber 2 0 = 3 := by
-  simp [branchWeber, branchArea]
-  norm_num
-
-/-- The two-fold Weber number is continuous on `[0, 1/20]`. -/
-theorem branchWeber_two_continuousOn :
-    ContinuousOn (branchWeber 2) (Set.Icc (0 : ℝ) (1 / 20)) := by
-  intro b hb
-  apply ContinuousAt.continuousWithinAt
-  have ha := branchArea_two_pos hb
-  have hb2 : b ^ 2 ≤ 1 / 400 := by nlinarith [hb.1, hb.2]
-  have hAc : ContinuousAt (branchArea 2) b := by
-    have : branchArea 2 = fun b => 1 - 64 * b ^ 2 * ((1 + b ^ 2) / (1 - b ^ 2) ^ 2) :=
-      funext branchArea_two
-    rw [this]
-    apply ContinuousAt.sub continuousAt_const
-    apply ContinuousAt.mul (by fun_prop)
-    apply ContinuousAt.div (by fun_prop) (by fun_prop)
-    have : 0 < 1 - b ^ 2 := by linarith
-    positivity
-  have : branchWeber 2 = fun b =>
-      3 * ((1 - 9 * b ^ 2) / (1 + 3 * b ^ 2)) / Real.sqrt (branchArea 2 b) :=
-    funext branchWeber_two
-  rw [this]
-  apply ContinuousAt.div
-  · apply continuousAt_const.mul
-    apply ContinuousAt.div (by fun_prop) (by fun_prop)
-    positivity
-  · exact Real.continuous_sqrt.continuousAt.comp hAc
-  · exact (Real.sqrt_pos.mpr ha).ne'
-
 /-- Sharpness of Theorem 1.1: there is `δ > 0` such that every Weber number in
 `(3, 3 + δ)` is attained by a noncircular solution on the two-fold
 Crowdy–Wegmann branch, at a parameter strictly before pinching. -/
@@ -148,26 +61,32 @@ theorem noncircular_solutions_near_three :
         ¬ IsCircle (Set.range sol.domain.curve) ∧
         ∃ b : ℝ, 0 < b ∧ b < branchThreshold 2 ∧ branchWeber 2 b = We ∧
           Set.range sol.domain.curve = normalisedBranchMap 2 b '' Metric.sphere (0 : ℂ) 1 := by
-  have h20 : (1 / 20 : ℝ) ∈ Set.Ioc (0 : ℝ) (1 / 20) := ⟨by norm_num, le_rfl⟩
-  have hW := three_lt_branchWeber_two h20
-  refine ⟨branchWeber 2 (1 / 20) - 3, by linarith, fun We h3 hlt => ?_⟩
-  obtain ⟨b, ⟨hb0, hb1⟩, hbW⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1 / 20)
-    branchWeber_two_continuousOn (show We ∈ Set.Icc (branchWeber 2 0) (branchWeber 2 (1 / 20))
-      from ⟨by rw [branchWeber_two_zero]; exact h3.le, by linarith⟩)
-  have hbpos : 0 < b := by
-    rcases hb0.lt_or_eq with h | h
-    · exact h
-    · subst h
-      rw [branchWeber_two_zero] at hbW
-      linarith
-  have ht : b < branchThreshold 2 := by rw [branchThreshold_two]; linarith
-  have ha := branchArea_two_pos ⟨hb0, hb1⟩
-  obtain ⟨sol, hs, hr⟩ := cw_branch_solution 2 le_rfl b hb0 ht ha (by rw [hbW]; linarith)
-  refine ⟨sol, hs.trans hbW, ?_, b, hbpos, ht, hbW, hr⟩
+  obtain ⟨δ₀, hδ₀, hW⟩ := branchWeber_initially_increases 2 le_rfl (by norm_num)
+  have hb₀ := (branchThreshold_bounds 2 le_rfl).1
+  -- A parameter at which the branch lies strictly above three.
+  let b₁ := min δ₀ (branchThreshold 2) / 2
+  have hmin : 0 < min δ₀ (branchThreshold 2) := lt_min hδ₀ hb₀
+  have hb₁ : 0 < b₁ := half_pos hmin
+  have hb₁' : b₁ < min δ₀ (branchThreshold 2) := half_lt_self hmin
+  have h₁ : 3 < branchWeber 2 b₁ := by
+    have h := hW b₁ hb₁.ne' (by rw [abs_of_pos hb₁]; exact hb₁'.trans_le (min_le_left _ _))
+    norm_num at h
+    exact h
+  have h₀ : branchWeber 2 0 = 3 := by
+    rw [branchWeber_zero]
+    norm_num
+  have ht (b : ℝ) (hb : b ≤ b₁) : b < branchThreshold 2 :=
+    hb.trans_lt (hb₁'.trans_le (min_le_right _ _))
+  refine ⟨branchWeber 2 b₁ - 3, by linarith, fun We h3 hlt => ?_⟩
+  obtain ⟨b, ⟨hb0, hb1⟩, hbW⟩ := intermediate_value_Icc hb₁.le
+    (fun b hb => (branchWeber_continuousAt 2 le_rfl hb.1 (ht b hb.2)).continuousWithinAt)
+    (show We ∈ Set.Icc (branchWeber 2 0) (branchWeber 2 b₁) from
+      ⟨by rw [h₀]; exact h3.le, by linarith⟩)
+  have hbpos : 0 < b := hb0.lt_of_ne fun h => h3.ne (by rw [← hbW, ← h, h₀])
+  obtain ⟨sol, hs, -, hr, -⟩ := cw_branch_solution 2 le_rfl b hb0 (ht b hb1)
+  refine ⟨sol, hs.trans hbW, ?_, b, hbpos, ht b hb1, hbW, hr⟩
   rw [hr]
-  apply cw_not_circle_of_small 2 le_rfl b hbpos _ ha
-  norm_num
-  linarith
+  exact cw_not_circle 2 le_rfl b hbpos (ht b hb1)
 
 /-- Noncircular solutions with Weber number above three and arbitrarily
 close to three exist. -/

@@ -32,11 +32,9 @@ theorem large_weber_solution (We : ℝ) (hWe : 10 ≤ We) :
   obtain ⟨m, hm, b, hb, he⟩ := branchWeber_cover hWe
   have hm' : 2 ≤ m := by omega
   have ht := hb.2.trans_lt (branch_test_lt_threshold m (by omega))
-  have ha := branchArea_pos_test m hm b ⟨hb.1.le, hb.2⟩
-  have hw : 0 ≤ branchWeber m b := by rw [he]; linarith
-  obtain ⟨sol, hs, hr⟩ := cw_branch_solution m hm' b hb.1.le ht ha hw
+  obtain ⟨sol, hs, -, hr, -⟩ := cw_branch_solution m hm' b hb.1.le ht
   refine ⟨sol, hs.trans he, ?_, m, b, hm', hb.1, ht, he, hr⟩
   rw [hr]
-  exact cw_not_circle m hm b hb ha
+  exact cw_not_circle m hm' b hb.1 ht
 
 end RigidityBubbles

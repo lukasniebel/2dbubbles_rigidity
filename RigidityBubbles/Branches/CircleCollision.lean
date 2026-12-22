@@ -15,7 +15,7 @@ rewrites the divided-difference numerator as a quadratic, and relates its
 unit-modulus roots to the real pinching equation. Main declarations are
 `branch_unit_circle_pair_angles`, `branch_geom_sum_eq_chebyshev`,
 `branch_pinch_equation_of_unit_root`, and the two collision implications.
-These identities support the verified collision and continuation proof of Lemma 4.1.
+They are used in the proof of Lemma 4.1.
 -/
 
 @[expose] public section
